@@ -1,0 +1,50 @@
+2025-06-24 18:46:31.619 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:47:03.154 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:47:03.154 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:47:03.159 | INFO     | __main__:authenticate_user:64 - Authentifizierungsversuch für Benutzer: Moin
+2025-06-24 18:47:03.159 | INFO     | __main__:authenticate_user:64 - Authentifizierungsversuch für Benutzer: Moin
+2025-06-24 18:54:51.127 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:54:51.127 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:54:51.127 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:56:47.297 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:56:47.297 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:56:47.297 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:56:47.297 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:56:52.554 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:56:52.554 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:56:52.554 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:56:52.554 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:56:52.554 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:56:58.327 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:56:58.327 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:56:58.327 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:56:58.327 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:56:58.327 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:56:58.327 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:56:58.335 | INFO     | __main__:register_user:89 - Registrierungsversuch für Benutzer: moin
+2025-06-24 18:56:58.335 | INFO     | __main__:register_user:89 - Registrierungsversuch für Benutzer: moin
+2025-06-24 18:56:58.335 | INFO     | __main__:register_user:89 - Registrierungsversuch für Benutzer: moin
+2025-06-24 18:56:58.335 | INFO     | __main__:register_user:89 - Registrierungsversuch für Benutzer: moin
+2025-06-24 18:56:58.335 | INFO     | __main__:register_user:89 - Registrierungsversuch für Benutzer: moin
+2025-06-24 18:56:58.335 | INFO     | __main__:register_user:89 - Registrierungsversuch für Benutzer: moin
+2025-06-24 18:57:02.379 | ERROR    | __main__:register_user:104 - Fehler bei der Registrierung: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /auth/register (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000001E33205BC50>: Failed to establish a new connection: [WinError 10061] Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindung verweigerte'))
+2025-06-24 18:57:02.379 | ERROR    | __main__:register_user:104 - Fehler bei der Registrierung: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /auth/register (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000001E33205BC50>: Failed to establish a new connection: [WinError 10061] Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindung verweigerte'))
+2025-06-24 18:57:02.379 | ERROR    | __main__:register_user:104 - Fehler bei der Registrierung: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /auth/register (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000001E33205BC50>: Failed to establish a new connection: [WinError 10061] Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindung verweigerte'))
+2025-06-24 18:57:02.379 | ERROR    | __main__:register_user:104 - Fehler bei der Registrierung: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /auth/register (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000001E33205BC50>: Failed to establish a new connection: [WinError 10061] Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindung verweigerte'))
+2025-06-24 18:57:02.379 | ERROR    | __main__:register_user:104 - Fehler bei der Registrierung: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /auth/register (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000001E33205BC50>: Failed to establish a new connection: [WinError 10061] Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindung verweigerte'))
+2025-06-24 18:57:02.379 | ERROR    | __main__:register_user:104 - Fehler bei der Registrierung: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /auth/register (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000001E33205BC50>: Failed to establish a new connection: [WinError 10061] Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindung verweigerte'))
+2025-06-24 18:59:01.475 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:59:01.475 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:59:01.475 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:59:01.475 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:59:01.475 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:59:01.475 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:59:01.475 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-24 18:59:01.478 | INFO     | __main__:authenticate_user:64 - Authentifizierungsversuch für Benutzer: moin
+2025-06-24 18:59:01.478 | INFO     | __main__:authenticate_user:64 - Authentifizierungsversuch für Benutzer: moin
+2025-06-24 18:59:01.478 | INFO     | __main__:authenticate_user:64 - Authentifizierungsversuch für Benutzer: moin
+2025-06-24 18:59:01.478 | INFO     | __main__:authenticate_user:64 - Authentifizierungsversuch für Benutzer: moin
+2025-06-24 18:59:01.478 | INFO     | __main__:authenticate_user:64 - Authentifizierungsversuch für Benutzer: moin
+2025-06-24 18:59:01.478 | INFO     | __main__:authenticate_user:64 - Authentifizierungsversuch für Benutzer: moin
+2025-06-24 18:59:01.478 | INFO     | __main__:authenticate_user:64 - Authentifizierungsversuch für Benutzer: moin
+2025-06-24 19:02:20.502 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert

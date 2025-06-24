@@ -1,10 +1,10 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ CI_COMMIT_REF_NAME }}-app
+  name: {{ CI_COMMIT_REF_NAME }}-frontend
 spec:
   selector:
-    app: {{ CI_COMMIT_REF_NAME }}-app
+    app: {{ CI_COMMIT_REF_NAME }}-frontend
   ports:
     - protocol: TCP
       port: 80

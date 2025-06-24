@@ -1,21 +1,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ CI_COMMIT_REF_NAME }}-app
+  name: {{ CI_COMMIT_REF_NAME }}-frontend
 spec:
   selector:
     matchLabels:
-      app: {{ CI_COMMIT_REF_NAME }}-app
+      app: {{ CI_COMMIT_REF_NAME }}-frontend
   template:
     metadata:
       labels:
-        app: {{ CI_COMMIT_REF_NAME }}-app
+        app: {{ CI_COMMIT_REF_NAME }}-frontend
     spec:
       imagePullSecrets:
       - name: gitlab-registry-{{ CI_PROJECT_ID }}
       containers:
-      - name: app
-        image: {{ CI_REGISTRY_IMAGE }}/app-{{ CI_COMMIT_REF_NAME }}:latest
+      - name: frontend
+        image: {{ CI_REGISTRY_IMAGE }}/frontend-{{ CI_COMMIT_REF_NAME }}:latest
         ports:
         - containerPort: 8501
         resources:
@@ -23,5 +23,5 @@ spec:
             cpu: "50m"
             memory: "128Mi"
           limits:
-            cpu: "250m"
-            memory: "512Mi"
+            cpu: "200m"
+            memory: "256Mi"
