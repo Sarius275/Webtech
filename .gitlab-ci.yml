@@ -43,13 +43,13 @@ test-frontend:
   needs:
     - build-frontend
   before_script:
-    - pip install uv
+    - pip install uv pytest pytest-cov
     - cd frontend
     - uv venv .venv
     - uv pip install -e .
   script:
     - cd tests
-    - python -m unittest discover
+    - python -m pytest -v
 
 # Backend Tests
 test-backend:
@@ -66,13 +66,13 @@ test-backend:
     MYSQL_PASSWORD: $DB_PASSWORD
     DB_HOST: mariadb
   before_script:
-    - pip install uv
+    - pip install uv pytest pytest-cov
     - cd backend
     - uv venv .venv
     - uv pip install -e .
   script:
     - cd tests
-    - python -m unittest discover
+    - python -m pytest -v
 
 # Deploy zum Kubernetes-Cluster
 deploy-app:

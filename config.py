@@ -8,7 +8,7 @@ Verwendung von Schlüsseln, URLs und anderen Konfigurationswerten im gesamten Pr
 import os
 from typing import Dict, Any
 
-# API-Konfiguration
+# API-Konfiguration (Frontend -> Backend)
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000")
 
 # Session-State-Schlüssel
@@ -47,8 +47,14 @@ LOGGING_CONFIG = {
 }
 
 # Datenbank-Konfiguration
+db_host = os.getenv("DB_HOST", "localhost")
+db_port = os.getenv("DB_PORT", "3306")
+db_user = os.getenv("DB_USER", "theogony_user")
+db_password = os.getenv("DB_PASSWORD", "password")
+db_name = os.getenv("DB_NAME", "theogony_db")
+
 DB_CONFIG = {
-    "url": os.getenv("DATABASE_URL", "mysql+pymysql://user:password@localhost:3306/theogony"),
+    "url": f"mysql+pymysql://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}",
     "pool_size": 5,
     "max_overflow": 10,
     "pool_timeout": 30,
@@ -57,10 +63,10 @@ DB_CONFIG = {
 
 # LLM-Konfiguration
 LLM_CONFIG = {
-    "model": "llama-3.3-70b",
-    "max_tokens": 128000,
-    "api_url": os.getenv("LLM_API_URL", "http://llm-service:8080"),
-    "temperature": 0.7
+    "model": "chat-mts",
+    "api_key": "Simsala",
+    "api_url": os.getenv("LLM_URL", "https://models.mylab.th-luebeck.de/v1"),
+    "temperature": 1.0,
 }
 
 def get_kubernetes_config() -> Dict[str, Any]:
@@ -76,32 +82,28 @@ def get_kubernetes_config() -> Dict[str, Any]:
     config = {}
 
     # Namespace aus Kubernetes-Umgebung
-    namespace = os.getenv("KUBERNETES_NAMESPACE")
+    namespace = os.getenv("KUBERNETES_NAMESPACE", "webtech-ss2025-simon-elstner")
     if namespace:
         config["namespace"] = namespace
 
-    # Service-Namen aus Kubernetes-Umgebung
-    backend_service = os.getenv("BACKEND_SERVICE_NAME")
-    if backend_service:
-        config["backend_service"] = backend_service
-        # Dynamische API-URL basierend auf K8s-Service
-        config["api_base_url"] = f"http://{backend_service}.{namespace}.svc.cluster.local:8000"
+    # API-URL direkt aus der Umgebungsvariable, falls vorhanden
+    api_base_url = os.getenv("API_BASE_URL")
+    if api_base_url:
+        config["api_base_url"] = api_base_url
 
-    # LLM-Service aus Kubernetes-Umgebung
-    llm_service = os.getenv("LLM_SERVICE_NAME")
-    if llm_service:
-        config["llm_service"] = llm_service
-        # Dynamische LLM-URL basierend auf K8s-Service
-        config["llm_api_url"] = f"http://{llm_service}.{namespace}.svc.cluster.local:8080"
+    # LLM-URL direkt aus der Umgebungsvariable, falls vorhanden
+    llm_url = os.getenv("LLM_URL")
+    if llm_url:
+        config["llm_api_url"] = llm_url
 
-    # Datenbank-Service aus Kubernetes-Umgebung
+    # Datenbank-Konfiguration
     db_host = os.getenv("DB_HOST")
     db_port = os.getenv("DB_PORT", "3306")
     db_user = os.getenv("DB_USER")
-    db_pass = os.getenv("DB_PASSWORD")
-    db_name = os.getenv("DB_NAME", "theogony")
+    db_password = os.getenv("DB_PASSWORD")
+    db_name = os.getenv("DB_NAME")
 
-    if db_host and db_user and db_pass:
-        config["db_url"] = f"mysql+pymysql://{db_user}:{db_pass}@{db_host}:{db_port}/{db_name}"
+    if all([db_host, db_user, db_password, db_name]):
+        config["database_url"] = f"mysql+pymysql://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}"
 
     return config
