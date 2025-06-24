@@ -16,4 +16,5 @@ dependencies = [
     "wikipedia>=1.4.0",
     "sparqlwrapper>=2.0.0",
     "fastmcp>=0.1.0",
+    "loguru>=0.7.3",
 ]

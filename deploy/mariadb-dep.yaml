@@ -1,0 +1,111 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: theogony-mariadb
+  namespace: {{ KUBERNETES_NAMESPACE }}
+  labels:
+    app: theogony
+    component: database
+spec:
+  selector:
+    matchLabels:
+      app: theogony-mariadb
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: theogony-mariadb
+    spec:
+      containers:
+      - name: mariadb
+        image: mariadb:10.11
+        ports:
+        - containerPort: 3306
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: theogony-db-credentials
+              key: root-password
+        - name: MYSQL_DATABASE
+          value: "{{ DB_NAME }}"
+        - name: MYSQL_USER
+          value: "{{ DB_USER }}"
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: theogony-db-credentials
+              key: password
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "512Mi"
+          limits:
+            cpu: "500m"
+            memory: "1Gi"
+        volumeMounts:
+        - name: mariadb-persistent-storage
+          mountPath: /var/lib/mysql
+        livenessProbe:
+          exec:
+            command:
+            - mysqladmin
+            - ping
+            - -h
+            - localhost
+            - -u
+            - root
+            - -p${MYSQL_ROOT_PASSWORD}
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+        readinessProbe:
+          exec:
+            command:
+            - mysqladmin
+            - ping
+            - -h
+            - localhost
+            - -u
+            - root
+            - -p${MYSQL_ROOT_PASSWORD}
+          initialDelaySeconds: 5
+          periodSeconds: 2
+          timeoutSeconds: 1
+      volumes:
+      - name: mariadb-persistent-storage
+        persistentVolumeClaim:
+          claimName: theogony-mariadb-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: theogony-mariadb
+  namespace: {{ KUBERNETES_NAMESPACE }}
+  labels:
+    app: theogony
+    component: database
+spec:
+  selector:
+    app: theogony-mariadb
+  ports:
+  - port: 3306
+    targetPort: 3306
+  type: ClusterIP
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: theogony-mariadb-pvc
+  namespace: {{ KUBERNETES_NAMESPACE }}
+  labels:
+    app: theogony
+    component: database
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+

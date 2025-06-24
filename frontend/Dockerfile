@@ -1,29 +1,34 @@
-FROM python:3.13-alpine
+FROM ghcr.io/astral-sh/uv:python3.13-alpine AS base
 
-WORKDIR /frontend
+FROM base AS builder
 
+WORKDIR /app
 
-RUN apk update && \
-    apk add --no-cache build-base gcc musl-dev bash git openssh && \
-    rm -rf /var/cache/apk/*
-
-# Nur Abhängigkeitsdateien kopieren
 COPY pyproject.toml uv.lock ./
 
-RUN pip3 install --no-cache-dir --upgrade pip && \
-    pip3 install --no-cache-dir uv && \
-    uv venv .venv && \
-    uv pip install --no-cache-dir -e . && \
-    rm -rf /root/.cache && \
-    rm -rf /tmp/*
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-install-project --no-dev
 
-# Nur die notwendigen Anwendungsdateien kopieren
-COPY app.py ./
-COPY *.py ./
+COPY . /app
 
-# Erstelle logs-Verzeichnis, falls nicht vorhanden
-RUN mkdir -p /frontend/logs
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-dev
+
+FROM base
+
+WORKDIR /app
+
+COPY --from=builder /app /app
+
+ENV PATH="/app/.venv/bin:$PATH"
+
+RUN addgroup -S app && adduser -S app -G app \
+    && mkdir -p /app/logs \
+    && chown -R app:app /app
+
+USER app
 
 EXPOSE 8501
 
-ENTRYPOINT [".venv/bin/streamlit", "run", "app.py", "--server.address=0.0.0.0"]
+CMD ["streamlit", "run", "app.py", "--server.address=0.0.0.0"]
+

@@ -1,25 +1,30 @@
-FROM python:3.13-alpine
+FROM ghcr.io/astral-sh/uv:python3.13-alpine AS builder
 
-WORKDIR /backend
-
-RUN apk update && \
-    apk add --no-cache build-base gcc musl-dev bash git openssh && \
-    rm -rf /var/cache/apk/*
+WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
 
-RUN pip3 install --no-cache-dir --upgrade pip && \
-    pip3 install --no-cache-dir uv && \
-    uv venv .venv && \
-    uv pip install --no-cache-dir -e . && \
-    rm -rf /root/.cache && \
-    rm -rf /tmp/*
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-install-project --no-dev
 
-COPY main.py database.py ./
-COPY models/ ./models/
+COPY . /app
 
-# Port freigeben
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-dev
+
+FROM python:3.13-alpine
+
+WORKDIR /app
+
+COPY --from=builder /app /app
+
+RUN addgroup -S app && adduser -S app -G app
+USER app
+
+ENV PATH="/app/.venv/bin:$PATH"
+ENV UV_COMPILE_BYTECODE=1
+ENV UV_LINK_MODE=copy
+
 EXPOSE 8000
 
-# Anwendung starten
-ENTRYPOINT [".venv/bin/uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "main:app", "--host=0.0.0.0", "--port=8000"]
