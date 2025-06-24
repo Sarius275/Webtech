@@ -20,4 +20,5 @@ dependencies = [
     "wikipedia>=1.4.0",
     "sparqlwrapper>=2.0.0",
     "fastmcp>=0.1.0",
+    "pytest>=8.4.1",
 ]
