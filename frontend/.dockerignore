@@ -1,0 +1,36 @@
+# Python-Cache und Temp-Dateien
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.coverage
+.pytest_cache/
+
+# Entwicklungsumgebungs-Dateien
+.env
+.venv
+env/
+venv/
+ENV/
+.idea/
+.vscode/
+
+# Git und CI
+.git/
+.gitignore
+.gitlab-ci.yml
+
+# Tests
+tests/
+
+# Distribution / Packaging
+*.egg-info/
+.installed.cfg
+*.egg
+dist/
+build/
+
+# Log-Dateien
+*.log
+logs/
