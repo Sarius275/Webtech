@@ -40,6 +40,8 @@ build-backend:
 test-frontend:
   stage: test
   image: python:3.13-slim
+  needs:
+    - build-frontend
   before_script:
     - pip install uv
     - cd frontend
@@ -53,6 +55,8 @@ test-frontend:
 test-backend:
   stage: test
   image: python:3.13-slim
+  needs:
+    - build-backend
   services:
     - mariadb:10.11
   variables:
@@ -73,6 +77,9 @@ test-backend:
 # Deploy zum Kubernetes-Cluster
 deploy-app:
   stage: deploy
+  needs:
+    - test-frontend
+    - test-backend
   image: alpine:latest
   before_script:
     - apk add --no-cache curl
