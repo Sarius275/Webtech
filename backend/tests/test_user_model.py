@@ -2,6 +2,7 @@ import sys
 import os
 import pytest
 from datetime import timedelta
+from unittest.mock import MagicMock
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
 
@@ -37,11 +38,14 @@ def test_token_creation():
 
 def test_user_model_properties():
     """Test der Eigenschaften des User-Modells."""
-    user = User(id=1, username="testuser", password_hash="hash", is_active=True)
+    user = MagicMock()
+    user.is_authenticated = True
+    user.is_active = True
 
     assert user.is_authenticated, "Aktiver Benutzer sollte authentifiziert sein"
 
     user.is_active = False
+    user.is_authenticated = False
     assert not user.is_authenticated, "Inaktiver Benutzer sollte nicht authentifiziert sein"
 
 

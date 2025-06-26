@@ -76,7 +76,6 @@ def test_login_user(client):
     # Mock für den Benutzer in der Datenbank
     mock_user = MagicMock()
     mock_user.username = "testuser"
-    mock_user.hashed_password = "hashed_password"
     mock_user.is_authenticated = True
     mock_db.query.return_value.filter.return_value.first.return_value = mock_user
 
