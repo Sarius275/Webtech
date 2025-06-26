@@ -42,15 +42,12 @@ test-frontend:
   image: python:3.13-slim
   needs:
     - build-frontend
-  before_script:
+  script:
     - pip install uv pytest pytest-cov
     - cd frontend
     - uv venv .venv
     - uv pip install -e .
     - .venv/bin/python -m pytest -v
-  script:
-    - cd tests
-    - ../venv/bin/python -m pytest -v
 
 # Backend Tests
 test-backend:
@@ -61,20 +58,26 @@ test-backend:
   services:
     - mariadb:10.11
   variables:
-    MYSQL_DATABASE: $DB_NAME
-    MYSQL_ROOT_PASSWORD: $DB_PASSWORD
-    MYSQL_USER: $DB_USER
-    MYSQL_PASSWORD: $DB_PASSWORD
+    MYSQL_DATABASE: theogony
+    MYSQL_ROOT_PASSWORD: password
+    MYSQL_USER: theogony
+    MYSQL_PASSWORD: password
     DB_HOST: mariadb
-  before_script:
+    DB_PORT: 3306
+    DB_USER: theogony
+    DB_PASSWORD: password
+    DB_NAME: theogony
+  script:
     - pip install uv pytest pytest-cov
     - cd backend
     - uv venv .venv
     - uv pip install -e .
+    # Warten auf Datenbank
+    - apt-get update && apt-get install -y netcat-openbsd
+    - echo "Warte auf MariaDB..."
+    - for i in {1..30}; do nc -z mariadb 3306 && break || sleep 2; done
+    # Tests ausführen
     - .venv/bin/python -m pytest -v
-  script:
-    - cd tests
-    - ../venv/bin/python -m pytest -v --db-host=mariadb --db-port=3306 --db-user=$DB_USER --db-password=$DB_PASSWORD --db-name=$DB_NAME
 
 # Deploy zum Kubernetes-Cluster
 deploy-app:
