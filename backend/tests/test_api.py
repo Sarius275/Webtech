@@ -6,8 +6,16 @@ from unittest.mock import patch, MagicMock
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
 
-from backend.database import get_db
-from backend.main import app
+mock_engine = MagicMock()
+mock_base = MagicMock()
+mock_base.metadata = MagicMock()
+mock_db = MagicMock()
+
+with patch('backend.database.engine', mock_engine), \
+     patch('backend.database.Base', mock_base), \
+     patch('backend.database.Base.metadata.create_all'):
+    from backend.main import app
+    from backend.database import get_db
 
 
 @pytest.fixture(scope="function")
@@ -15,9 +23,6 @@ def client():
     """
     Fixture, die einen TestClient mit gemockter DB-Abhängigkeit erstellt.
     """
-    # Mock-Session erstellen
-    mock_db = MagicMock()
-
     # DB-Dependency überschreiben
     def override_get_db():
         try:
