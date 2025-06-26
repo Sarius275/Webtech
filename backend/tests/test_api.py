@@ -13,7 +13,8 @@ mock_db = MagicMock()
 
 with patch('backend.database.engine', mock_engine), \
      patch('backend.database.Base', mock_base), \
-     patch('backend.database.Base.metadata.create_all'):
+     patch('backend.database.Base.metadata.create_all'), \
+     patch('backend.models.user.User', MagicMock):
     from backend.main import app
     from backend.database import get_db
 
