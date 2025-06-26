@@ -65,7 +65,7 @@ DB_CONFIG = {
 LLM_CONFIG = {
     "model": "chat-mts",
     "api_key": "Simsala",
-    "api_url": os.getenv("LLM_URL", "https://models.mylab.th-luebeck.de/v1"),
+    "base_url": os.getenv("LLM_URL", "https://models.mylab.th-luebeck.de/v1"),
     "temperature": 1.0,
 }
 
@@ -94,7 +94,7 @@ def get_kubernetes_config() -> Dict[str, Any]:
     # LLM-URL direkt aus der Umgebungsvariable, falls vorhanden
     llm_url = os.getenv("LLM_URL")
     if llm_url:
-        config["llm_api_url"] = llm_url
+        config["llm_url"] = llm_url
 
     # Datenbank-Konfiguration
     db_host = os.getenv("DB_HOST")
@@ -103,7 +103,9 @@ def get_kubernetes_config() -> Dict[str, Any]:
     db_password = os.getenv("DB_PASSWORD")
     db_name = os.getenv("DB_NAME")
 
-    if all([db_host, db_user, db_password, db_name]):
-        config["database_url"] = f"mysql+pymysql://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}"
+    # Nur wenn alle Werte vorhanden sind, erstelle eine neue DB-URL
+    if db_host and db_user and db_password and db_name:
+        db_url = f"mysql+pymysql://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}"
+        config["db_url"] = db_url
 
     return config
