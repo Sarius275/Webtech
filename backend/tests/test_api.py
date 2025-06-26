@@ -6,6 +6,11 @@ from unittest.mock import patch, MagicMock
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
 
+# Erstelle ein Mock für User mit den benötigten Attributen
+mock_user_class = MagicMock()
+# Die username-Eigenschaft für die Filter-Abfrage hinzufügen
+mock_user_class.username = MagicMock()
+
 mock_engine = MagicMock()
 mock_base = MagicMock()
 mock_base.metadata = MagicMock()
@@ -14,7 +19,7 @@ mock_db = MagicMock()
 with patch('backend.database.engine', mock_engine), \
      patch('backend.database.Base', mock_base), \
      patch('backend.database.Base.metadata.create_all'), \
-     patch('backend.models.user.User', MagicMock):
+     patch('backend.models.user.User', mock_user_class):
     from backend.main import app
     from backend.database import get_db
 

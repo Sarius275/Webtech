@@ -23,6 +23,7 @@ from backend.models.user import (
     get_password_hash, verify_password, create_access_token,
     SECRET_KEY, ALGORITHM
 )
+from backend.repositories.user_repository import UserRepository
 
 # Datenbanktabellen erstellen, falls sie nicht existieren
 Base.metadata.create_all(bind=engine)
@@ -59,7 +60,8 @@ def get_user_by_username(db: Session, username: str) -> Optional[User]:
     Returns:
         Optional[User]: Der gefundene Benutzer oder None
     """
-    return db.query(User).filter(User.username == username).first()
+    user_repo = UserRepository(db)
+    return user_repo.get_by_username(username)
 
 
 def authenticate_user(db: Session, username: str, password: str) -> Optional[User]:
@@ -74,8 +76,9 @@ def authenticate_user(db: Session, username: str, password: str) -> Optional[Use
     Returns:
         Optional[User]: Der authentifizierte Benutzer oder None
     """
-    user = get_user_by_username(db, username)
-    if not user or not verify_password(password, user.password_hash):
+    user_repo = UserRepository(db)
+    user = user_repo.get_by_username(username)
+    if not user or not verify_password(password, user.password):
         return None
     return user
 
@@ -152,22 +155,19 @@ async def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
     Raises:
         HTTPException: Wenn der Benutzername bereits vergeben ist
     """
+    user_repo = UserRepository(db)
+
     # Überprüfen, ob der Benutzername bereits existiert
-    existing_user = get_user_by_username(db, user_data.username)
+    existing_user = user_repo.get_by_username(user_data.username)
     if existing_user:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Benutzername bereits vergeben"
         )
 
-    # Benutzer erstellen
-    hashed_password = get_password_hash(user_data.password)
-    db_user = User(username=user_data.username, password_hash=hashed_password)
-
     try:
-        db.add(db_user)
-        db.commit()
-        db.refresh(db_user)
+        # Benutzer erstellen über das Repository
+        db_user = user_repo.create_user(user_data)
         return db_user
     except IntegrityError:
         db.rollback()

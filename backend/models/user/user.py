@@ -1,86 +1,49 @@
-"""
-Benutzermodell und Authentifizierungsfunktionen für das Theogony-Backend.
-"""
-from sqlalchemy import Column, Integer, String, Boolean, DateTime
+import uuid
+from sqlalchemy import Column, String, Boolean, DateTime, event
 from sqlalchemy.sql import func
 from passlib.context import CryptContext
-from backend.database import Base
-from pydantic import BaseModel, Field
-from datetime import datetime, timedelta, timezone
-from typing import Optional, Dict, Any
+from backend.repositories.base import Base
+from datetime import datetime, timedelta
+import datetime as dt
+from typing import Dict, Any, Optional
 from jose import jwt, JWTError
-import os
-import sys
+from backend.settings import settings
 
-# Hauptverzeichnis zum Pfad hinzufügen, um den Import aus dem Hauptverzeichnis zu ermöglichen
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
-# Passwort-Kontext für Hashing und Verifizierung
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-# JWT-Token-Einstellungen
-SECRET_KEY = os.getenv("JWT_SECRET_KEY", "geheim123")  # In Produktion durch sicheren Wert ersetzen!
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # Eine Woche
 
-# SQLAlchemy-Modell für den Benutzer
 class User(Base):
-    """
-    SQLAlchemy-Modell für die Benutzertabelle in der Datenbank.
-    """
+    """ORM User Model Class"""
     __tablename__ = "users"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     username = Column(String(50), unique=True, index=True, nullable=False)
-    password_hash = Column(String(100), nullable=False)
+    password = Column(String(100), nullable=False)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     @property
     def is_authenticated(self):
-        return True if self.is_active else False
+        """Prüft, ob der Benutzer authentifiziert ist."""
+        return self.is_active
 
 
-# Pydantic-Modelle für Request-Validierung und Response-Serialisierung
-class UserCreate(BaseModel):
-    """
-    Schema für die Benutzerregistrierung.
-    """
-    username: str = Field(..., min_length=3, max_length=50)
-    password: str = Field(..., min_length=8, max_length=100)
+@event.listens_for(User, "before_insert")
+def hash_password_on_insert(mapper, connection, target):
+    """Hash das Passwort automatisch vor dem Einfügen."""
+    if hasattr(target, "password"):
+        target.password = pwd_context.hash(target.password)
+        delattr(target, "password")
 
 
-class UserResponse(BaseModel):
-    """
-    Schema für die Benutzerantwort bei API-Anfragen.
-    """
-    id: int
-    username: str
-    is_active: bool
-    created_at: datetime
+@event.listens_for(User, "before_update")
+def hash_password_on_update(mapper, connection, target):
+    """Hash das Passwort automatisch vor dem Update, falls es geändert wurde."""
+    if hasattr(target, "password"):
+        target.password = pwd_context.hash(target.password)
+        delattr(target, "password")
 
-    class Config:
-        from_attributes = True
-
-
-class Token(BaseModel):
-    """
-    Schema für die JWT-Token-Antwort.
-    """
-    access_token: str
-    token_type: str
-
-
-class TokenData(BaseModel):
-    """
-    Schema für die in einem JWT-Token enthaltenen Daten.
-    """
-    username: Optional[str] = None
-    exp: Optional[datetime] = None
-
-
-# Authentifizierungsfunktionen
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """
     Überprüft, ob ein Klartextpasswort mit dem gespeicherten Hash übereinstimmt.
@@ -121,11 +84,11 @@ def create_access_token(data: Dict[str, Any], expires_delta: Optional[timedelta]
     """
     to_encode = data.copy()
     if expires_delta:
-        expire = datetime.now(timezone.utc) + expires_delta
+        expire = datetime.now(dt.timezone.utc) + expires_delta
     else:
-        expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+        expire = datetime.now(dt.timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
     return encoded_jwt
 
 
@@ -143,7 +106,16 @@ def decode_token(token: str) -> Dict[str, Any]:
         JWTError: Wenn das Token ungültig ist oder nicht dekodiert werden kann
     """
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
         return payload
     except JWTError:
         raise JWTError("Token konnte nicht verifiziert werden")
+
+
+class TokenData:
+    """
+    Datenklasse für entschlüsselte Token-Daten.
+    """
+    def __init__(self, username: Optional[str] = None, exp: Optional[datetime] = None):
+        self.username = username
+        self.exp = exp

@@ -22,4 +22,5 @@ dependencies = [
     "fastmcp>=0.1.0",
     "pytest>=8.4.1",
     "bcrypt>=4.3.0",
+    "uuid>=1.30",
 ]

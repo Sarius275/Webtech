@@ -1,6 +1,6 @@
 """
 Models-Package-Initialisierung.
 """
-from .user import User, UserCreate, UserResponse, Token, TokenData
+from backend.models.user.user import User
 
-__all__ = ["User", "UserCreate", "UserResponse", "Token", "TokenData"]
+__all__ = ["User"]
