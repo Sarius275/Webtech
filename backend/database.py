@@ -13,13 +13,21 @@ import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 # Import der zentralen Konfiguration
-from config import DB_CONFIG, get_kubernetes_config
+from config import DB_CONFIG
 
-# Kubernetes-Konfiguration einbinden, falls vorhanden
-k8s_config = get_kubernetes_config()
-DATABASE_URL = k8s_config.get("db_url", DB_CONFIG["url"])
 
-# SQLAlchemy-Engine erstellen
+# Direkte Verbindungsparameter aus Umgebungsvariablen, falls in CI-Umgebung
+db_host = os.getenv("DB_HOST")
+db_port = os.getenv("DB_PORT", "3306")
+db_user = os.getenv("DB_USER")
+db_password = os.getenv("DB_PASSWORD")
+db_name = os.getenv("DB_NAME")
+
+if db_host and db_user and db_password and db_name:
+    DATABASE_URL = f"mysql+pymysql://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}"
+else:
+    DATABASE_URL = DB_CONFIG["url"]
+
 engine = create_engine(
     DATABASE_URL,
     pool_size=DB_CONFIG["pool_size"],
