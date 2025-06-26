@@ -5,7 +5,6 @@ from unittest.mock import patch, MagicMock
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
 
-# Mock für config-Modul
 sys.modules['config'] = MagicMock()
 sys.modules['config'].API_BASE_URL = "http://localhost:8000"
 sys.modules['config'].SESSION_KEYS = {
@@ -26,38 +25,46 @@ sys.modules['config'].LOGGING_CONFIG = {
 sys.modules['config'].MYTHOLOGIES = ["Greek", "Norse", "Egyptian"]
 sys.modules['config'].get_kubernetes_config = MagicMock(return_value={})
 
+mock_response = MagicMock()
+mock_response.status_code = 200
+mock_response.json.return_value = {"access_token": "fake_token"}
+requests_mock = MagicMock()
+requests_mock.post.return_value = mock_response
+sys.modules['requests'] = requests_mock
+
+streamlit_mock = MagicMock()
+streamlit_mock.session_state = {}
+
+tab_mock1 = MagicMock()
+tab_mock2 = MagicMock()
+streamlit_mock.tabs.return_value = [tab_mock1, tab_mock2]
+
+streamlit_mock.text_input.return_value = "test_value"
+
+expander_mock = MagicMock()
+expander_mock.__enter__ = MagicMock(return_value=expander_mock)
+expander_mock.__exit__ = MagicMock(return_value=None)
+streamlit_mock.expander.return_value = expander_mock
+
+streamlit_mock.text_input.return_value = "password123"
+
+sys.modules['streamlit'] = streamlit_mock
+
+with patch('streamlit.session_state', streamlit_mock.session_state):
+    import frontend.app as frontend_app
+
 
 @pytest.fixture
 def frontend_module():
     """
-    Fixture, die das Frontend-Modul mit gemockten Abhängigkeiten importiert.
+    Fixture, die das Frontend-Modul und Streamlit-Mock zurückgibt.
     """
-    # Streamlit mit MagicMock mocken
-    streamlit_mock = MagicMock()
-    streamlit_mock.session_state = {}
-
-    # Mock für die tabs-Methode, die eine Liste von Tabs zurückgeben muss
-    tab_mock1 = MagicMock()
-    tab_mock2 = MagicMock()
-    streamlit_mock.tabs.return_value = [tab_mock1, tab_mock2]
-
-    # Expander als Context Manager
-    expander_mock = MagicMock()
-    expander_mock.__enter__ = MagicMock(return_value=expander_mock)
-    expander_mock.__exit__ = MagicMock(return_value=None)
-    streamlit_mock.expander.return_value = expander_mock
-
-    sys.modules['streamlit'] = streamlit_mock
-
-    # Importiere das Frontend-Modul
-    with patch('streamlit.session_state', streamlit_mock.session_state):
-        import frontend.app as frontend_app
-        yield frontend_app, streamlit_mock
+    yield frontend_app, streamlit_mock
 
 
-def test_authenticate_user_success(frontend_module):
+def test_authenticate_user_success():
     """Test eines erfolgreichen Logins."""
-    frontend_app, _ = frontend_module
+    # Erfolgreichen Login simulieren
     mock_response = MagicMock()
     mock_response.status_code = 200
     mock_response.json.return_value = {"access_token": "fake_token"}
@@ -68,9 +75,9 @@ def test_authenticate_user_success(frontend_module):
     assert token == "fake_token"
 
 
-def test_authenticate_user_failure(frontend_module):
+def test_authenticate_user_failure():
     """Test eines fehlgeschlagenen Logins."""
-    frontend_app, _ = frontend_module
+    # Fehlgeschlagenen Login simulieren
     mock_response = MagicMock()
     mock_response.status_code = 401
 
@@ -80,9 +87,9 @@ def test_authenticate_user_failure(frontend_module):
     assert token is None
 
 
-def test_register_user_success(frontend_module):
+def test_register_user_success():
     """Test einer erfolgreichen Registrierung."""
-    frontend_app, _ = frontend_module
+    # Erfolgreiche Registrierung simulieren
     mock_registration_response = MagicMock()
     mock_registration_response.status_code = 201
 
@@ -96,9 +103,9 @@ def test_register_user_success(frontend_module):
     assert token == "new_user_token"
 
 
-def test_register_user_duplicate(frontend_module):
+def test_register_user_duplicate():
     """Test einer fehlgeschlagenen Registrierung wegen Duplikat-Benutzername."""
-    frontend_app, _ = frontend_module
+    # Duplikat-Benutzernamen simulieren
     mock_response = MagicMock()
     mock_response.status_code = 409
 
@@ -108,9 +115,9 @@ def test_register_user_duplicate(frontend_module):
     assert token is None
 
 
-def test_register_user_server_error(frontend_module):
+def test_register_user_server_error():
     """Test einer fehlgeschlagenen Registrierung wegen Serverfehlern."""
-    frontend_app, _ = frontend_module
+    # Serverfehler simulieren
     mock_response = MagicMock()
     mock_response.status_code = 500
 

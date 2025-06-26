@@ -62,7 +62,7 @@ def test_register_user(client):
         "email": "test@example.com"
     }
 
-    response = test_client.post("/users/register/", json=user_data)
+    response = test_client.post("/auth/register", json=user_data)
     assert response.status_code == 201
     assert "id" in response.json()
     assert response.json().get("username") == "testuser"
@@ -87,7 +87,7 @@ def test_login_user(client):
             "password": "securepass123"
         }
 
-        response = test_client.post("/token", data=form_data)
+        response = test_client.post("/auth/login", data=form_data)
         assert response.status_code == 200
         assert "access_token" in response.json()
         assert response.json().get("token_type") == "bearer"
@@ -97,31 +97,25 @@ def test_get_current_user(client):
     """Test für den Endpunkt zum Abrufen des aktuellen Benutzers."""
     test_client, mock_db = client
 
-    # Mock für den Benutzer in der Datenbank
     mock_user = MagicMock()
     mock_user.id = 1
     mock_user.username = "testuser"
     mock_user.email = "test@example.com"
 
-    # Mock für query.filter.first, um einen Benutzer zurückzugeben
     mock_db.query.return_value.filter.return_value.first.return_value = mock_user
 
-    # Mock für create_access_token
     with patch("backend.models.user.create_access_token", return_value="test-token"):
-        # Erst Token holen
         form_data = {
             "username": "testuser",
             "password": "securepass123"
         }
 
-        # Mock für verify_password
         with patch("backend.models.user.verify_password", return_value=True):
-            login_response = test_client.post("/token", data=form_data)
+            login_response = test_client.post("/auth/login", data=form_data)
             token = login_response.json().get("access_token")
 
-            # Mit Token den Benutzer abrufen
             headers = {"Authorization": f"Bearer {token}"}
-            with patch("backend.models.user.decode_token", return_value={"sub": "testuser"}):
-                response = test_client.get("/users/me/", headers=headers)
+            with patch("backend.models.user.jwt.decode", return_value={"sub": "testuser"}):
+                response = test_client.get("/users/me", headers=headers)
                 assert response.status_code == 200
                 assert response.json().get("username") == "testuser"

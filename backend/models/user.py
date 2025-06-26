@@ -4,11 +4,11 @@ Benutzermodell und Authentifizierungsfunktionen für das Theogony-Backend.
 from sqlalchemy import Column, Integer, String, Boolean, DateTime
 from sqlalchemy.sql import func
 from passlib.context import CryptContext
-from database import Base
+from backend.database import Base
 from pydantic import BaseModel, Field
 from datetime import datetime, timedelta
-from typing import Optional, Union
-from jose import jwt
+from typing import Optional, Dict, Any
+from jose import jwt, JWTError
 import os
 import sys
 
@@ -83,50 +83,67 @@ class TokenData(BaseModel):
 # Authentifizierungsfunktionen
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """
-    Überprüft ein Passwort gegen einen Hash.
+    Überprüft, ob ein Klartextpasswort mit dem gespeicherten Hash übereinstimmt.
 
     Args:
-        plain_password: Das zu überprüfende Passwort
-        hashed_password: Der gespeicherte Passwort-Hash
+        plain_password: Das zu prüfende Klartextpasswort
+        hashed_password: Der gespeicherte Password-Hash
 
     Returns:
-        bool: True wenn das Passwort korrekt ist, sonst False
+        bool: True, wenn das Passwort korrekt ist, sonst False
     """
     return pwd_context.verify(plain_password, hashed_password)
 
 
 def get_password_hash(password: str) -> str:
     """
-    Erstellt einen Hash für ein Passwort.
+    Erstellt einen sicheren Hash für ein Passwort.
 
     Args:
         password: Das zu hashende Passwort
 
     Returns:
-        str: Der erzeugte Passwort-Hash
+        str: Der erzeugte Password-Hash
     """
     return pwd_context.hash(password)
 
 
-def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
+def create_access_token(data: Dict[str, Any], expires_delta: Optional[timedelta] = None) -> str:
     """
-    Erstellt ein JWT-Token mit den gegebenen Daten.
+    Erstellt ein JWT-Token für einen Benutzer.
 
     Args:
-        data: Die zu verschlüsselnden Daten
-        expires_delta: Ablaufzeit des Tokens (optional)
+        data: Die Daten, die im Token kodiert werden sollen
+        expires_delta: Optionale Gültigkeitsdauer; falls None, wird der Standardwert verwendet
 
     Returns:
-        str: Das generierte JWT-Token
+        str: Das kodierte JWT-Token
     """
     to_encode = data.copy()
-
     if expires_delta:
         expire = datetime.utcnow() + expires_delta
     else:
         expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-
     to_encode.update({"exp": expire})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-
     return encoded_jwt
+
+
+def decode_token(token: str) -> Dict[str, Any]:
+    """
+    Dekodiert ein JWT-Token und gibt die darin enthaltenen Daten zurück.
+
+    Args:
+        token: Das zu dekodierende JWT-Token
+
+    Returns:
+        Dict[str, Any]: Die im Token enthaltenen Daten
+
+    Raises:
+        JWTError: Wenn das Token ungültig ist oder nicht dekodiert werden kann
+    """
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        return payload
+    except JWTError:
+        raise JWTError("Token konnte nicht verifiziert werden")

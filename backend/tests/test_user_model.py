@@ -1,15 +1,13 @@
 import sys
 import os
 import pytest
-from datetime import datetime, timedelta
-from unittest.mock import patch, MagicMock
+from datetime import timedelta
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
 
 from backend.models.user import (
-    User, UserCreate, UserResponse, Token, TokenData,
-    get_password_hash, verify_password, create_access_token,
-    SECRET_KEY, ALGORITHM
+    User, UserCreate, get_password_hash,
+    verify_password, create_access_token,
 )
 
 

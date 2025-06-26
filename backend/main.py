@@ -3,14 +3,14 @@ Hauptanwendung für das Theogony-Backend.
 
 Diese Datei definiert die FastAPI-Anwendung und alle Routen für die API.
 """
-from fastapi import FastAPI, Depends, HTTPException, status, Security
+from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from jose import JWTError, jwt
-from typing import List, Optional
-from datetime import datetime, timedelta
+from typing import Optional
+from datetime import timedelta
 import sys
 import os
 
