@@ -50,7 +50,7 @@ test-frontend:
     - .venv/bin/python -m pytest -v
   script:
     - cd tests
-    - python -m pytest -v
+    - ../venv/bin/python -m pytest -v
 
 # Backend Tests
 test-backend:
@@ -74,7 +74,7 @@ test-backend:
     - .venv/bin/python -m pytest -v
   script:
     - cd tests
-    - python -m pytest -v
+    - ../venv/bin/python -m pytest -v --db-host=mariadb --db-port=3306 --db-user=$DB_USER --db-password=$DB_PASSWORD --db-name=$DB_NAME
 
 # Deploy zum Kubernetes-Cluster
 deploy-app:
