@@ -47,6 +47,7 @@ test-frontend:
     - cd frontend
     - uv venv .venv
     - uv pip install -e .
+    - .venv/bin/python -m pytest -v
   script:
     - cd tests
     - python -m pytest -v
@@ -70,6 +71,7 @@ test-backend:
     - cd backend
     - uv venv .venv
     - uv pip install -e .
+    - .venv/bin/python -m pytest -v
   script:
     - cd tests
     - python -m pytest -v
