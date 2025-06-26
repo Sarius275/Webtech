@@ -55,28 +55,11 @@ test-backend:
   image: python:3.13-slim
   needs:
     - build-backend
-  services:
-    - mariadb:10.11
-  variables:
-    MYSQL_DATABASE: theogony
-    MYSQL_ROOT_PASSWORD: password
-    MYSQL_USER: theogony
-    MYSQL_PASSWORD: password
-    DB_HOST: mariadb
-    DB_PORT: 3306
-    DB_USER: theogony
-    DB_PASSWORD: password
-    DB_NAME: theogony
   script:
     - pip install uv pytest pytest-cov
     - cd backend
     - uv venv .venv
     - uv pip install -e .
-    # Warten auf Datenbank
-    - apt-get update && apt-get install -y netcat-openbsd
-    - echo "Warte auf MariaDB..."
-    - for i in {1..30}; do nc -z mariadb 3306 && break || sleep 2; done
-    # Tests ausführen
     - .venv/bin/python -m pytest -v
 
 # Deploy zum Kubernetes-Cluster
