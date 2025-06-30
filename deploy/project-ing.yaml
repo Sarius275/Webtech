@@ -18,14 +18,14 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: {{ CI_COMMIT_REF_NAME }}-frontend
+            name: {{ CI_COMMIT_REF_NAME }}-theogony
             port:
               number: 80
       - path: "/api"
         pathType: Prefix
         backend:
           service:
-            name: {{ CI_COMMIT_REF_NAME }}-backend
+            name: {{ CI_COMMIT_REF_NAME }}-restapi
             port:
               number: 80
   tls:

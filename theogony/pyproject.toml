@@ -1,0 +1,12 @@
+[project]
+name = "Theogony"
+version = "0.1.0"
+description = "Streamlit-Frontend für Theogony: interaktive Göttererstellung & KI-Chat"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "loguru>=0.7.3",
+    "requests>=2.32.4",
+    "streamlit>=1.46.1",
+    "pytest>=8.4.1",
+]

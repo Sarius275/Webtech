@@ -1,14 +1,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ CI_COMMIT_REF_NAME }}-frontend
+  name: {{ CI_COMMIT_REF_NAME }}-theogony
   namespace: {{ KUBERNETES_NAMESPACE }}
   labels:
     app: theogony
-    component: frontend
+    component: theogony
 spec:
   selector:
-    app: {{ CI_COMMIT_REF_NAME }}-frontend
+    app: {{ CI_COMMIT_REF_NAME }}-theogony
   ports:
     - protocol: TCP
       port: 80
@@ -18,14 +18,14 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ CI_COMMIT_REF_NAME }}-backend
+  name: {{ CI_COMMIT_REF_NAME }}-restapi
   namespace: {{ KUBERNETES_NAMESPACE }}
   labels:
     app: theogony
-    component: backend
+    component: restapi
 spec:
   selector:
-    app: {{ CI_COMMIT_REF_NAME }}-backend
+    app: {{ CI_COMMIT_REF_NAME }}-restapi
   ports:
     - protocol: TCP
       port: 80

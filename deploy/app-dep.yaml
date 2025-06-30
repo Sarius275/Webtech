@@ -1,25 +1,25 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ CI_COMMIT_REF_NAME }}-frontend
+  name: {{ CI_COMMIT_REF_NAME }}-theogony
   namespace: {{ KUBERNETES_NAMESPACE }}
   labels:
     app: theogony
-    component: frontend
+    component: theogony
 spec:
   selector:
     matchLabels:
-      app: {{ CI_COMMIT_REF_NAME }}-frontend
+      app: {{ CI_COMMIT_REF_NAME }}-theogony
   template:
     metadata:
       labels:
-        app: {{ CI_COMMIT_REF_NAME }}-frontend
+        app: {{ CI_COMMIT_REF_NAME }}-theogony
     spec:
       imagePullSecrets:
       - name: gitlab-registry-{{ CI_PROJECT_ID }}
       containers:
-      - name: frontend
-        image: {{ CI_REGISTRY_IMAGE }}/frontend-{{ CI_COMMIT_REF_NAME }}:latest
+      - name: theogony
+        image: {{ CI_REGISTRY_IMAGE }}/theogony-{{ CI_COMMIT_REF_NAME }}:latest
         ports:
         - containerPort: 8501
         env:
@@ -53,25 +53,25 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ CI_COMMIT_REF_NAME }}-backend
+  name: {{ CI_COMMIT_REF_NAME }}-restapi
   namespace: {{ KUBERNETES_NAMESPACE }}
   labels:
     app: theogony
-    component: backend
+    component: restapi
 spec:
   selector:
     matchLabels:
-      app: {{ CI_COMMIT_REF_NAME }}-backend
+      app: {{ CI_COMMIT_REF_NAME }}-restapi
   template:
     metadata:
       labels:
-        app: {{ CI_COMMIT_REF_NAME }}-backend
+        app: {{ CI_COMMIT_REF_NAME }}-restapi
     spec:
       imagePullSecrets:
       - name: gitlab-registry-{{ CI_PROJECT_ID }}
       containers:
-      - name: backend
-        image: {{ CI_REGISTRY_IMAGE }}/backend-{{ CI_COMMIT_REF_NAME }}:latest
+      - name: restapi
+        image: {{ CI_REGISTRY_IMAGE }}/restapi-{{ CI_COMMIT_REF_NAME }}:latest
         ports:
         - containerPort: 8000
         env:

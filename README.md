@@ -198,9 +198,9 @@ Lokales Arbeiten:
 2. Öffnen Sie dann in VSCode eine Shell mittels `Terminal -> Neues Terminal`.
 3. Geben Sie in diesem Terminal folgendes ein:
    ```Bash
-   cd frontend/
+   cd theogony/
    pip install -r requirements.txt
-   streamlit run frontend.py
+   streamlit run theogony.py
    ```
 4. Dies startet einen Build Daemon (genau derselbe wie in der Build-Pipeline). Dieser überwacht das Verzeichnis und alle in diesem Verzeichnis befindlichen Dateien und startet unter [http://127.0.0.1:8080](http://127.0.0.1:8080) oder [http://localhost:8080](http://localhost:8080) einen Webserver unter dem Ihre Webapp lokal abgerufen und getestet werden kann. Öffnen Sie die URL mit Ihrem Browser, um es auszuprobieren (es kann abhängig von ihren Systemeinstellungen sein, dass nur einer der beiden Links funktioniert).
 5. Probieren Sie es aus. Ändern Sie bspw. in der `app/app.py` Datei den Titel in `My NYC Taxi App` und speichern Sie die Datei. Beobachten Sie das Terminal. Die Änderung wird erkannt, eine Rekompilierung angestoßen. Anschließend können Sie unter [http://127.0.0.1:8080](http://127.0.0.1:8080) oder [http://localhost:8080](http://localhost:8080) die Änderung lokal sehen.
