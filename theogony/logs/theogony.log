@@ -1,0 +1,252 @@
+2025-06-30 17:30:10.326 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 17:32:47.487 | INFO     | __main__:<module>:40 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:38:16.061 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:40:06.496 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:40:06.496 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:40:24.646 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:40:24.646 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:40:24.646 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:40:48.092 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:40:48.092 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:40:48.092 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:40:48.092 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:40:52.150 | ERROR    | __main__:register_user:91 - Fehler bei der Registrierung: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /auth/register (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x0000028A13CD30E0>: Failed to establish a new connection: [WinError 10061] Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindung verweigerte'))
+2025-06-30 18:40:52.150 | ERROR    | __main__:register_user:91 - Fehler bei der Registrierung: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /auth/register (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x0000028A13CD30E0>: Failed to establish a new connection: [WinError 10061] Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindung verweigerte'))
+2025-06-30 18:40:52.150 | ERROR    | __main__:register_user:91 - Fehler bei der Registrierung: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /auth/register (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x0000028A13CD30E0>: Failed to establish a new connection: [WinError 10061] Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindung verweigerte'))
+2025-06-30 18:40:52.150 | ERROR    | __main__:register_user:91 - Fehler bei der Registrierung: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /auth/register (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x0000028A13CD30E0>: Failed to establish a new connection: [WinError 10061] Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindung verweigerte'))
+2025-06-30 18:58:44.207 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:58:44.207 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:58:44.207 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:58:44.207 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:58:44.207 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:59:03.422 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:59:03.422 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:59:03.422 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:59:03.422 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:59:03.422 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:59:03.422 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 18:59:05.555 | WARNING  | __main__:register_user:88 - Registrierung für test fehlgeschlagen: 400
+2025-06-30 18:59:05.555 | WARNING  | __main__:register_user:88 - Registrierung für test fehlgeschlagen: 400
+2025-06-30 18:59:05.555 | WARNING  | __main__:register_user:88 - Registrierung für test fehlgeschlagen: 400
+2025-06-30 18:59:05.555 | WARNING  | __main__:register_user:88 - Registrierung für test fehlgeschlagen: 400
+2025-06-30 18:59:05.555 | WARNING  | __main__:register_user:88 - Registrierung für test fehlgeschlagen: 400
+2025-06-30 18:59:05.555 | WARNING  | __main__:register_user:88 - Registrierung für test fehlgeschlagen: 400
+2025-06-30 19:04:03.503 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:04:03.503 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:04:03.503 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:04:03.503 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:04:03.503 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:04:03.503 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:04:03.503 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:04:05.646 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:04:05.646 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:04:05.646 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:04:05.646 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:04:05.646 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:04:05.646 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:04:05.646 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:04:18.186 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:04:18.186 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:04:18.186 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:04:18.186 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:04:18.186 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:04:18.186 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:04:18.186 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:04:18.186 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:04:20.237 | WARNING  | __main__:authenticate_user:62 - Authentifizierung für test fehlgeschlagen: 401
+2025-06-30 19:04:20.237 | WARNING  | __main__:authenticate_user:62 - Authentifizierung für test fehlgeschlagen: 401
+2025-06-30 19:04:20.237 | WARNING  | __main__:authenticate_user:62 - Authentifizierung für test fehlgeschlagen: 401
+2025-06-30 19:04:20.237 | WARNING  | __main__:authenticate_user:62 - Authentifizierung für test fehlgeschlagen: 401
+2025-06-30 19:04:20.237 | WARNING  | __main__:authenticate_user:62 - Authentifizierung für test fehlgeschlagen: 401
+2025-06-30 19:04:20.237 | WARNING  | __main__:authenticate_user:62 - Authentifizierung für test fehlgeschlagen: 401
+2025-06-30 19:04:20.237 | WARNING  | __main__:authenticate_user:62 - Authentifizierung für test fehlgeschlagen: 401
+2025-06-30 19:04:20.237 | WARNING  | __main__:authenticate_user:62 - Authentifizierung für test fehlgeschlagen: 401
+2025-06-30 19:17:22.275 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:22.275 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:22.275 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:22.275 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:22.275 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:22.275 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:22.275 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:22.275 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:22.275 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:24.335 | WARNING  | __main__:authenticate_user:62 - Authentifizierung für test fehlgeschlagen: 401
+2025-06-30 19:17:24.335 | WARNING  | __main__:authenticate_user:62 - Authentifizierung für test fehlgeschlagen: 401
+2025-06-30 19:17:24.335 | WARNING  | __main__:authenticate_user:62 - Authentifizierung für test fehlgeschlagen: 401
+2025-06-30 19:17:24.335 | WARNING  | __main__:authenticate_user:62 - Authentifizierung für test fehlgeschlagen: 401
+2025-06-30 19:17:24.335 | WARNING  | __main__:authenticate_user:62 - Authentifizierung für test fehlgeschlagen: 401
+2025-06-30 19:17:24.335 | WARNING  | __main__:authenticate_user:62 - Authentifizierung für test fehlgeschlagen: 401
+2025-06-30 19:17:24.335 | WARNING  | __main__:authenticate_user:62 - Authentifizierung für test fehlgeschlagen: 401
+2025-06-30 19:17:24.335 | WARNING  | __main__:authenticate_user:62 - Authentifizierung für test fehlgeschlagen: 401
+2025-06-30 19:17:24.335 | WARNING  | __main__:authenticate_user:62 - Authentifizierung für test fehlgeschlagen: 401
+2025-06-30 19:17:50.154 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:50.154 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:50.154 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:50.154 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:50.154 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:50.154 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:50.154 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:50.154 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:50.154 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:50.154 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:17:52.227 | WARNING  | __main__:register_user:88 - Registrierung für test fehlgeschlagen: 400
+2025-06-30 19:17:52.227 | WARNING  | __main__:register_user:88 - Registrierung für test fehlgeschlagen: 400
+2025-06-30 19:17:52.227 | WARNING  | __main__:register_user:88 - Registrierung für test fehlgeschlagen: 400
+2025-06-30 19:17:52.227 | WARNING  | __main__:register_user:88 - Registrierung für test fehlgeschlagen: 400
+2025-06-30 19:17:52.227 | WARNING  | __main__:register_user:88 - Registrierung für test fehlgeschlagen: 400
+2025-06-30 19:17:52.227 | WARNING  | __main__:register_user:88 - Registrierung für test fehlgeschlagen: 400
+2025-06-30 19:17:52.227 | WARNING  | __main__:register_user:88 - Registrierung für test fehlgeschlagen: 400
+2025-06-30 19:17:52.227 | WARNING  | __main__:register_user:88 - Registrierung für test fehlgeschlagen: 400
+2025-06-30 19:17:52.227 | WARNING  | __main__:register_user:88 - Registrierung für test fehlgeschlagen: 400
+2025-06-30 19:17:52.227 | WARNING  | __main__:register_user:88 - Registrierung für test fehlgeschlagen: 400
+2025-06-30 19:27:02.166 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:02.166 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:02.166 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:02.166 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:02.166 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:02.166 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:02.166 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:02.166 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:02.166 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:02.166 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:02.166 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:04.567 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:27:04.567 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:27:04.567 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:27:04.567 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:27:04.567 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:27:04.567 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:27:04.567 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:27:04.567 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:27:04.567 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:27:04.567 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:27:04.567 | INFO     | __main__:register_user:85 - Benutzer test erfolgreich registriert
+2025-06-30 19:27:38.433 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:38.433 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:38.433 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:38.433 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:38.433 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:38.433 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:38.433 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:38.433 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:38.433 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:38.433 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:38.433 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:38.433 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:40.734 | INFO     | __main__:authenticate_user:59 - Benutzer test erfolgreich authentifiziert
+2025-06-30 19:27:40.734 | INFO     | __main__:authenticate_user:59 - Benutzer test erfolgreich authentifiziert
+2025-06-30 19:27:40.734 | INFO     | __main__:authenticate_user:59 - Benutzer test erfolgreich authentifiziert
+2025-06-30 19:27:40.734 | INFO     | __main__:authenticate_user:59 - Benutzer test erfolgreich authentifiziert
+2025-06-30 19:27:40.734 | INFO     | __main__:authenticate_user:59 - Benutzer test erfolgreich authentifiziert
+2025-06-30 19:27:40.734 | INFO     | __main__:authenticate_user:59 - Benutzer test erfolgreich authentifiziert
+2025-06-30 19:27:40.734 | INFO     | __main__:authenticate_user:59 - Benutzer test erfolgreich authentifiziert
+2025-06-30 19:27:40.734 | INFO     | __main__:authenticate_user:59 - Benutzer test erfolgreich authentifiziert
+2025-06-30 19:27:40.734 | INFO     | __main__:authenticate_user:59 - Benutzer test erfolgreich authentifiziert
+2025-06-30 19:27:40.734 | INFO     | __main__:authenticate_user:59 - Benutzer test erfolgreich authentifiziert
+2025-06-30 19:27:40.734 | INFO     | __main__:authenticate_user:59 - Benutzer test erfolgreich authentifiziert
+2025-06-30 19:27:40.734 | INFO     | __main__:authenticate_user:59 - Benutzer test erfolgreich authentifiziert
+2025-06-30 19:27:40.756 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:40.756 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:40.756 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:40.756 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:40.756 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:40.756 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:40.756 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:40.756 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:40.756 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:40.756 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:40.756 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:40.756 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:40.756 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:50.457 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:50.457 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:50.457 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:50.457 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:50.457 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:50.457 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:50.457 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:50.457 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:50.457 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:50.457 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:50.457 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:50.457 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:50.457 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:27:50.457 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:19.234 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:19.234 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:19.234 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:19.234 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:19.234 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:19.234 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:19.234 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:19.234 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:19.234 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:19.234 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:19.234 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:19.234 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:19.234 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:19.234 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:19.234 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:24.765 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:24.765 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:24.765 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:24.765 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:24.765 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:24.765 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:24.765 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:24.765 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:24.765 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:24.765 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:24.765 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:24.765 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:24.765 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:24.765 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:24.765 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:24.765 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:29.578 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:29.578 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:29.578 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:29.578 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:29.578 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:29.578 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:29.578 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:29.578 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:29.578 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:29.578 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:29.578 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:29.578 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:29.578 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:29.578 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:29.578 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:29.578 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:29.578 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 19:28:36.277 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 20:07:03.810 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 20:07:36.689 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 20:07:36.689 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 20:07:39.088 | INFO     | __main__:authenticate_user:59 - Benutzer test erfolgreich authentifiziert
+2025-06-30 20:07:39.088 | INFO     | __main__:authenticate_user:59 - Benutzer test erfolgreich authentifiziert
+2025-06-30 20:07:39.109 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 20:07:39.109 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 20:07:39.109 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 20:07:43.597 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 20:07:43.597 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 20:07:43.597 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
+2025-06-30 20:07:43.597 | INFO     | __main__:<module>:29 - API-Basis-URL auf http://localhost:8000 konfiguriert
