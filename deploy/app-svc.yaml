@@ -31,3 +31,17 @@ spec:
       port: 80
       targetPort: 8000
   type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: theogony-frontend-service
+  namespace: ${KUBERNETES_NAMESPACE}
+spec:
+  selector:
+    app: theogony-frontend
+  ports:
+    - protocol: TCP
+      port: 8501
+      targetPort: 8501
+  type: ClusterIP

@@ -2,33 +2,32 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: theogony-ingress
-  namespace: {{ KUBERNETES_NAMESPACE }}
+  namespace: ${KUBERNETES_NAMESPACE}
   annotations:
-    cert-manager.io/cluster-issuer: "letsencrypt"
-    acme.cert-manager.io/http01-edit-in-place: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
     nginx.ingress.kubernetes.io/proxy-body-size: "50m"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
 spec:
+  tls:
+  - secretName: theogony-tls
+    hosts:
+    - ${HOST}
   rules:
-  - host: "{{ HOST }}"
+  - host: ${HOST}
     http:
       paths:
-      - path: "/"
+      - path: /api
         pathType: Prefix
         backend:
           service:
-            name: {{ CI_COMMIT_REF_NAME }}-theogony
+            name: theogony-backend-service
             port:
-              number: 80
-      - path: "/api"
+              number: 8000
+      - path: /
         pathType: Prefix
         backend:
           service:
-            name: {{ CI_COMMIT_REF_NAME }}-restapi
+            name: theogony-frontend-service
             port:
-              number: 80
-  tls:
-  - secretName: theogony-tls-cert
-    hosts:
-    - "{{ HOST }}"
+              number: 8501

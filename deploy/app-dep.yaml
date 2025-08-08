@@ -1,121 +1,51 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ CI_COMMIT_REF_NAME }}-theogony
-  namespace: {{ KUBERNETES_NAMESPACE }}
+  name: theogony-frontend
+  namespace: ${KUBERNETES_NAMESPACE}
   labels:
     app: theogony
-    component: theogony
+    component: frontend
 spec:
+  replicas: 2
   selector:
     matchLabels:
-      app: {{ CI_COMMIT_REF_NAME }}-theogony
+      app: theogony-frontend
   template:
     metadata:
       labels:
-        app: {{ CI_COMMIT_REF_NAME }}-theogony
+        app: theogony-frontend
     spec:
       imagePullSecrets:
-      - name: gitlab-registry-{{ CI_PROJECT_ID }}
+      - name: gitlab-registry-${CI_PROJECT_ID}
       containers:
-      - name: theogony
-        image: {{ CI_REGISTRY_IMAGE }}/theogony-{{ CI_COMMIT_REF_NAME }}:latest
+      - name: frontend
+        image: ${CI_REGISTRY_IMAGE}/theogony-${CI_COMMIT_REF_NAME}:${CI_COMMIT_SHA}
         ports:
         - containerPort: 8501
         env:
         - name: API_BASE_URL
-          value: "{{ API_BASE_URL }}"
+          value: "http://theogony-backend-service:8000"
+        - name: STREAMLIT_SERVER_PORT
+          value: "8501"
+        - name: STREAMLIT_SERVER_ADDRESS
+          value: "0.0.0.0"
         resources:
           requests:
-            cpu: "100m"
             memory: "256Mi"
+            cpu: "250m"
           limits:
-            cpu: "300m"
             memory: "512Mi"
+            cpu: "500m"
         livenessProbe:
           httpGet:
             path: /_stcore/health
             port: 8501
           initialDelaySeconds: 30
           periodSeconds: 15
-          timeoutSeconds: 5
-          failureThreshold: 3
         readinessProbe:
           httpGet:
             path: /_stcore/health
             port: 8501
           initialDelaySeconds: 10
           periodSeconds: 10
-          timeoutSeconds: 3
-          successThreshold: 1
-          failureThreshold: 3
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: {{ CI_COMMIT_REF_NAME }}-restapi
-  namespace: {{ KUBERNETES_NAMESPACE }}
-  labels:
-    app: theogony
-    component: restapi
-spec:
-  selector:
-    matchLabels:
-      app: {{ CI_COMMIT_REF_NAME }}-restapi
-  template:
-    metadata:
-      labels:
-        app: {{ CI_COMMIT_REF_NAME }}-restapi
-    spec:
-      imagePullSecrets:
-      - name: gitlab-registry-{{ CI_PROJECT_ID }}
-      containers:
-      - name: restapi
-        image: {{ CI_REGISTRY_IMAGE }}/restapi-{{ CI_COMMIT_REF_NAME }}:latest
-        ports:
-        - containerPort: 8000
-        env:
-        - name: DB_HOST
-          value: "{{ DB_HOST }}"
-        - name: DB_PORT
-          value: "{{ DB_PORT }}"
-        - name: DB_USER
-          value: "{{ DB_USER }}"
-        - name: DB_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: theogony-db-credentials
-              key: password
-        - name: DB_NAME
-          value: "{{ DB_NAME }}"
-        - name: JWT_SECRET_KEY
-          valueFrom:
-            secretKeyRef:
-              name: theogony-jwt-secret
-              key: jwt_key
-        - name: LLM_URL
-          value: "{{ LLM_URL }}"
-        resources:
-          requests:
-            cpu: "150m"
-            memory: "384Mi"
-          limits:
-            cpu: "400m"
-            memory: "768Mi"
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: 8000
-          initialDelaySeconds: 30
-          periodSeconds: 15
-          timeoutSeconds: 5
-          failureThreshold: 3
-        readinessProbe:
-          httpGet:
-            path: /health
-            port: 8000
-          initialDelaySeconds: 10
-          periodSeconds: 10
-          timeoutSeconds: 3
-          successThreshold: 1
-          failureThreshold: 3
