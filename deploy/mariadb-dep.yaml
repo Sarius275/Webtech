@@ -43,11 +43,11 @@ spec:
           mountPath: /var/lib/mysql
         resources:
           requests:
-            cpu: "200m"
             memory: "512Mi"
+            cpu: "300m"
           limits:
-            memory: "512Mi"
-            cpu: "500m"
+            memory: "768Mi"
+            cpu: "600m"
       volumes:
       - name: mariadb-storage
         persistentVolumeClaim:
@@ -63,7 +63,7 @@ spec:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 1Gi
+      storage: 10Gi
 ---
 apiVersion: v1
 kind: Service
