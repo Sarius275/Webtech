@@ -67,14 +67,15 @@ deploy-app:
     # Datenbank deployen
     - envsubst < mariadb-dep.yaml | kubectl apply -f -
     # Backend und Frontend deployen
+    - envsubst < backend-dep.yaml | kubectl apply -f -
     - envsubst < app-dep.yaml | kubectl apply -f -
     - envsubst < app-svc.yaml | kubectl apply -f -
     # Ingress konfigurieren
     - envsubst < project-ing.yaml | kubectl apply -f -
     # Warten bis die Pods bereit sind
     - kubectl wait --for=condition=ready pod -l app=theogony-mariadb --timeout=180s --namespace=$KUBERNETES_NAMESPACE
-    - kubectl wait --for=condition=ready pod -l app=$CI_COMMIT_REF_NAME-restapi --timeout=180s --namespace=$KUBERNETES_NAMESPACE
-    - kubectl wait --for=condition=ready pod -l app=$CI_COMMIT_REF_NAME-theogony --timeout=180s --namespace=$KUBERNETES_NAMESPACE
+    - kubectl wait --for=condition=ready pod -l app=theogony-backend --timeout=180s --namespace=$KUBERNETES_NAMESPACE
+    - kubectl wait --for=condition=ready pod -l app=theogony-frontend --timeout=180s --namespace=$KUBERNETES_NAMESPACE
   environment:
     name: production
     url: https://${HOST}
