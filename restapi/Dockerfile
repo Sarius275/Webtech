@@ -2,6 +2,12 @@ FROM ghcr.io/astral-sh/uv:python3.13-alpine AS builder
 
 WORKDIR /app
 
+RUN apk add --no-cache \
+    mariadb-connector-c-dev \
+    gcc \
+    musl-dev \
+    pkgconfig
+
 COPY pyproject.toml uv.lock ./
 
 RUN --mount=type=cache,target=/root/.cache/uv \
@@ -15,6 +21,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM python:3.13-alpine
 
 WORKDIR /app
+
+RUN apk add --no-cache mariadb-connector-c
 
 COPY --from=builder /app /app
 
