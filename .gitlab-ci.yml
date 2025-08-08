@@ -44,7 +44,7 @@ deploy-app:
     - build-frontend
   image: alpine:latest
   before_script:
-    - apk add --no-cache curl
+    - apk add --no-cache curl gettext
     - curl -LO "https://dl.k8s.io/release/stable.txt"
     - curl -LO "https://dl.k8s.io/release/$(cat stable.txt)/bin/linux/amd64/kubectl"
     - chmod +x kubectl && mv kubectl /usr/local/bin/
