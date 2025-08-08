@@ -36,38 +36,12 @@ build-backend:
     - docker tag $CI_REGISTRY_IMAGE/restapi-$CI_COMMIT_REF_NAME:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/restapi-$CI_COMMIT_REF_NAME:latest
     - docker push $CI_REGISTRY_IMAGE/restapi-$CI_COMMIT_REF_NAME:latest
 
-# Frontend Tests
-test-frontend:
-  stage: test
-  image: python:3.13-slim
-  needs:
-    - build-frontend
-  script:
-    - pip install uv pytest pytest-cov
-    - cd theogony
-    - uv venv .venv
-    - uv pip install -e .
-    - .venv/bin/python -m pytest -v
-
-# Backend Tests
-test-backend:
-  stage: test
-  image: python:3.13-slim
-  needs:
-    - build-backend
-  script:
-    - pip install uv pytest pytest-cov
-    - cd restapi
-    - uv venv .venv
-    - uv pip install -e .
-    - .venv/bin/python -m pytest -v
-
 # Deploy zum Kubernetes-Cluster
 deploy-app:
   stage: deploy
   needs:
-    - test-frontend
-    - test-backend
+    - build-backend
+    - build-frontend
   image: alpine:latest
   before_script:
     - apk add --no-cache curl

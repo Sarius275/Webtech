@@ -37,13 +37,10 @@ class Settings(BaseSettings):
     @property
     def SQLALCHEMY_DATABASE_URI(self) -> str:
         """Generiert die Datenbank-URI basierend auf dem Entwicklungsmodus"""
-        if self.DEV_MODE:
-            return "sqlite:///development.db"
-        else:
-            return (
-                f"mariadb+mariadbconnector://{self.DB_USER}:{self.DB_PASSWORD}"
-                f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_DATABASE}"
-            )
+        return (
+            f"mariadb+mariadbconnector://{self.DB_USER}:{self.DB_PASSWORD}"
+            f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_DATABASE}"
+        )
 
     @property
     def LLM_HEADERS(self) -> dict:
