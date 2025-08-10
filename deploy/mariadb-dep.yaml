@@ -7,6 +7,7 @@ metadata:
     app: theogony
     component: database
 spec:
+  replicas: 1
   selector:
     matchLabels:
       app: theogony-mariadb
