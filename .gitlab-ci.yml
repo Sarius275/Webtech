@@ -1,3 +1,9 @@
+image: "thlmylab/swakkd:stable"
+
+variables:
+  DOMAIN: "edu.8ks.th-luebeck.dev"
+  APP_NAME: "theogony"
+
 stages:
   - build
   - test
@@ -41,7 +47,6 @@ deploy-app:
   needs:
     - build-backend
     - build-frontend
-  image: bitnami/kubectl:latest
   before_script:
     - mkdir -p $HOME/.kube
     - echo "$KUBE_CONFIG" > $HOME/.kube/config
