@@ -72,11 +72,11 @@ deploy-app:
         --from-literal=jwt_key=$JWT_SECRET_KEY \
         --dry-run=client -o yaml | kubectl apply -f -
     # Deployments und Services
-    - envsubst < mariadb-dep.yaml | kubectl apply -f -
-    - envsubst < backend-dep.yaml | kubectl apply -f -
-    - envsubst < app-dep.yaml | kubectl apply -f -
-    - envsubst < app-svc.yaml | kubectl apply -f -
-    - envsubst < project-ing.yaml | kubectl apply -f -
+    - envsubst < deploy/mariadb-dep.yaml | kubectl apply -f -
+    - envsubst < deploy/backend-dep.yaml | kubectl apply -f -
+    - envsubst < deploy/app-dep.yaml | kubectl apply -f -
+    - envsubst < deploy/app-svc.yaml | kubectl apply -f -
+    - envsubst < deploy/project-ing.yaml | kubectl apply -f -
     # Warten bis die Pods bereit sind
     - kubectl wait --for=condition=ready pod -l app=theogony-mariadb --timeout=180s -n $KUBERNETES_NAMESPACE
     - kubectl wait --for=condition=ready pod -l app=theogony-backend --timeout=180s -n $KUBERNETES_NAMESPACE
