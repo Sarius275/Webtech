@@ -46,8 +46,8 @@ spec:
             memory: "248Mi"
             cpu: "200m"
           limits:
-            memory: "768Mi"
-            cpu: "600m"
+            memory: "568Mi"
+            cpu: "400m"
       volumes:
       - name: mariadb-storage
         persistentVolumeClaim:
