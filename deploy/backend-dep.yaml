@@ -47,8 +47,8 @@ spec:
             memory: "140Mi"
             cpu: "100m"
           limits:
-            memory: "512Mi"
-            cpu: "500m"
+            memory: "300Mi"
+            cpu: "300m"
         livenessProbe:
           httpGet:
             path: /health

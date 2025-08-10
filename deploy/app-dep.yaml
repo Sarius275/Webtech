@@ -34,8 +34,8 @@ spec:
             memory: "100Mi"
             cpu: "96m"
           limits:
-            memory: "512Mi"
-            cpu: "500m"
+            memory: "256Mi"
+            cpu: "300m"
         livenessProbe:
           httpGet:
             path: /_stcore/health
