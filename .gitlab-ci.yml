@@ -6,7 +6,7 @@ stages:
   - deploy
   - terminate
 
-credentials:
+prepare:
   stage: prepare
   script:
   - kubectl delete secret gitlab-registry-$CI_PROJECT_ID || true

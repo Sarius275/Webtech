@@ -2,29 +2,29 @@ FROM ghcr.io/astral-sh/uv:python3.12-alpine AS base
 
 FROM base AS builder
 
-WORKDIR /app
+WORKDIR /theogony
 
 COPY pyproject.toml uv.lock ./
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-install-project --no-dev
 
-COPY . /app
+COPY . /theogony
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
 
 FROM base
 
-WORKDIR /app
+WORKDIR /theogony
 
 COPY --from=builder /app /app
 
-ENV PATH="/app/.venv/bin:$PATH"
+ENV PATH="/theogony/.venv/bin:$PATH"
 
 RUN addgroup -S app && adduser -S app -G app \
-    && mkdir -p /app/logs \
-    && chown -R app:app /app
+    && mkdir -p /theogony/logs \
+    && chown -R app:app /theogony
 
 USER app
 

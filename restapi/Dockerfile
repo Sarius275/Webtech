@@ -1,6 +1,6 @@
 FROM ghcr.io/astral-sh/uv:python3.13-alpine AS builder
 
-WORKDIR /app
+WORKDIR /restapi
 
 RUN apk add --no-cache \
     mariadb-connector-c-dev \
@@ -13,23 +13,23 @@ COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-install-project --no-dev
 
-COPY . /app
+COPY . /restapi
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
 
-FROM python:3.13-alpine
+FROM ghcr.io/astral-sh/uv:python3.13-alpine
 
-WORKDIR /app
+WORKDIR /restapi
 
 RUN apk add --no-cache mariadb-connector-c
 
-COPY --from=builder /app /app
+COPY --from=builder /restapi /restapi
 
 RUN addgroup -S app && adduser -S app -G app
 USER app
 
-ENV PATH="/app/.venv/bin:$PATH"
+ENV PATH="/restapi/.venv/bin:$PATH"
 ENV UV_COMPILE_BYTECODE=1
 ENV UV_LINK_MODE=copy
 
