@@ -23,6 +23,8 @@ WORKDIR /theogony
 COPY --from=builder --chown=app:app /theogony /theogony
 
 ENV PATH="/theogony/.venv/bin:$PATH"
+ENV UV_COMPILE_BYTECODE=1
+ENV UV_LINK_MODE=copy
 
 RUN addgroup -S app && adduser -S app -G app \
     && mkdir -p /theogony/logs \
