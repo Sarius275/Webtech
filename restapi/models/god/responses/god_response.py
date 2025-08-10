@@ -1,3 +1,4 @@
+from uuid import UUID
 from pydantic import BaseModel, ConfigDict
 from datetime import datetime
 from typing import Optional
@@ -8,7 +9,7 @@ class GodResponseModel(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-    id: str
+    id: UUID
     name: str
     mythology: str
     domain: str

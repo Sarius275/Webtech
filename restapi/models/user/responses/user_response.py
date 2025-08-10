@@ -1,11 +1,12 @@
+from uuid import UUID
 from pydantic import Field
 from datetime import datetime
-from restapi.models.user.responses import ResponseModel
+from models.user.responses import ResponseModel
 
 
 class UserResponseModel(ResponseModel):
     """Response-Model für Benutzer-Informationen."""
-    id: str = Field(..., description="UUID des Benutzers")
+    id: UUID = Field(..., description="UUID des Benutzers")
     username: str = Field(..., description="Benutzername")
     is_active: bool = Field(..., description="Status des Benutzerkontos")
     created_at: datetime = Field(..., description="Erstellungsdatum")
@@ -25,7 +26,7 @@ class UserResponseModel(ResponseModel):
             return None
 
         return cls(
-            id=str(user.id),
+            id=user.id,
             username=user.username,
             is_active=user.is_active,
             created_at=user.created_at

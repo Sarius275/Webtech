@@ -2,7 +2,7 @@
 Model für Passwortänderungen.
 """
 from pydantic import Field
-from restapi.models.user import UserRequestModel
+from models.user import UserRequestModel
 
 
 class UserChangePasswordRequestModel(UserRequestModel):

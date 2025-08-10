@@ -3,17 +3,17 @@ from fastapi.security import OAuth2PasswordRequestForm
 from datetime import timedelta
 import logging
 
-from restapi.routes.auth import get_current_user
-from restapi.routes.dependencies import get_user_repository
-from restapi.routes.exceptions import EntityAlreadyExistsError, handle_repository_error
-from restapi.routes.response_handlers import success_response, created_response
-from restapi.models.user import (
+from routes.auth import get_current_user
+from routes.dependencies import get_user_repository
+from routes.exceptions import EntityAlreadyExistsError, handle_repository_error
+from routes.response_handlers import success_response, created_response
+from models.user import (
     UserCreateRequestModel,
     UserResponseModel,
     TokenResponseModel
 )
-from restapi.models.user.user import User
-from restapi.settings import settings
+from models.user.user import User
+from settings import settings
 
 logger = logging.getLogger(__name__)
 

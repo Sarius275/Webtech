@@ -1,16 +1,17 @@
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from typing import Optional, List
 from loguru import logger
 
-from restapi.models.chat import (
+from models.chat import (
     ChatCreateRequestModel,
     ChatMessageCreateRequestModel,
     ChatResponseModel,
     ChatMessageResponseModel
 )
-from restapi.models.chat.chat import Chat, ChatMessage
-from restapi.repositories.database_connector import DatabaseConnector
-from restapi.repositories.base import Repository
+from models.chat.chat import Chat, ChatMessage
+from repositories.database_connector import DatabaseConnector
+from repositories.base import Repository
 
 
 class ChatRepository(Repository):

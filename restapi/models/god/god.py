@@ -2,7 +2,7 @@ import uuid
 from sqlalchemy import Column, String, Text, DateTime, ForeignKey
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
-from restapi.repositories.base import Base
+from repositories.base import Base
 from typing import Dict, Any
 
 

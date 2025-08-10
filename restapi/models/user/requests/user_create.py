@@ -2,7 +2,7 @@
 Model für die Benutzerregistrierung.
 """
 from pydantic import Field
-from restapi.models.user.requests import RequestModel
+from models.user.requests import RequestModel
 
 
 class UserCreateRequestModel(RequestModel):

@@ -3,11 +3,11 @@ from sqlalchemy import Column, String, Boolean, DateTime, event
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 from passlib.context import CryptContext
-from restapi.repositories.base import Base
+from repositories.base import Base
 from datetime import datetime, timedelta
 from typing import Dict, Any, Optional
 from jose import jwt
-from restapi.settings import settings
+from settings import settings
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 

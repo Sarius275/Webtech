@@ -1,10 +1,12 @@
 """
-Repository-Modul für die Datenbankzugriffe.
-Stellt Singleton-Instanzen für alle Repositories bereit.
+Repositories Package
+
+Dieses Package enthält alle Repository-Klassen für den Datenzugriff.
 """
-from restapi.repositories.database_connector import DatabaseConnector
-from restapi.repositories.base import Base, Repository
-from restapi.repositories.user_repository import UserRepository
+
+from repositories.database_connector import DatabaseConnector
+from repositories.base import Base, Repository
+from repositories.user_repository import UserRepository
 
 __all__ = [
     "Base",

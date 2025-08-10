@@ -2,17 +2,17 @@ from fastapi import APIRouter, Depends, status
 from typing import List
 import logging
 
-from restapi.routes.auth import get_current_user
-from restapi.routes.dependencies import get_god_repository
-from restapi.routes.exceptions import EntityNotFoundError, EntityAlreadyExistsError, handle_repository_error
-from restapi.routes.response_handlers import success_response, created_response, list_response
-from restapi.services.god_service import GodService
-from restapi.models.god import (
+from routes.auth import get_current_user
+from routes.dependencies import get_god_repository
+from routes.exceptions import EntityNotFoundError, EntityAlreadyExistsError, handle_repository_error
+from routes.response_handlers import success_response, created_response, list_response
+from services.god_service import GodService
+from models.god import (
     GodCreateRequestModel,
     GodUpdateRequestModel,
     GodResponseModel
 )
-from restapi.models.user.user import User
+from models.user.user import User
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/gods", tags=["Gods"])

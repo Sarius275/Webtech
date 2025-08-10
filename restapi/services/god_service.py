@@ -1,9 +1,9 @@
 from typing import List
 import logging
 
-from restapi.repositories.god_repository import GodRepository
-from restapi.models.god import GodCreateRequestModel, GodUpdateRequestModel, GodResponseModel
-from restapi.routes.exceptions import EntityNotFoundError, EntityAlreadyExistsError, handle_repository_error
+from repositories.god_repository import GodRepository
+from models.god import GodCreateRequestModel, GodUpdateRequestModel, GodResponseModel
+from routes.exceptions import EntityNotFoundError, EntityAlreadyExistsError, handle_repository_error
 
 logger = logging.getLogger(__name__)
 

@@ -2,7 +2,7 @@
 Model für Benutzernamen-Änderung.
 """
 from pydantic import Field
-from restapi.models.user import UserRequestModel
+from models.user import UserRequestModel
 
 
 class UserChangeUsernameRequestModel(UserRequestModel):

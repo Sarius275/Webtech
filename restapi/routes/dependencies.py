@@ -1,7 +1,7 @@
-from restapi.repositories.database_connector import DatabaseConnector
-from restapi.repositories.user_repository import UserRepository
-from restapi.repositories.god_repository import GodRepository
-from restapi.repositories.chat_repository import ChatRepository
+from repositories.database_connector import DatabaseConnector
+from repositories.user_repository import UserRepository
+from repositories.god_repository import GodRepository
+from repositories.chat_repository import ChatRepository
 
 db_connector = DatabaseConnector()
 
