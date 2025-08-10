@@ -2,7 +2,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: theogony-frontend
-  namespace: ${KUBERNETES_NAMESPACE}
   labels:
     app: theogony
     component: frontend
@@ -17,10 +16,10 @@ spec:
         app: theogony-frontend
     spec:
       imagePullSecrets:
-      - name: gitlab-registry-${CI_PROJECT_ID}
+      - name: gitlab-registry-{{ CI_PROJECT_ID }}
       containers:
       - name: frontend
-        image: ${CI_REGISTRY_IMAGE}/theogony-${CI_COMMIT_REF_NAME}:${CI_COMMIT_SHA}
+        image: "{{ CI_REGISTRY_IMAGE }}/theogony-main:latest"
         ports:
         - containerPort: 8501
         env:

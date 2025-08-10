@@ -2,7 +2,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: theogony-backend
-  namespace: ${KUBERNETES_NAMESPACE}
   labels:
     app: theogony
     component: backend
@@ -17,32 +16,32 @@ spec:
         app: theogony-backend
     spec:
       imagePullSecrets:
-      - name: gitlab-registry-${CI_PROJECT_ID}
+      - name: gitlab-registry-{{ CI_PROJECT_ID }}
       containers:
       - name: backend
-        image: ${CI_REGISTRY_IMAGE}/restapi-${CI_COMMIT_REF_NAME}:${CI_COMMIT_SHA}
+        image: "{{ CI_REGISTRY_IMAGE }}/restapi-main:latest"
         ports:
         - containerPort: 8000
         env:
         - name: DB_HOST
-          value: "${DB_HOST}"
+          value: "{{ DB_HOST }}"
         - name: DB_PORT
-          value: "${DB_PORT}"
+          value: "{{ DB_PORT }}"
         - name: DB_DATABASE
-          value: "${DB_DATABASE}"
+          value: "{{ DB_DATABASE }}"
         - name: DB_USER
-          value: "${DB_USER}"
+          value: "{{ DB_USER }}"
         - name: DB_PASSWORD
           valueFrom:
             secretKeyRef:
               name: theogony-db-credentials
-              key: "${DB_PASSWORD}"
+              key: "{{ DB_PASSWORD }}"
         - name: JWT_SECRET_KEY
-          value: "${JWT_SECRET_KEY}"
+          value: "{{ JWT_SECRET_KEY }}"
         - name: LLM_URL
-          value: "${LLM_URL}"
+          value: "{{ LLM_URL }}"
         - name: LLM_API_KEY
-          value: "${LLM_API_KEY}"
+          value: "{{ LLM_API_KEY }}"
         resources:
           requests:
             memory: "192Mi"

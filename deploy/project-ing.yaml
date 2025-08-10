@@ -4,21 +4,11 @@ metadata:
   name: theogony-ingress
   namespace: ${KUBERNETES_NAMESPACE}
   annotations:
-    kubernetes.io/ingress.class: nginx
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
-    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
-    nginx.ingress.kubernetes.io/use-regex: "true"
-    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    cert-manager.io/cluster-issuer: "letsencrypt"
+    acme.cert-manager.io/http01-edit-in-place: "true"
 spec:
-  ingressClassName: nginx
-  tls:
-  - secretName: theogony-tls
-    hosts:
-    - ${HOST}
   rules:
-  - host: ${HOST}
+  - host: "{{ HOST }}"
     http:
       paths:
       - path: /api(/|$)(.*)
@@ -35,3 +25,7 @@ spec:
             name: theogony-frontend-service
             port:
               number: 8501
+  tls:
+    - secretName: theogony-tls
+      hosts:
+      - "{{ HOST }}"
