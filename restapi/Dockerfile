@@ -10,7 +10,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv venv /theogony/.venv \
  && uv sync --frozen --no-install-project --no-dev
 
-COPY . .
+COPY . /restapi
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
