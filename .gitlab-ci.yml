@@ -15,6 +15,12 @@ credentials:
     --docker-server=$CI_REGISTRY
     --docker-username=image-registry
     --docker-password=$CI_REGISTRY_TOKEN
+  - kubectl create secret generic theogony-db-credentials \
+    --from-literal=password=$DB_PASSWORD \
+    --from-literal=root-password=$DB_PASSWORD \
+    --namespace=$KUBERNETES_NAMESPACE \
+    --dry-run=client -o yaml | kubectl apply -f -
+
 
 # Frontend Docker-Image bauen
 build-frontend:
