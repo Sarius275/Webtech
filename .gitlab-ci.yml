@@ -18,7 +18,8 @@ prepare:
   - kubectl delete secret theogony-db-credentials || true
   - kubectl create secret generic theogony-db-credentials
     --from-literal=password=$DB_PASSWORD
-    --from-literal=root-password=$DB_PASSWORD
+    --from-literal=root-password=$DB_ROOT_PASSWORD
+    --dry-run=client -o yaml | kubectl apply -f -
 
 
 # Frontend Docker-Image bauen

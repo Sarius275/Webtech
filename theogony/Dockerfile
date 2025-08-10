@@ -18,7 +18,8 @@ FROM base
 
 WORKDIR /theogony
 
-COPY --from=builder /theogony /theogony
+COPY --from=builder --chown=app:app /theogony/.venv /theogony/.venv
+COPY --from=builder --chown=app:app /theogony /theogony
 
 ENV PATH="/theogony/.venv/bin:$PATH"
 
@@ -30,5 +31,4 @@ USER app
 
 EXPOSE 8501
 
-CMD ["streamlit", "run", "app.py", "--server.address=0.0.0.0"]
-
+CMD ["/theogony/.venv/bin/python", "-m", "streamlit", "run", "app.py", "--server.address=0.0.0.0"]
