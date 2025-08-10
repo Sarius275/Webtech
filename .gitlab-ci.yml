@@ -1,42 +1,43 @@
 image: "thlmylab/swakkd:stable"
 
-variables:
-  DOMAIN: "edu.8ks.th-luebeck.dev"
-  APP_NAME: "theogony"
-
 stages:
+  - prepare
   - build
-  - test
   - deploy
 
-.docker-build-common: &docker-build-common
-  image: docker:23.0.1
-  services:
-    - docker:23.0.1-dind
-  before_script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+credentials:
+  stage: prepare
+  script:
+  - kubectl delete secret gitlab-registry-$CI_PROJECT_ID || true
+  - >
+    kubectl create secret docker-registry gitlab-registry-$CI_PROJECT_ID
+    --docker-server=$CI_REGISTRY
+    --docker-username=image-registry
+    --docker-password=$CI_REGISTRY_TOKEN
 
 # Frontend Docker-Image bauen
 build-frontend:
-  <<: *docker-build-common
   stage: build
+  image: docker:28-dind
+  services: [ "docker:28-dind" ]
   script:
     - cd theogony
-    - docker build -t "$CI_REGISTRY_IMAGE/theogony-$CI_COMMIT_REF_NAME:$CI_COMMIT_SHA" .
-    - docker push "$CI_REGISTRY_IMAGE/theogony-$CI_COMMIT_REF_NAME:$CI_COMMIT_SHA"
-    - docker tag "$CI_REGISTRY_IMAGE/theogony-$CI_COMMIT_REF_NAME:$CI_COMMIT_SHA" "$CI_REGISTRY_IMAGE/theogony-$CI_COMMIT_REF_NAME:latest"
-    - docker push "$CI_REGISTRY_IMAGE/theogony-$CI_COMMIT_REF_NAME:latest"
+    - docker version
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -t $CI_REGISTRY_IMAGE/theogony-$CI_COMMIT_REF_NAME:latest .
+    - docker push $CI_REGISTRY_IMAGE/theogony-$CI_COMMIT_REF_NAME:latest
 
 # Backend Docker-Image bauen
 build-backend:
-  <<: *docker-build-common
   stage: build
+  image: docker:28-dind
+  services: [ "docker:28-dind" ]
   script:
     - cd restapi
-    - docker build -t "$CI_REGISTRY_IMAGE/restapi-$CI_COMMIT_REF_NAME:$CI_COMMIT_SHA" .
-    - docker push "$CI_REGISTRY_IMAGE/restapi-$CI_COMMIT_REF_NAME:$CI_COMMIT_SHA"
-    - docker tag "$CI_REGISTRY_IMAGE/restapi-$CI_COMMIT_REF_NAME:$CI_COMMIT_SHA" "$CI_REGISTRY_IMAGE/restapi-$CI_COMMIT_REF_NAME:latest"
-    - docker push "$CI_REGISTRY_IMAGE/restapi-$CI_COMMIT_REF_NAME:latest"
+    - docker version
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -t $CI_REGISTRY_IMAGE/restapi-$CI_COMMIT_REF_NAME:latest .
+    - docker push $CI_REGISTRY_IMAGE/restapi-$CI_COMMIT_REF_NAME:latest
 
 # Deploy zum Kubernetes-Cluster
 deploy-app:
