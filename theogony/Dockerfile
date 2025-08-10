@@ -18,7 +18,7 @@ FROM ghcr.io/astral-sh/uv:python3.12-alpine
 
 WORKDIR /theogony
 
-COPY --from=builder --chown=app:app /theogony /theogony
+COPY --from=builder /theogony /theogony
 
 RUN addgroup -S app && adduser -S app -G app \
     && mkdir -p /theogony/logs \
