@@ -4,13 +4,13 @@ WORKDIR /restapi
 
 RUN apk add --no-cache mariadb-connector-c-dev gcc musl-dev pkgconfig
 
-COPY simon-elstner/restapi/pyproject.toml simon-elstner/restapi/uv.lock ./
+COPY pyproject.toml uv.lock ./
 
 RUN uv venv /restapi/.venv \
  && --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-install-project --no-dev
 
-COPY simon-elstner/restapi/ ./
+COPY . .
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
