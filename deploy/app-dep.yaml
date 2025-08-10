@@ -31,10 +31,10 @@ spec:
           value: "0.0.0.0"
         resources:
           requests:
-            memory: "590Mi"
+            memory: "400Mi"
             cpu: "590m"
           limits:
-            memory: "700Mi"
+            memory: "760Mi"
             cpu: "900m"
         livenessProbe:
           httpGet:
