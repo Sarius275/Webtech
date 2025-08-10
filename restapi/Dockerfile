@@ -2,18 +2,15 @@ FROM ghcr.io/astral-sh/uv:python3.13-alpine AS builder
 
 WORKDIR /restapi
 
-RUN apk add --no-cache \
-    mariadb-connector-c-dev \
-    gcc \
-    musl-dev \
-    pkgconfig
+RUN apk add --no-cache mariadb-connector-c-dev gcc musl-dev pkgconfig
 
-COPY pyproject.toml uv.lock ./
+COPY simon-elstner/restapi/pyproject.toml simon-elstner/restapi/uv.lock ./
 
-RUN --mount=type=cache,target=/root/.cache/uv \
+RUN uv venv /restapi/.venv \
+ && --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-install-project --no-dev
 
-COPY . /restapi
+COPY simon-elstner/restapi/ ./
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
@@ -27,7 +24,7 @@ RUN apk add --no-cache mariadb-connector-c
 COPY --from=builder /restapi /restapi
 
 RUN addgroup -S app && adduser -S app -G app \
-    && chown -R app:app /restapi
+ && chown -R app:app /restapi
 
 USER app
 

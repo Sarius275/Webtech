@@ -4,12 +4,13 @@ FROM base AS builder
 
 WORKDIR /theogony
 
-COPY pyproject.toml uv.lock ./
+COPY simon-elstner/theogony/pyproject.toml simon-elstner/theogony/uv.lock ./
 
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-install-project --no-dev
+    uv venv /theogony/.venv \
+ && uv sync --frozen --no-install-project --no-dev
 
-COPY . /theogony
+COPY simon-elstner/theogony/ ./
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
