@@ -11,7 +11,7 @@ RUN uv venv /theogony/.venv
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-install-project --no-dev
 
-COPY . .
+COPY . /theogony
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
