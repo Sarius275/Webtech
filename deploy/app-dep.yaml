@@ -31,8 +31,8 @@ spec:
           value: "0.0.0.0"
         resources:
           requests:
-            memory: "192Mi"
-            cpu: "100m"
+            memory: "100Mi"
+            cpu: "96m"
           limits:
             memory: "512Mi"
             cpu: "500m"

@@ -44,8 +44,8 @@ spec:
           value: "{{ LLM_API_KEY }}"
         resources:
           requests:
-            memory: "192Mi"
-            cpu: "200m"
+            memory: "140Mi"
+            cpu: "100m"
           limits:
             memory: "512Mi"
             cpu: "500m"
