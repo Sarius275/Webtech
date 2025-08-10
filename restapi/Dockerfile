@@ -6,9 +6,10 @@ RUN apk add --no-cache mariadb-connector-c-dev gcc musl-dev pkgconfig
 
 COPY pyproject.toml uv.lock ./
 
+RUN uv venv /restapi/.venv
+
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv venv /theogony/.venv \
- && uv sync --frozen --no-install-project --no-dev
+    uv sync --frozen --no-install-project --no-dev
 
 COPY . /restapi
 

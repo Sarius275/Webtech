@@ -6,11 +6,12 @@ WORKDIR /theogony
 
 COPY pyproject.toml uv.lock ./
 
-RUN --mount=type=cache,target=/root/.cache/uv \
-    uv venv /theogony/.venv \
- && uv sync --frozen --no-install-project --no-dev
+RUN uv venv /theogony/.venv
 
-COPY . /theogony
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-install-project --no-dev
+
+COPY . .
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
