@@ -2,9 +2,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import logging
 
-from restapi.routes.user_routes import auth_router, user_router
-from restapi.routes.god_routes import router as god_router
-from restapi.routes.chat_routes import router as chat_router, god_router as god_chat_router
+from routes.user_routes import auth_router, user_router
+from routes.god_routes import router as god_router
+from routes.chat_routes import router as chat_router, god_router as god_chat_router
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
