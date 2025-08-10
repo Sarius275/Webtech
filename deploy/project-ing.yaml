@@ -27,4 +27,4 @@ spec:
   tls:
     - secretName: theogony-tls
       hosts:
-      - "{{ HOST }}"
+      - ["{{ HOST }}"]
