@@ -44,11 +44,11 @@ spec:
           value: "{{ LLM_API_KEY }}"
         resources:
           requests:
-            memory: "140Mi"
+            memory: "100Mi"
             cpu: "100m"
           limits:
-            memory: "300Mi"
-            cpu: "300m"
+            memory: "200Mi"
+            cpu: "250m"
         livenessProbe:
           httpGet:
             path: /health

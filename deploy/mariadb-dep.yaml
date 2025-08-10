@@ -43,11 +43,11 @@ spec:
           mountPath: /var/lib/mysql
         resources:
           requests:
-            memory: "248Mi"
+            memory: "200Mi"
             cpu: "200m"
           limits:
-            memory: "568Mi"
-            cpu: "400m"
+            memory: "468Mi"
+            cpu: "350m"
       volumes:
       - name: mariadb-storage
         persistentVolumeClaim:
