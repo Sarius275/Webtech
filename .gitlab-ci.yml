@@ -4,6 +4,7 @@ stages:
   - prepare
   - build
   - deploy
+  - terminate
 
 credentials:
   stage: prepare
@@ -45,44 +46,21 @@ deploy-app:
   needs:
     - build-backend
     - build-frontend
-  before_script:
-    - mkdir -p $HOME/.kube
-    - echo "$KUBE_CONFIG" > $HOME/.kube/config
   script:
-    # Registry-Secret anlegen/aktualisieren
-    - |
-      kubectl create secret docker-registry gitlab-registry-${CI_PROJECT_ID} \
-        --namespace=$KUBERNETES_NAMESPACE \
-        --docker-server=$CI_REGISTRY \
-        --docker-username=$CI_REGISTRY_USER \
-        --docker-password=$CI_REGISTRY_PASSWORD \
-        --docker-email=$GITLAB_USER_EMAIL \
-        --dry-run=client -o yaml | kubectl apply -f -
-    # DB-Credentials Secret
-    - |
-      kubectl create secret generic theogony-db-credentials \
-        --namespace=$KUBERNETES_NAMESPACE \
-        --from-literal=password=$DB_PASSWORD \
-        --from-literal=root-password=$DB_PASSWORD \
-        --dry-run=client -o yaml | kubectl apply -f -
-    # JWT-Secret
-    - |
-      kubectl create secret generic theogony-jwt-secret \
-        --namespace=$KUBERNETES_NAMESPACE \
-        --from-literal=jwt_key=$JWT_SECRET_KEY \
-        --dry-run=client -o yaml | kubectl apply -f -
-    # Deployments und Services
-    - envsubst < deploy/mariadb-dep.yaml | kubectl apply -f -
-    - envsubst < deploy/backend-dep.yaml | kubectl apply -f -
-    - envsubst < deploy/app-dep.yaml | kubectl apply -f -
-    - envsubst < deploy/app-svc.yaml | kubectl apply -f -
-    - envsubst < deploy/project-ing.yaml | kubectl apply -f -
-    # Warten bis die Pods bereit sind
-    - kubectl wait --for=condition=ready pod -l app=theogony-mariadb --timeout=180s -n $KUBERNETES_NAMESPACE
-    - kubectl wait --for=condition=ready pod -l app=theogony-backend --timeout=180s -n $KUBERNETES_NAMESPACE
-    - kubectl wait --for=condition=ready pod -l app=theogony-frontend --timeout=180s -n $KUBERNETES_NAMESPACE
-  environment:
-    name: production
-    url: https://${HOST}
+    - mo deploy/app-dep.yaml | kubectl apply -f -
+    - mo deploy/app-svc.yaml | kubectl apply -f -
+    - mo deploy/backend-dep.yaml | kubectl apply -f -
+    - mo deploy/mariadb-dep.yaml | kubectl apply -f -
+    - mo deploy/project-ing.yaml | kubectl apply -f -
   only:
     - main
+
+terminate:
+  stage: terminate
+  when: manual
+  script:
+    - kubectl delete -f deploy/app-dep.yaml || true
+    - kubectl delete -f deploy/app-svc.yaml || true
+    - kubectl delete -f deploy/backend-dep.yaml || true
+    - kubectl delete -f deploy/mariadb-dep.yaml || true
+    - kubectl delete -f deploy/project-ing.yaml || true
