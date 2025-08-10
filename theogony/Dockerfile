@@ -18,7 +18,6 @@ FROM base
 
 WORKDIR /theogony
 
-COPY --from=builder --chown=app:app /theogony/.venv /theogony/.venv
 COPY --from=builder --chown=app:app /theogony /theogony
 
 ENV PATH="/theogony/.venv/bin:$PATH"

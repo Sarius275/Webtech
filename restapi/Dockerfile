@@ -24,7 +24,6 @@ WORKDIR /restapi
 
 RUN apk add --no-cache mariadb-connector-c
 
-COPY --from=builder /restapi/.venv /restapi/.venv
 COPY --from=builder /restapi /restapi
 
 RUN addgroup -S app && adduser -S app -G app \
