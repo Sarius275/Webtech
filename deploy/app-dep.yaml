@@ -17,7 +17,7 @@ spec:
         app: theogony-frontend
     spec:
       imagePullSecrets:
-      - name: gitlab-registry-${CI_PROJECT_ID}
+      - name: gitlab-registry-17540
       containers:
       - name: frontend
         image: ${CI_REGISTRY_IMAGE}/theogony-${CI_COMMIT_REF_NAME}:${CI_COMMIT_SHA}
@@ -33,7 +33,7 @@ spec:
         resources:
           requests:
             memory: "192Mi"
-            cpu: "200m"
+            cpu: "100m"
           limits:
             memory: "512Mi"
             cpu: "500m"
