@@ -16,6 +16,8 @@ spec:
       labels:
         app: theogony-backend
     spec:
+      imagePullSecrets:
+      - name: gitlab-registry-${CI_PROJECT_ID}
       containers:
       - name: backend
         image: ${CI_REGISTRY_IMAGE}/restapi-${CI_COMMIT_REF_NAME}:${CI_COMMIT_SHA}
@@ -43,8 +45,8 @@ spec:
           value: "${LLM_API_KEY}"
         resources:
           requests:
-            memory: "256Mi"
-            cpu: "250m"
+            memory: "192Mi"
+            cpu: "200m"
           limits:
             memory: "512Mi"
             cpu: "500m"

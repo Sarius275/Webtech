@@ -43,8 +43,8 @@ spec:
           mountPath: /var/lib/mysql
         resources:
           requests:
-            memory: "512Mi"
-            cpu: "300m"
+            memory: "448Mi"
+            cpu: "400m"
           limits:
             memory: "768Mi"
             cpu: "600m"
