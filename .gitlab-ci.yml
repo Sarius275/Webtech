@@ -15,6 +15,7 @@ prepare:
     --docker-server=$CI_REGISTRY
     --docker-username=image-registry
     --docker-password=$CI_REGISTRY_TOKEN
+  - kubectl delete secret theogony-db-credentials || true
   - kubectl create secret generic theogony-db-credentials
     --from-literal=password=$DB_PASSWORD
     --from-literal=root-password=$DB_PASSWORD
