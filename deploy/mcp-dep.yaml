@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: theogony-mcp-server
+  labels:
+    app: theogony-mcp-server
+    component: mcp-toolcalling
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: theogony-mcp-server
+  template:
+    metadata:
+      labels:
+        app: theogony-mcp-server
+        component: mcp-toolcalling
+    spec:
+      containers:
+      - name: mcp-server
+        image: ${CI_REGISTRY_IMAGE}/mcp-server-${CI_COMMIT_REF_NAME}:${CI_COMMIT_SHA}
+        ports:
+        - containerPort: 4200
+          name: mcp-port
+        env:
+        - name: APP_NAME
+          value: "theogony-mcp-server"
+        - name: APP_VERSION
+          value: "0.1.0"
+        - name: BACKEND_API_URL
+          value: "http://theogony-backend-service:8000"
+        - name: LLM_API_URL
+          valueFrom:
+            secretKeyRef:
+              name: theogony-llama-config
+              key: api_url
+        - name: LLM_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: theogony-llama-config
+              key: api_key
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 4200
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 4200
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        volumeMounts:
+        - name: logs
+          mountPath: /app/logs
+      volumes:
+      - name: logs
+        emptyDir: {}
+      restartPolicy: Always
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: theogony-mcp-service
+  labels:
+    app: theogony-mcp-server
+    component: mcp-toolcalling
+spec:
+  selector:
+    app: theogony-mcp-server
+  ports:
+  - name: mcp-port
+    port: 4200
+    targetPort: 4200
+    protocol: TCP
+  type: ClusterIP
