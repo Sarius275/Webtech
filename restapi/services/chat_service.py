@@ -49,18 +49,18 @@ class ChatService:
             logger.info(f"Chat '{chat_data.title}' erfolgreich erstellt für User {user_id}")
             return chat_response
 
-        except Exception as e:
-            if "nicht gefunden" in str(e) or "keine Berechtigung" in str(e):
+        except Exception as chat_creation_exception:
+            if "nicht gefunden" in str(chat_creation_exception) or "keine Berechtigung" in str(chat_creation_exception):
                 raise EntityNotFoundError("Gott", chat_data.god_id)
-            handle_repository_error("Erstellung", "Chat", e)
+            handle_repository_error("Erstellung", "Chat", chat_creation_exception)
 
     def get_user_chats(self, user_id: str) -> List[ChatResponseModel] | None:
         """Holt alle Chats eines Users."""
         try:
             chats = self.chat_repo.get_by_user_id(user_id)
             return [ChatResponseModel.convert(chat) for chat in chats]
-        except Exception as e:
-            handle_repository_error("Abrufen", "Chats", e)
+        except Exception as chats_retrieval_exception:
+            handle_repository_error("Abrufen", "Chats", chats_retrieval_exception)
 
     def get_chat_by_id(self, chat_id: str, user_id: str, include_messages: bool = False) -> ChatResponseModel | None:
         """
@@ -76,8 +76,8 @@ class ChatService:
             return ChatResponseModel.convert(chat, include_messages=include_messages)
         except EntityNotFoundError:
             raise
-        except Exception as e:
-            handle_repository_error("Abrufen", "Chat", e)
+        except Exception as chat_retrieval_exception:
+            handle_repository_error("Abrufen", "Chat", chat_retrieval_exception)
 
     def add_message(
         self, chat_id: str, message_data: ChatMessageCreateRequestModel,
@@ -105,16 +105,16 @@ class ChatService:
             return message_response
         except EntityNotFoundError:
             raise
-        except Exception as e:
-            handle_repository_error("Hinzufügen", "Nachricht", e)
+        except Exception as message_addition_exception:
+            handle_repository_error("Hinzufügen", "Nachricht", message_addition_exception)
 
     def get_chat_messages(self, chat_id: str, user_id: str) -> List[ChatMessageResponseModel] | None:
         """Holt alle Nachrichten eines Chats."""
         try:
             messages = self.chat_repo.get_messages(chat_id, user_id)
             return [ChatMessageResponseModel.convert(message) for message in messages]
-        except Exception as e:
-            handle_repository_error("Abrufen", "Chat-Nachrichten", e)
+        except Exception as messages_retrieval_exception:
+            handle_repository_error("Abrufen", "Chat-Nachrichten", messages_retrieval_exception)
 
     def delete_chat(self, chat_id: str, user_id: str) -> None:
         """Löscht einen Chat."""
@@ -124,8 +124,8 @@ class ChatService:
                 raise EntityNotFoundError("Chat", chat_id)
         except EntityNotFoundError:
             raise
-        except Exception as e:
-            handle_repository_error("Löschung", "Chat", e)
+        except Exception as chat_deletion_exception:
+            handle_repository_error("Löschung", "Chat", chat_deletion_exception)
 
     def get_chats_with_god(self, god_id: str, user_id: str) -> List[ChatResponseModel] | None:
         """Holt alle Chats zwischen User und einem spezifischen Gott."""
@@ -137,5 +137,5 @@ class ChatService:
         try:
             chats = self.chat_repo.get_by_god_id(god_id, user_id)
             return [ChatResponseModel.convert(chat) for chat in chats]
-        except Exception as e:
-            handle_repository_error("Abrufen", f"Chats mit Gott {god_id}", e)
+        except Exception as god_chats_retrieval_exception:
+            handle_repository_error("Abrufen", f"Chats mit Gott {god_id}", god_chats_retrieval_exception)

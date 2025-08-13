@@ -43,8 +43,8 @@ class UserService:
             logger.debug(f"User {user_id} erfolgreich abgerufen")
             return UserResponseModel.from_entity(user)
 
-        except Exception as e:
-            handle_repository_error(e, "User", "abrufen")
+        except Exception as retrieval_exception:
+            handle_repository_error(retrieval_exception, "User", "abrufen")
 
     def get_user_by_username(self, username: str) -> Optional[UserResponseModel]:
         """
@@ -64,8 +64,8 @@ class UserService:
             logger.debug(f"User '{username}' erfolgreich abgerufen")
             return UserResponseModel.from_entity(user)
 
-        except Exception as e:
-            handle_repository_error(e, "User", "abrufen")
+        except Exception as username_retrieval_exception:
+            handle_repository_error(username_retrieval_exception, "User", "abrufen")
 
     def create_user(self, user_data: UserCreateRequestModel) -> UserResponseModel:
         """
@@ -99,10 +99,10 @@ class UserService:
             raise
         except EntityAlreadyExistsError:
             raise
-        except Exception as e:
-            if "bereits vergeben" in str(e) or "already exists" in str(e):
+        except Exception as creation_exception:
+            if "bereits vergeben" in str(creation_exception) or "already exists" in str(creation_exception):
                 raise EntityAlreadyExistsError("User", f"Benutzername '{user_data.username}'")
-            handle_repository_error(e, "User", "erstellen")
+            handle_repository_error(creation_exception, "User", "erstellen")
 
     def change_password(self, user_id: str, password_data: UserChangePasswordRequestModel) -> UserResponseModel:
         """
@@ -134,12 +134,12 @@ class UserService:
             raise
         except EntityNotFoundError:
             raise
-        except Exception as e:
-            if "nicht gefunden" in str(e) or "not found" in str(e):
+        except Exception as password_change_exception:
+            if "nicht gefunden" in str(password_change_exception) or "not found" in str(password_change_exception):
                 raise EntityNotFoundError("User", user_id)
-            if "ungültig" in str(e) or "invalid" in str(e) or "falsch" in str(e):
+            if "ungültig" in str(password_change_exception) or "invalid" in str(password_change_exception) or "falsch" in str(password_change_exception):
                 raise ValidationError("Aktuelles Passwort ist ungültig")
-            handle_repository_error(e, "User", "Passwort ändern")
+            handle_repository_error(password_change_exception, "User", "Passwort ändern")
 
     def change_username(self, user_id: str, username_data: UserChangeUsernameRequestModel) -> UserResponseModel:
         """
@@ -173,12 +173,12 @@ class UserService:
             raise
         except EntityNotFoundError:
             raise
-        except Exception as e:
-            if "nicht gefunden" in str(e) or "not found" in str(e):
+        except Exception as username_change_exception:
+            if "nicht gefunden" in str(username_change_exception) or "not found" in str(username_change_exception):
                 raise EntityNotFoundError("User", user_id)
-            if "bereits vergeben" in str(e) or "already exists" in str(e):
+            if "bereits vergeben" in str(username_change_exception) or "already exists" in str(username_change_exception):
                 raise EntityAlreadyExistsError("User", f"Benutzername '{username_data.new_username}'")
-            handle_repository_error(e, "User", "Benutzername ändern")
+            handle_repository_error(username_change_exception, "User", "Benutzername ändern")
 
     def delete_user(self, user_id: str) -> bool:
         """
@@ -203,10 +203,10 @@ class UserService:
 
         except EntityNotFoundError:
             raise
-        except Exception as e:
-            if "nicht gefunden" in str(e) or "not found" in str(e):
+        except Exception as deletion_exception:
+            if "nicht gefunden" in str(deletion_exception) or "not found" in str(deletion_exception):
                 raise EntityNotFoundError("User", user_id)
-            handle_repository_error(e, "User", "löschen")
+            handle_repository_error(deletion_exception, "User", "löschen")
 
     def authenticate_user(self, username: str, password: str) -> Optional[UserResponseModel]:
         """

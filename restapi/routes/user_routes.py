@@ -29,15 +29,15 @@ async def register_user(
     try:
         user_response = user_service.create_user(user_data)
         return created_response(user_response, "Benutzer", user_data.username)
-    except EntityAlreadyExistsError as entityError:
+    except EntityAlreadyExistsError as already_exists_exception:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=str(entityError)
+            detail=str(already_exists_exception)
         )
-    except ValidationError as validationError:
+    except ValidationError as validation_exception:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(validationError)
+            detail=str(validation_exception)
         )
 
 
@@ -74,8 +74,8 @@ async def login_user(
             f"Benutzer {login_result['user'].username} erfolgreich angemeldet"
         )
 
-    except Exception as exception:
-        logger.error(f"Login-Fehler: {exception}")
+    except Exception as login_exception:
+        logger.error(f"Login-Fehler: {login_exception}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Fehler bei der Anmeldung"
@@ -93,10 +93,10 @@ async def get_current_user_info(
     try:
         user_response = user_service.get_user_by_id(current_user.id)
         return success_response(user_response, f"Benutzerinformationen für {user_response.username} abgerufen")
-    except EntityNotFoundError as entityError:
+    except EntityNotFoundError as not_found_exception:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(entityError)
+            detail=str(not_found_exception)
         )
 
 
@@ -111,8 +111,8 @@ async def delete_current_user(
     try:
         user_service.delete_user(current_user.id)
         logger.info(f"Benutzer {current_user.username} erfolgreich gelöscht")
-    except EntityNotFoundError as entityError:
+    except EntityNotFoundError as deletion_not_found_exception:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(entityError)
+            detail=str(deletion_not_found_exception)
         )

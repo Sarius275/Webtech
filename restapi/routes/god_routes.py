@@ -33,8 +33,8 @@ async def create_god(
         return created_response(god_response, "Gott", god_data.name)
     except (EntityAlreadyExistsError, EntityNotFoundError):
         raise
-    except Exception as e:
-        handle_repository_error("Gott-Erstellung", "Gott", e)
+    except Exception as god_creation_exception:
+        handle_repository_error("Gott-Erstellung", "Gott", god_creation_exception)
 
 
 @router.get("", response_model=List[GodResponseModel])
@@ -49,8 +49,8 @@ async def get_user_gods(
     try:
         gods = god_service.get_user_gods(current_user.id)
         return list_response(gods, f"Götter für Benutzer {current_user.username}")
-    except Exception as e:
-        handle_repository_error("Abrufen der Götter", "Götter", e)
+    except Exception as gods_retrieval_exception:
+        handle_repository_error("Abrufen der Götter", "Götter", gods_retrieval_exception)
 
 
 @router.get("/{god_id}", response_model=GodResponseModel)
@@ -68,8 +68,8 @@ async def get_god(
         return success_response(god, f"Gott {god.name} abgerufen")
     except EntityNotFoundError:
         raise
-    except Exception as e:
-        handle_repository_error("Abrufen des Gottes", "Gott", e)
+    except Exception as god_retrieval_exception:
+        handle_repository_error("Abrufen des Gottes", "Gott", god_retrieval_exception)
 
 
 @router.put("/{god_id}", response_model=GodResponseModel)
@@ -88,8 +88,8 @@ async def update_god(
         return success_response(god_response, f"Gott {god_response.name} aktualisiert")
     except EntityNotFoundError:
         raise
-    except Exception as e:
-        handle_repository_error("Gott-Aktualisierung", "Gott", e)
+    except Exception as god_update_exception:
+        handle_repository_error("Gott-Aktualisierung", "Gott", god_update_exception)
 
 
 @router.delete("/{god_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -107,8 +107,8 @@ async def delete_god(
         logger.info(f"Gott {god_id} für Benutzer {current_user.username} gelöscht")
     except EntityNotFoundError:
         raise
-    except Exception as e:
-        handle_repository_error("Gott-Löschung", "Gott", e)
+    except Exception as god_deletion_exception:
+        handle_repository_error("Gott-Löschung", "Gott", god_deletion_exception)
 
 
 @router.get("/mythology/{mythology}", response_model=List[GodResponseModel])
@@ -124,5 +124,5 @@ async def get_gods_by_mythology(
     try:
         gods = god_service.get_gods_by_mythology(mythology, current_user.id)
         return list_response(gods, f"Götter der Mythologie {mythology}")
-    except Exception as e:
-        handle_repository_error("Abrufen der Götter", f"Götter der Mythologie {mythology}", e)
+    except Exception as mythology_gods_retrieval_exception:
+        handle_repository_error("Abrufen der Götter", f"Götter der Mythologie {mythology}", mythology_gods_retrieval_exception)

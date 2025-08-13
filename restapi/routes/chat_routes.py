@@ -45,8 +45,8 @@ async def create_chat(chat_data: ChatCreateRequestModel, current_user: User = De
 
         logger.info(f"Neuer Chat erstellt: {chat_data.title} für Benutzer {current_user.username}")
         return chat_response
-    except Exception as e:
-        logger.error(f"Fehler bei der Chat-Erstellung: {e}")
+    except Exception as chat_creation_exception:
+        logger.error(f"Fehler bei der Chat-Erstellung: {chat_creation_exception}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Fehler bei der Chat-Erstellung"
@@ -97,8 +97,8 @@ async def send_message(chat_id: str, message_data: ChatMessageCreateRequestModel
 
         logger.info(f"Nachricht gesendet in Chat {chat_id} von Benutzer {current_user.username}")
         return message_response
-    except Exception as e:
-        logger.error(f"Fehler beim Senden der Nachricht: {e}")
+    except Exception as message_sending_exception:
+        logger.error(f"Fehler beim Senden der Nachricht: {message_sending_exception}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Fehler beim Senden der Nachricht"
@@ -131,8 +131,8 @@ async def delete_chat(chat_id: str, current_user: User = Depends(get_current_use
             )
 
         logger.info(f"Chat gelöscht: {chat_id} für Benutzer {current_user.username}")
-    except Exception as e:
-        logger.error(f"Fehler beim Löschen des Chats: {e}")
+    except Exception as chat_deletion_exception:
+        logger.error(f"Fehler beim Löschen des Chats: {chat_deletion_exception}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Fehler beim Löschen des Chats"
