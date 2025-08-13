@@ -82,17 +82,15 @@ class GodService:
         """Löscht einen Gott."""
         try:
             success = self.god_repo.delete_god(god_id, user_id)
-            if not success:
-                raise EntityNotFoundError("Gott", god_id)
         except EntityNotFoundError:
             raise
-        except Exception as e:
-            handle_repository_error("Löschung", "Gott", e)
+        except Exception as exception:
+            handle_repository_error("Löschung", "Gott", exception)
 
     def get_gods_by_mythology(self, mythology: str, user_id: str) -> List[GodResponseModel] | None:
         """Holt Götter nach Mythologie."""
         try:
             gods = self.god_repo.get_by_mythology(mythology, user_id)
             return [GodResponseModel.convert(god) for god in gods]
-        except Exception as e:
-            handle_repository_error("Abrufen", f"Götter der Mythologie {mythology}", e)
+        except Exception as excpetion:
+            handle_repository_error("Abrufen", f"Götter der Mythologie {mythology}", excpetion)

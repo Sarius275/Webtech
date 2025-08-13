@@ -1,11 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
-from datetime import timedelta
-import logging
+from loguru import logger
 
 from routes.auth import get_current_user
-from routes.dependencies import get_user_repository
-from routes.exceptions import EntityAlreadyExistsError, handle_repository_error
+from routes.dependencies import get_user_service
+from routes.exceptions import EntityAlreadyExistsError, EntityNotFoundError, ValidationError
 from routes.response_handlers import success_response, created_response
 from models.user import (
     UserCreateRequestModel,
@@ -15,8 +14,6 @@ from models.user import (
 from models.user.user import User
 from settings import settings
 
-logger = logging.getLogger(__name__)
-
 auth_router = APIRouter(prefix="/auth", tags=["Authentication"])
 user_router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -24,83 +21,98 @@ user_router = APIRouter(prefix="/users", tags=["Users"])
 @auth_router.post("/register", response_model=UserResponseModel, status_code=status.HTTP_201_CREATED)
 async def register_user(
     user_data: UserCreateRequestModel,
-    user_repo = Depends(get_user_repository)
+    user_service = Depends(get_user_service)
 ):
     """
     Registriert einen neuen Benutzer.
     """
-    if user_repo.is_username_taken(user_data.username):
-        raise EntityAlreadyExistsError("Benutzer", f"Benutzername '{user_data.username}'")
-
     try:
-        user_response = user_repo.create_user(user_data)
-        if user_response is None:
-            raise EntityAlreadyExistsError("Benutzer", f"Benutzername '{user_data.username}'")
-
+        user_response = user_service.create_user(user_data)
         return created_response(user_response, "Benutzer", user_data.username)
-    except Exception as e:
-        handle_repository_error("Benutzerregistrierung", "Benutzer", e)
+    except EntityAlreadyExistsError as entityError:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(entityError)
+        )
+    except ValidationError as validationError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(validationError)
+        )
 
 
 @auth_router.post("/login", response_model=TokenResponseModel)
 async def login_user(
     form_data: OAuth2PasswordRequestForm = Depends(),
-    user_repo = Depends(get_user_repository)
+    user_service = Depends(get_user_service)
 ):
     """
     Meldet einen Benutzer an und gibt ein JWT-Token zurück.
     """
     try:
-        user = user_repo.authenticate_user(form_data.username, form_data.password)
-        if not user:
+        login_result = user_service.login_user(
+            username=form_data.username,
+            password=form_data.password,
+            token_expire_minutes=settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES
+        )
+
+        if not login_result:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Ungültiger Benutzername oder Passwort",
                 headers={"WWW-Authenticate": "Bearer"},
             )
 
-        access_token_expires = timedelta(minutes=settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES)
-        access_token = user.create_access_token(
-            data={"sub": user.username}, expires_delta=access_token_expires
-        )
-
         token_response = TokenResponseModel(
-            access_token=access_token,
-            token_type="bearer",
-            expires_in=settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES * 60
+            access_token=login_result["access_token"],
+            token_type=login_result["token_type"],
+            expires_in=login_result["expires_in"]
         )
 
-        return success_response(token_response, f"Benutzer {user.username} erfolgreich angemeldet")
-    except Exception as e:
-        handle_repository_error("Benutzeranmeldung", "Login", e)
+        return success_response(
+            token_response,
+            f"Benutzer {login_result['user'].username} erfolgreich angemeldet"
+        )
+
+    except Exception as exception:
+        logger.error(f"Login-Fehler: {exception}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Fehler bei der Anmeldung"
+        )
 
 
 @user_router.get("/me", response_model=UserResponseModel)
-async def get_current_user_info(current_user: User = Depends(get_current_user)):
+async def get_current_user_info(
+    current_user: User = Depends(get_current_user),
+    user_service = Depends(get_user_service)
+):
     """
     Gibt die Informationen des aktuell angemeldeten Benutzers zurück.
     """
-    return success_response(
-        UserResponseModel.convert(current_user),
-        f"Benutzerinformationen für {current_user.username} abgerufen"
-    )
+    try:
+        user_response = user_service.get_user_by_id(current_user.id)
+        return success_response(user_response, f"Benutzerinformationen für {user_response.username} abgerufen")
+    except EntityNotFoundError as entityError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(entityError)
+        )
 
 
 @user_router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_current_user(
     current_user: User = Depends(get_current_user),
-    user_repo = Depends(get_user_repository)
+    user_service = Depends(get_user_service)
 ):
     """
     Löscht den aktuell angemeldeten Benutzer.
     """
     try:
-        success = user_repo.delete_user(current_user.id)
-        if not success:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Benutzer nicht gefunden"
-            )
+        user_service.delete_user(current_user.id)
         logger.info(f"Benutzer {current_user.username} erfolgreich gelöscht")
-    except Exception as e:
-        handle_repository_error("Benutzerlöschung", "Benutzer", e)
+    except EntityNotFoundError as entityError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(entityError)
+        )

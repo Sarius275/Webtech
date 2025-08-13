@@ -8,5 +8,4 @@ dependencies = [
     "loguru>=0.7.3",
     "requests>=2.32.4",
     "streamlit>=1.46.1",
-    "pytest>=8.4.1",
 ]
