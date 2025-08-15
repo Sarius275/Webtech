@@ -3,8 +3,8 @@ kind: Deployment
 metadata:
   name: theogony-mcp-server
   labels:
-    app: theogony-mcp-server
-    component: mcp-toolcalling
+    app: theogony
+    component: mcp-server
 spec:
   replicas: 1
   selector:
@@ -14,31 +14,28 @@ spec:
     metadata:
       labels:
         app: theogony-mcp-server
-        component: mcp-toolcalling
     spec:
+      imagePullSecrets:
+      - name: gitlab-registry-{{ CI_PROJECT_ID }}
       containers:
       - name: mcp-server
-        image: ${CI_REGISTRY_IMAGE}/mcp-server-${CI_COMMIT_REF_NAME}:${CI_COMMIT_SHA}
+        image: "{{ CI_REGISTRY_IMAGE }}/mcp-server:latest"
         ports:
         - containerPort: 4200
-          name: mcp-port
         env:
         - name: APP_NAME
           value: "theogony-mcp-server"
         - name: APP_VERSION
           value: "0.1.0"
-        - name: BACKEND_API_URL
+        - name: API_BASE_URL
           value: "http://theogony-backend-service:8000"
-        - name: LLM_API_URL
-          valueFrom:
-            secretKeyRef:
-              name: theogony-llama-config
-              key: api_url
+        - name: LLM_URL
+          value: "{{ LLM_URL }}"
         - name: LLM_API_KEY
           valueFrom:
             secretKeyRef:
-              name: theogony-llama-config
-              key: api_key
+              name: theogony-llm-credentials
+              key: api-key
         resources:
           requests:
             memory: "256Mi"
@@ -48,38 +45,20 @@ spec:
             cpu: "500m"
         livenessProbe:
           httpGet:
-            path: /health
+            path: /_stcore/health
             port: 4200
           initialDelaySeconds: 30
           periodSeconds: 10
         readinessProbe:
           httpGet:
-            path: /health
+            path: /_stcore/health
             port: 4200
           initialDelaySeconds: 10
           periodSeconds: 5
         volumeMounts:
         - name: logs
-          mountPath: /app/logs
+          mountPath: /mcp/logs
       volumes:
       - name: logs
         emptyDir: {}
       restartPolicy: Always
-
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: theogony-mcp-service
-  labels:
-    app: theogony-mcp-server
-    component: mcp-toolcalling
-spec:
-  selector:
-    app: theogony-mcp-server
-  ports:
-  - name: mcp-port
-    port: 4200
-    targetPort: 4200
-    protocol: TCP
-  type: ClusterIP

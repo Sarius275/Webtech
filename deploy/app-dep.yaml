@@ -25,6 +25,8 @@ spec:
         env:
         - name: API_BASE_URL
           value: "http://theogony-backend-service:8000"
+        - name: MCP_BASE_URL
+          value: "http://theogony-mcp-server-service:4200"
         - name: STREAMLIT_SERVER_PORT
           value: "8501"
         - name: STREAMLIT_SERVER_ADDRESS

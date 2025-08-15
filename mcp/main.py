@@ -25,9 +25,9 @@ Der Server fungiert als Brücke zwischen dem Frontend (Streamlit) und Backend (F
 die Anwendung um fortgeschrittene KI-Funktionalitäten für authentische mythologische Interaktionen.
 """
 
-BACKEND_API_URL = os.getenv("BACKEND_API_URL", "http://localhost:8000")
-LLAMA_API_URL = os.getenv("LLM_API_URL", "")
-LLAMA_API_KEY = os.getenv("LLM_API_KEY", "")
+API_BASE_URL = os.getenv("API_BASE_URL", "")
+LLM_URL = os.getenv("LLM_URL", "")
+LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 
 logger.add(
     "logs/mcp.log",
@@ -60,7 +60,7 @@ class TheogonyMCPServer:
         """Authentifiziert einen Benutzer mit dem Backend."""
         try:
             response = await self.http_client.get(
-                f"{BACKEND_API_URL}/users/me",
+                f"{API_BASE_URL}/users/me",
                 headers={"Authorization": f"Bearer {token}"}
             )
             if response.status_code == 200:
@@ -74,7 +74,7 @@ class TheogonyMCPServer:
         """Holt alle Götter eines Benutzers vom Backend."""
         try:
             response = await self.http_client.get(
-                f"{BACKEND_API_URL}/gods",
+                f"{API_BASE_URL}/gods",
                 headers={"Authorization": f"Bearer {token}"}
             )
             if response.status_code == 200:
@@ -88,7 +88,7 @@ class TheogonyMCPServer:
         """Holt die Chat-Historie für einen spezifischen Chat."""
         try:
             response = await self.http_client.get(
-                f"{BACKEND_API_URL}/chats/{chat_id}/messages",
+                f"{API_BASE_URL}/chats/{chat_id}/messages",
                 headers={"Authorization": f"Bearer {token}"}
             )
             if response.status_code == 200:
@@ -102,7 +102,7 @@ class TheogonyMCPServer:
         """Sendet eine Nachricht an das Backend."""
         try:
             response = await self.http_client.post(
-                f"{BACKEND_API_URL}/chats/{chat_id}/messages",
+                f"{API_BASE_URL}/chats/{chat_id}/messages",
                 headers={"Authorization": f"Bearer {token}"},
                 json={"content": message}
             )
@@ -551,7 +551,7 @@ async def get_chat_context_tool(
 
         try:
             response = await server.http_client.get(
-                f"{BACKEND_API_URL}/chats/{chat_id}",
+                f"{API_BASE_URL}/chats/{chat_id}",
                 headers={"Authorization": f"Bearer {user_token}"}
             )
             chat_details = response.json() if response.status_code == 200 else {}

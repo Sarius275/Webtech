@@ -24,9 +24,9 @@ spec:
         - containerPort: 8000
         env:
         - name: DB_HOST
-          value: "{{ DB_HOST }}"
+          value: "theogony-mariadb-service"
         - name: DB_PORT
-          value: "{{ DB_PORT }}"
+          value: "3306"
         - name: DB_DATABASE
           value: "{{ DB_DATABASE }}"
         - name: DB_USER
@@ -38,10 +38,6 @@ spec:
               key: password
         - name: JWT_SECRET_KEY
           value: "{{ JWT_SECRET_KEY }}"
-        - name: LLM_URL
-          value: "{{ LLM_URL }}"
-        - name: LLM_API_KEY
-          value: "{{ LLM_API_KEY }}"
         resources:
           requests:
             memory: "100Mi"
