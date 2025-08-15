@@ -6,7 +6,7 @@ metadata:
     app: theogony
     component: backend
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: theogony-backend
@@ -40,11 +40,11 @@ spec:
           value: "{{ JWT_SECRET_KEY }}"
         resources:
           requests:
-            memory: "100Mi"
-            cpu: "100m"
+            memory: "192Mi"
+            cpu: "150m"
           limits:
-            memory: "200Mi"
-            cpu: "250m"
+            memory: "384Mi"
+            cpu: "300m"
         livenessProbe:
           httpGet:
             path: /health
