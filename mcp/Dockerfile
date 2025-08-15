@@ -30,7 +30,7 @@ RUN addgroup -S app && adduser -S app -G app \
 
 USER app
 
-ENV PATH="/app/.venv/bin:$PATH"
+ENV PATH="/mcp/.venv/bin:$PATH"
 ENV UV_COMPILE_BYTECODE=1
 ENV UV_LINK_MODE=copy
 

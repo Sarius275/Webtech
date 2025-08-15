@@ -45,13 +45,13 @@ spec:
             cpu: "250m"
         livenessProbe:
           httpGet:
-            path: /_stcore/health
+            path: /health
             port: 4200
           initialDelaySeconds: 30
           periodSeconds: 10
         readinessProbe:
           httpGet:
-            path: /_stcore/health
+            path: /health
             port: 4200
           initialDelaySeconds: 10
           periodSeconds: 5

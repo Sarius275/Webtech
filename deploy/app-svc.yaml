@@ -45,3 +45,18 @@ spec:
       port: 4200
       targetPort: 4200
   type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: theogony-mariadb-service
+  labels:
+    app: theogony-mariadb
+spec:
+  selector:
+    app: theogony-mariadb
+  ports:
+    - protocol: TCP
+      port: 3306
+      targetPort: 3306
+  type: ClusterIP
