@@ -6,7 +6,7 @@ metadata:
     app: theogony
     component: backend
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: theogony-backend
