@@ -1,49 +1,39 @@
-# Multi-stage build für optimale Image-Größe
 FROM ghcr.io/astral-sh/uv:python3.13-alpine AS builder
 
-WORKDIR /app
+WORKDIR /mcp
 
-# System-Dependencies für MariaDB und andere Pakete installieren
-RUN apk add --no-cache \
-    gcc \
-    musl-dev \
-    libffi-dev \
-    openssl-dev \
-    curl
+RUN apk add --no-cache gcc musl-dev pkgconfig curl
 
-# Python-Dependencies mit uv installieren
 COPY pyproject.toml uv.lock ./
+
+RUN uv venv /mcp/.venv
+
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-install-project --no-dev
 
-# Production Stage
-FROM python:3.13-alpine
+COPY . /mcp
 
-WORKDIR /app
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-dev
 
-# Runtime-Dependencies installieren
-RUN apk add --no-cache \
-    curl \
-    ca-certificates
+FROM ghcr.io/astral-sh/uv:python3.13-alpine
 
-# Virtual Environment und Dependencies kopieren
-COPY --from=builder /app/.venv /app/.venv
+WORKDIR /mcp
 
-# Application Code kopieren
-COPY . .
+RUN apk add --no-cache curl
 
-# Log-Verzeichnis erstellen
-RUN mkdir -p logs
+COPY --from=builder /mcp /mcp
 
-# Virtual Environment aktivieren
+RUN addgroup -S app && adduser -S app -G app \
+ && mkdir -p /mcp/logs \
+ && chown -R app:app /mcp
+
+USER app
+
 ENV PATH="/app/.venv/bin:$PATH"
+ENV UV_COMPILE_BYTECODE=1
+ENV UV_LINK_MODE=copy
 
-# Health-Check endpoint
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:4200/health || exit 1
-
-# Port für MCP Server
 EXPOSE 4200
 
-# MCP Server starten
-CMD ["python", "main.py"]
+CMD ["uvicorn", "main:app", "--host=0.0.0.0", "--port=4200"]
