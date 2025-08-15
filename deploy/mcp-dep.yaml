@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: theogony-mcp
+  labels:
+    app: theogony
+    component: mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: theogony-mcp
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: theogony-mcp
+    spec:
+      imagePullSecrets:
+      - name: gitlab-registry-{{ CI_PROJECT_ID }}
+      containers:
+      - name: mcp
+        image: "{{ CI_REGISTRY_IMAGE }}/mcp-main:latest"
+        ports:
+        - containerPort: 4200
+        env:
+        - name: API_BASE_URL
+          value: "http://theogony-backend-service:8000"
+        - name: LLM_API_URL
+          value: "{{ LLM_API_URL }}"
+        - name: LLM_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: theogony-llm-credentials
+              key: api_key
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "250m"
