@@ -35,6 +35,7 @@ build-frontend:
     - docker version
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $CI_REGISTRY_IMAGE/theogony-$CI_COMMIT_REF_NAME:latest .
+    - docker tag $CI_REGISTRY_IMAGE/theogony-$CI_COMMIT_REF_NAME:latest $CI_REGISTRY_IMAGE/theogony:latest
     - docker push $CI_REGISTRY_IMAGE/theogony-$CI_COMMIT_REF_NAME:latest
 
 # Backend Docker-Image bauen
@@ -47,6 +48,7 @@ build-backend:
     - docker version
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $CI_REGISTRY_IMAGE/restapi-$CI_COMMIT_REF_NAME:latest .
+    - docker tag $CI_REGISTRY_IMAGE/restapi-$CI_COMMIT_REF_NAME:latest $CI_REGISTRY_IMAGE/restapi:latest
     - docker push $CI_REGISTRY_IMAGE/restapi-$CI_COMMIT_REF_NAME:latest
 
 # MCP-Server Docker-Image bauen
@@ -59,8 +61,8 @@ build-mcp:
     - docker version
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $CI_REGISTRY_IMAGE/mcp-server-$CI_COMMIT_REF_NAME:latest .
+    - docker tag $CI_REGISTRY_IMAGE/mcp-server-$CI_COMMIT_REF_NAME:latest $CI_REGISTRY_IMAGE/mcp-server:latest
     - docker push $CI_REGISTRY_IMAGE/mcp-server-$CI_COMMIT_REF_NAME:latest
-    - docker push $CI_REGISTRY_IMAGE/mcp-server:latest
 
 # Deploy zum Kubernetes-Cluster
 deploy-app:
