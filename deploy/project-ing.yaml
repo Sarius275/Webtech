@@ -11,6 +11,10 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
 spec:
   ingressClassName: nginx
+  tls:
+    - secretName: theogony-tls
+      hosts:
+        - [ "{{ HOST }}" ]
   rules:
   - host: "{{ HOST }}"
     http:
@@ -22,6 +26,13 @@ spec:
             name: theogony-backend-service
             port:
               number: 8000
+      - path: /mcp
+        pathType: Prefix
+        backend:
+          service:
+            name: theogony-mcp-server-service
+            port:
+              number: 4200
       - path: /
         pathType: Prefix
         backend:
@@ -29,7 +40,4 @@ spec:
             name: theogony-frontend-service
             port:
               number: 8501
-  tls:
-    - secretName: theogony-tls
-      hosts:
-      - ["{{ HOST }}"]
+
