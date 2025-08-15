@@ -13,8 +13,7 @@ spec:
   ingressClassName: nginx
   tls:
     - secretName: theogony-tls
-      hosts:
-        - [ "{{ HOST }}" ]
+      hosts: [ "{{ HOST }}" ]
   rules:
   - host: "{{ HOST }}"
     http:
@@ -30,7 +29,7 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: theogony-mcp-server-service
+            name: theogony-mcp-service
             port:
               number: 4200
       - path: /
