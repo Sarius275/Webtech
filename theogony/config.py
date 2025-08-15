@@ -11,6 +11,13 @@ from typing import Dict, Any
 # API-Konfiguration (Frontend -> Backend)
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000")
 
+# MCP-Server-Konfiguration
+MCP_BASE_URL = os.getenv("MCP_BASE_URL", "http://localhost:4200")
+
+# LLM-Konfiguration
+LLM_API_URL = os.getenv("LLM_API_URL", "")
+LLM_MODEL = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile")
+
 # Session-State-Schlüssel
 SESSION_KEYS = {
     "USER_TOKEN": "user_token",
@@ -29,8 +36,39 @@ CREATION_STEPS = {
     4: "Abschluss der Erstellung"
 }
 
-# Mythologien
-MYTHOLOGIES = ["Griechisch", "Römisch", "Nordisch", "Ägyptisch", "Frei"]
+# Mythologien für das Frontend (wie in app.py erwartet: Dict mit Flag/Name/Beschreibung)
+MYTHOLOGIES: Dict[str, Dict[str, str]] = {
+    "griechisch": {
+        "flag": "🇬🇷",
+        "name": "Griechisch",
+        "description": "Olympische Götter, Epen und Heldensagen (Zeus, Athena, Apollo)."
+    },
+    "nordisch": {
+        "flag": "🇳🇴",
+        "name": "Nordisch",
+        "description": "Asen und Wanen, Weltenbaum Yggdrasil (Odin, Thor, Freya)."
+    },
+    "aegyptisch": {
+        "flag": "🇪🇬",
+        "name": "Ägyptisch",
+        "description": "Sonnengott Ra, Götter mit Tierköpfen (Isis, Anubis, Thoth)."
+    },
+    "keltisch": {
+        "flag": "🏴",
+        "name": "Keltisch",
+        "description": "Naturverbundene Gottheiten und Sagen (Brigid, Cernunnos, Morrígan)."
+    },
+    "hindu": {
+        "flag": "🇮🇳",
+        "name": "Hinduistisch",
+        "description": "Trimurti und vielfältige Aspekte (Brahma, Vishnu, Shiva, Ganesha)."
+    },
+    "aztekisch": {
+        "flag": "🇲🇽",
+        "name": "Aztekisch",
+        "description": "Kosmologie Mesoamerikas (Quetzalcoatl, Tlaloc, Tezcatlipoca)."
+    }
+}
 
 # Logging-Konfiguration
 LOGGING_CONFIG = {
@@ -79,7 +117,7 @@ def get_kubernetes_config() -> Dict[str, Any]:
     Returns:
         Dict[str, Any]: Ein Dictionary mit Konfigurationswerten aus Kubernetes
     """
-    config = {}
+    config: Dict[str, Any] = {}
 
     # Namespace aus Kubernetes-Umgebung
     namespace = os.getenv("KUBERNETES_NAMESPACE", "webtech-ss2025-simon-elstner")

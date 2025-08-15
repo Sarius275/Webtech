@@ -1,5 +1,5 @@
 from typing import List
-import logging
+from loguru import logger
 
 from repositories.chat_repository import ChatRepository
 from repositories.god_repository import GodRepository
@@ -11,11 +11,15 @@ from models.chat import (
 )
 from routes.exceptions import EntityNotFoundError, ValidationError, handle_repository_error
 
-logger = logging.getLogger(__name__)
-
 
 class ChatService:
-    """Service für Chat-Logik und Interaktionen."""
+    """Service für Chat-Logik und Interaktionen.
+
+    Warum/Wofür:
+    - Validiert Besitzrechte (User kann nur mit eigenen Göttern chatten)
+    - Kapselt Repository-Aufrufe und Fehlerabbildung
+    - Erleichtert Tests (keine HTTP-spezifische Logik im Service)
+    """
 
     def __init__(self, chat_repository: ChatRepository, god_repository: GodRepository = None):
         self.chat_repo = chat_repository
@@ -24,6 +28,8 @@ class ChatService:
     def create_chat(self, chat_data: ChatCreateRequestModel, user_id: str) -> ChatResponseModel | None:
         """
         Erstellt einen neuen Chat mit Validierung.
+
+        Warum: Verhindert Chaterstellung mit nicht-berechtigten Göttern und liefert konsistente Fehler.
 
         Args:
             chat_data: Die Chat-Daten
@@ -55,7 +61,10 @@ class ChatService:
             handle_repository_error("Erstellung", "Chat", chat_creation_exception)
 
     def get_user_chats(self, user_id: str) -> List[ChatResponseModel] | None:
-        """Holt alle Chats eines Users."""
+        """Holt alle Chats eines Users.
+
+        Wofür: Liefert Listenansicht ohne zusätzliche Transformationslogik.
+        """
         try:
             chats = self.chat_repo.get_by_user_id(user_id)
             return [ChatResponseModel.convert(chat) for chat in chats]
@@ -65,6 +74,8 @@ class ChatService:
     def get_chat_by_id(self, chat_id: str, user_id: str, include_messages: bool = False) -> ChatResponseModel | None:
         """
         Holt einen spezifischen Chat.
+
+        Warum: Stellt sicher, dass nur der Besitzer zugreifen kann; optional inkl. Nachrichten.
 
         Raises:
             EntityNotFoundError: Wenn Chat nicht gefunden oder keine Berechtigung
@@ -109,7 +120,10 @@ class ChatService:
             handle_repository_error("Hinzufügen", "Nachricht", message_addition_exception)
 
     def get_chat_messages(self, chat_id: str, user_id: str) -> List[ChatMessageResponseModel] | None:
-        """Holt alle Nachrichten eines Chats."""
+        """Holt alle Nachrichten eines Chats.
+
+        Wofür: API-nahe Transformation ohne Business-Logik.
+        """
         try:
             messages = self.chat_repo.get_messages(chat_id, user_id)
             return [ChatMessageResponseModel.convert(message) for message in messages]
@@ -117,7 +131,10 @@ class ChatService:
             handle_repository_error("Abrufen", "Chat-Nachrichten", messages_retrieval_exception)
 
     def delete_chat(self, chat_id: str, user_id: str) -> None:
-        """Löscht einen Chat."""
+        """Löscht einen Chat.
+
+        Wofür: Durchsetzung von Ownership und konsistente Fehlerbehandlung.
+        """
         try:
             success = self.chat_repo.delete_chat(chat_id, user_id)
             if not success:
@@ -128,7 +145,10 @@ class ChatService:
             handle_repository_error("Löschung", "Chat", chat_deletion_exception)
 
     def get_chats_with_god(self, god_id: str, user_id: str) -> List[ChatResponseModel] | None:
-        """Holt alle Chats zwischen User und einem spezifischen Gott."""
+        """Holt alle Chats zwischen User und einem spezifischen Gott.
+
+        Warum: Entlastet Client von Filterlogik und wahrt Besitzrechte.
+        """
         if self.god_repo:
             god = self.god_repo.get_by_id(god_id)
             if not god or god.user_id != user_id:

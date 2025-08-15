@@ -1,14 +1,16 @@
 from typing import TypeVar, Generic, List, Optional
 from pydantic import BaseModel
-import logging
-
-logger = logging.getLogger(__name__)
+from loguru import logger
 
 T = TypeVar('T')
 
 
 class ApiResponse(BaseModel, Generic[T]):
-    """Standardisierte API-Response-Struktur."""
+    """Standardisierte API-Response-Struktur.
+
+    Wofür: Einheitliche Form für erfolgreiche und informative Antworten,
+    erleichtert Frontend-Handling und Logging.
+    """
     success: bool
     data: Optional[T] = None
     message: Optional[str] = None
@@ -18,6 +20,8 @@ class ApiResponse(BaseModel, Generic[T]):
 def success_response(data: T, message: str = None) -> T:
     """
     Erstellt eine erfolgreiche Response.
+
+    Warum: Häufige Erfolgspfade zentralisieren und optional eine Info loggen.
 
     Args:
         data: Die zurückzugebenden Daten
@@ -34,6 +38,8 @@ def success_response(data: T, message: str = None) -> T:
 def list_response(items: List[T], message: str = None) -> List[T]:
     """
     Erstellt eine Response für Listen.
+
+    Warum: Zählt Elemente für Monitoring und erleichtert Client-Seitige Pagination.
 
     Args:
         items: Liste der Elemente
@@ -53,6 +59,8 @@ def list_response(items: List[T], message: str = None) -> List[T]:
 def created_response(data: T, entity_type: str, identifier: str = None) -> T:
     """
     Erstellt eine Response für neu erstellte Entitäten.
+
+    Warum: Konsistente, lesbare Logs bei Create-Operationen.
 
     Args:
         data: Die erstellte Entität

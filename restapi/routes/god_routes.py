@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, status
 from typing import List
-import logging
+from loguru import logger
 
 from routes.auth import get_current_user
 from routes.dependencies import get_god_repository
@@ -14,7 +14,6 @@ from models.god import (
 )
 from models.user.user import User
 
-logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/gods", tags=["Gods"])
 
 
@@ -26,6 +25,8 @@ async def create_god(
 ):
     """
     Erstellt einen neuen Gott für den angemeldeten Benutzer.
+
+    Warum: Validierte Erstellung und konsistente Fehler bei Duplikaten/Berechtigung.
     """
     god_service = GodService(god_repo)
     try:
@@ -44,6 +45,8 @@ async def get_user_gods(
 ):
     """
     Holt alle Götter des angemeldeten Benutzers.
+
+    Warum: Schnelle Listenansicht ohne zusätzliche Client-Filter.
     """
     god_service = GodService(god_repo)
     try:
@@ -61,6 +64,8 @@ async def get_god(
 ):
     """
     Holt einen spezifischen Gott des angemeldeten Benutzers.
+
+    Warum: Ownership-Prüfung schützt vor Zugriff auf fremde Daten.
     """
     god_service = GodService(god_repo)
     try:
@@ -81,6 +86,8 @@ async def update_god(
 ):
     """
     Aktualisiert einen Gott des angemeldeten Benutzers.
+
+    Warum: Änderungen mit nachvollziehbarer Fehlerkommunikation.
     """
     god_service = GodService(god_repo)
     try:
@@ -100,6 +107,8 @@ async def delete_god(
 ):
     """
     Löscht einen Gott des angemeldeten Benutzers.
+
+    Warum: Endgültige Entfernung nur für Besitzer; Logging für Nachvollziehbarkeit.
     """
     god_service = GodService(god_repo)
     try:
@@ -119,6 +128,8 @@ async def get_gods_by_mythology(
 ):
     """
     Holt alle Götter einer bestimmten Mythologie für den angemeldeten Benutzer.
+
+    Warum: Server-seitige Filterung vermeidet unnötigen Datenverkehr.
     """
     god_service = GodService(god_repo)
     try:

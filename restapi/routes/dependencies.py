@@ -1,32 +1,63 @@
+"""
+Dependency-Funktionen für Repositories und Services.
+
+Warum/Wofür: Kapselt Objekt-Erstellung und teilt eine DB-Verbindung,
+um Wiederholungen in Routen zu vermeiden und Testbarkeit zu erhöhen.
+"""
+
 from repositories.database_connector import DatabaseConnector
 from repositories.user_repository import UserRepository
 from repositories.god_repository import GodRepository
 from repositories.chat_repository import ChatRepository
 from services.user_service import UserService
 from services.god_service import GodService
+from services.chat_service import ChatService
 
-from restapi.services.chat_service import ChatService
-
+# Leichtgewichtiger Connector als Singleton-ähnliche Instanz
+# Warum: Vermeidet wiederholte Initialisierung in jeder Route
 db_connector = DatabaseConnector()
 
 def get_user_repository() -> UserRepository:
-    """Dependency für UserRepository."""
+    """Gibt ein UserRepository zurück.
+
+    Warum: Zentralisierte Instanziierung mit gemeinsamem DB-Connector.
+    """
     return UserRepository(database=db_connector)
 
 def get_god_repository() -> GodRepository:
-    """Dependency für GodRepository."""
+    """Gibt ein GodRepository zurück.
+
+    Warum: Zentralisierte Instanziierung mit gemeinsamen DB-Connector.
+    """
     return GodRepository(database=db_connector)
 
 def get_chat_repository() -> ChatRepository:
-    """Dependency für ChatRepository."""
+    """Gibt ein ChatRepository zurück.
+
+    Warum: Zentralisierte Instanziierung mit gemeinsamen DB-Connector.
+    """
     return ChatRepository(database=db_connector)
 
 def get_user_service() -> UserService:
-    """Dependency für UserService."""
+    """Gibt einen UserService zurück.
+
+    Warum: Ermöglicht Routen den Zugriff auf User-spezifische Logik.
+    """
     user_repo = get_user_repository()
     return UserService(user_repo)
 
 def get_god_service() -> GodService:
-    """Dependency für GodService."""
+    """Gibt einen GodService zurück.
+
+    Warum: Ermöglicht Routen den Zugriff auf Gott-spezifische Logik.
+    """
     god_repo = get_god_repository()
     return GodService(god_repo)
+
+def get_chat_service() -> ChatService:
+    """Gibt einen ChatService zurück.
+
+    Warum: Ermöglicht Routen den Zugriff auf Chat-spezifische Logik.
+    """
+    chat_repo = get_chat_repository()
+    return ChatService(chat_repo)

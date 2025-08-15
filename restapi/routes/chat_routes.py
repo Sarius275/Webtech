@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List
-import logging
+from loguru import logger
 
 from repositories.database_connector import DatabaseConnector
 from repositories.chat_repository import ChatRepository
@@ -14,7 +14,8 @@ from models.chat import (
 from models.user.user import User
 from routes.auth import get_current_user
 
-logger = logging.getLogger(__name__)
+# Gemeinsamer DB-Connector (leichtgewichtige Factory);
+# Warum: reduziert Boilerplate beim Erstellen von Repositories an den Routen
 db_connector = DatabaseConnector()
 
 router = APIRouter(prefix="/chats", tags=["Chats"])
@@ -24,6 +25,8 @@ router = APIRouter(prefix="/chats", tags=["Chats"])
 async def create_chat(chat_data: ChatCreateRequestModel, current_user: User = Depends(get_current_user)):
     """
     Erstellt einen neuen Chat zwischen dem angemeldeten Benutzer und einem Gott.
+
+    Warum: Verhindert Chaterstellung mit fremden Göttern (Ownership-Check) und liefert klare Fehler.
     """
     chat_repo = ChatRepository(database=db_connector)
     god_repo = GodRepository(database=db_connector)
@@ -57,6 +60,8 @@ async def create_chat(chat_data: ChatCreateRequestModel, current_user: User = De
 async def get_user_chats(current_user: User = Depends(get_current_user)):
     """
     Holt alle Chats des angemeldeten Benutzers.
+
+    Warum: Verschafft eine schnelle Übersicht ohne Client-seitige Filter.
     """
     chat_repo = ChatRepository(database=db_connector)
     chats = chat_repo.get_by_user_id(current_user.id)
@@ -67,6 +72,8 @@ async def get_user_chats(current_user: User = Depends(get_current_user)):
 async def get_chat(chat_id: str, current_user: User = Depends(get_current_user)):
     """
     Holt einen spezifischen Chat des angemeldeten Benutzers mit allen Nachrichten.
+
+    Warum: Stellt sicher, dass nur der Besitzer Nachrichten einsehen kann.
     """
     chat_repo = ChatRepository(database=db_connector)
     chat = chat_repo.get_by_id(chat_id)
@@ -84,6 +91,8 @@ async def get_chat(chat_id: str, current_user: User = Depends(get_current_user))
 async def send_message(chat_id: str, message_data: ChatMessageCreateRequestModel, current_user: User = Depends(get_current_user)):
     """
     Sendet eine neue Nachricht in einem Chat.
+
+    Warum: Erzeugt Chatverlauf serverseitig und prüft Berechtigung.
     """
     chat_repo = ChatRepository(database=db_connector)
 
@@ -109,6 +118,8 @@ async def send_message(chat_id: str, message_data: ChatMessageCreateRequestModel
 async def get_chat_messages(chat_id: str, current_user: User = Depends(get_current_user)):
     """
     Holt alle Nachrichten eines Chats.
+
+    Warum: Liefert den vollständigen Verlauf für UI-Rendering.
     """
     chat_repo = ChatRepository(database=db_connector)
     messages = chat_repo.get_messages(chat_id, current_user.id)
@@ -119,6 +130,8 @@ async def get_chat_messages(chat_id: str, current_user: User = Depends(get_curre
 async def delete_chat(chat_id: str, current_user: User = Depends(get_current_user)):
     """
     Löscht einen Chat des angemeldeten Benutzers.
+
+    Warum: Endgültige Entfernung inkl. Ownership-Check; Log für Nachvollziehbarkeit.
     """
     chat_repo = ChatRepository(database=db_connector)
 
@@ -146,6 +159,8 @@ god_router = APIRouter(prefix="/gods", tags=["God Chats"])
 async def get_chats_with_god(god_id: str, current_user: User = Depends(get_current_user)):
     """
     Holt alle Chats zwischen dem angemeldeten Benutzer und einem spezifischen Gott.
+
+    Warum: Serverseitige Filterung und Ownership-Prüfung vermeiden unnötige Daten und schützen Privatsphäre.
     """
     chat_repo = ChatRepository(database=db_connector)
     god_repo = GodRepository(database=db_connector)

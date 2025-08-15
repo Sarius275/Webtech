@@ -1,595 +1,447 @@
-import os
-from typing import Dict, List, Optional, Any, Annotated
-
-import httpx
-import wikipedia
-from SPARQLWrapper import SPARQLWrapper, JSON
-from fastapi import HTTPException
-from fastmcp import FastMCP, Context
-from loguru import logger
-from pydantic import Field
-
-APP_NAME = os.getenv("APP_NAME", "theogony-mcp-server")
-APP_VERSION = os.getenv("APP_VERSION", "0.1.0")
-APP_DESCRIPTION = """
-MCP Server für Theogony - Eine Plattform zur Erstellung und Interaktion mit personalisierten mythologischen Göttern.
-
-Dieser Server orchestriert:
-- God-Chat-Funktionalität mit LLaMA 3.3 70B
-- Wikipedia-Integration für mythologisches Hintergrundwissen  
-- DBpedia/SPARQL für strukturierte mythologische Daten
-- Direkten Datenbankzugriff für User/God/Chat-Verwaltung
-- Intelligente Götter-Erstellung durch KI-gesteuerte Fragen
-
-Der Server fungiert als Brücke zwischen dem Frontend (Streamlit) und Backend (FastAPI) und erweitert
-die Anwendung um fortgeschrittene KI-Funktionalitäten für authentische mythologische Interaktionen.
 """
+Theogony MCP Server.
+FastMCP-basierter Server für LLM-Tool-Aufrufe in der Theogony-Anwendung.
+"""
+import os
+from typing import Dict, Optional, Any, Annotated
 
-API_BASE_URL = os.getenv("API_BASE_URL", "")
-LLM_URL = os.getenv("LLM_URL", "")
-LLM_API_KEY = os.getenv("LLM_API_KEY", "")
+from fastmcp import FastMCP, Context
+from pydantic import Field
+from loguru import logger
 
+from config import (
+    APP_NAME,
+    APP_VERSION,
+    APP_DESCRIPTION,
+    LOG_LEVEL,
+    LOG_FILE
+)
+from services.backend_api_service import BackendApiService
+from services.wikipedia_service import WikipediaService
+from services.dbpedia_service import DbpediaService
+from tools.god_management_tools import GodManagementTools
+from tools.chat_management_tools import ChatManagementTools
+from tools.research_tools import ResearchTools
+
+# Logging-Konfiguration mit Loguru
+logs_directory = os.path.dirname(LOG_FILE)
+if logs_directory and not os.path.exists(logs_directory):
+    os.makedirs(logs_directory, exist_ok=True)
+
+logger.remove()
 logger.add(
-    "logs/mcp.log",
+    LOG_FILE,
     rotation="1 day",
-    level="INFO",
-    format="{time:YYYY-MM-DD HH:mm:ss} | {level} | {name}:{function}:{line} | {message}"
+    retention="7 days",
+    level=LOG_LEVEL,
+    format="{time:YYYY-MM-DD HH:mm:ss} | {level} | {name}:{function}:{line} | {message}",
+    enqueue=True,
+    backtrace=False,
+    diagnose=False,
+)
+logger.add(
+    lambda msg: print(msg, end=""),
+    level=LOG_LEVEL,
+    format="{time:HH:mm:ss} | {level} | {message}",
+    colorize=True
 )
 
-mcp = FastMCP(
+logger.info(f"🏛️ {APP_NAME} v{APP_VERSION} wird initialisiert...")
+
+# FastMCP-Server initialisieren
+mcp_server = FastMCP(
     name=APP_NAME,
-    tags={"theogony", "mythology", "ai-chat", "knowledge-integration"},
+    tags={"theogony", "mythology", "llm-tools", "chat", "gods"},
     on_duplicate_resources="warn",
     on_duplicate_tools="warn"
 )
 
-wikipedia.set_lang("de")
+backend_service = BackendApiService()
+wikipedia_service = WikipediaService()
+dbpedia_service = DbpediaService()
 
-sparql = SPARQLWrapper("http://dbpedia.org/sparql")
-sparql.setReturnFormat(JSON)
-
-
-class TheogonyMCPServer:
-    """Hauptklasse für den Theogony MCP Server."""
-
-    def __init__(self):
-        self.http_client = httpx.AsyncClient(timeout=30.0)
-        logger.info("Theogony MCP Server initialisiert")
-
-    async def authenticate_with_backend(self, token: str) -> Optional[Dict[str, Any]]:
-        """Authentifiziert einen Benutzer mit dem Backend."""
-        try:
-            response = await self.http_client.get(
-                f"{API_BASE_URL}/users/me",
-                headers={"Authorization": f"Bearer {token}"}
-            )
-            if response.status_code == 200:
-                return response.json()
-            return None
-        except Exception as authentication_exception:
-            logger.error(f"Backend-Authentifizierung fehlgeschlagen: {authentication_exception}")
-            return None
-
-    async def get_user_gods(self, token: str) -> List[Dict[str, Any]]:
-        """Holt alle Götter eines Benutzers vom Backend."""
-        try:
-            response = await self.http_client.get(
-                f"{API_BASE_URL}/gods",
-                headers={"Authorization": f"Bearer {token}"}
-            )
-            if response.status_code == 200:
-                return response.json()
-            return []
-        except Exception as gods_retrieval_exception:
-            logger.error(f"Fehler beim Abrufen der Götter: {gods_retrieval_exception}")
-            return []
-
-    async def get_chat_history(self, token: str, chat_id: str) -> List[Dict[str, Any]]:
-        """Holt die Chat-Historie für einen spezifischen Chat."""
-        try:
-            response = await self.http_client.get(
-                f"{API_BASE_URL}/chats/{chat_id}/messages",
-                headers={"Authorization": f"Bearer {token}"}
-            )
-            if response.status_code == 200:
-                return response.json()
-            return []
-        except Exception as chat_history_exception:
-            logger.error(f"Fehler beim Abrufen der Chat-Historie: {chat_history_exception}")
-            return []
-
-    async def send_message_to_backend(self, token: str, chat_id: str, message: str, sender_type: str = "god") -> bool:
-        """Sendet eine Nachricht an das Backend."""
-        try:
-            response = await self.http_client.post(
-                f"{API_BASE_URL}/chats/{chat_id}/messages",
-                headers={"Authorization": f"Bearer {token}"},
-                json={"content": message}
-            )
-            return response.status_code == 201
-        except Exception as message_sending_exception:
-            logger.error(f"Fehler beim Senden der Nachricht: {message_sending_exception}")
-            return False
-
-    async def query_wikipedia(self, topic: str, sentences: int = 3) -> Optional[str]:
-        """Sucht mythologische Informationen auf Wikipedia."""
-        try:
-            search_results = wikipedia.search(topic, results=3)
-            if not search_results:
-                return None
-
-            page = wikipedia.page(search_results[0])
-            summary = wikipedia.summary(search_results[0], sentences=sentences)
-
-            logger.info(f"Wikipedia-Artikel gefunden: {page.title}")
-            return f"**{page.title}**\n\n{summary}\n\nQuelle: {page.url}"
-
-        except Exception as wikipedia_exception:
-            logger.error(f"Wikipedia-Abfrage fehlgeschlagen: {wikipedia_exception}")
-            return None
-
-    async def query_dbpedia(self, entity_name: str) -> List[Dict[str, Any]]:
-        """Führt eine SPARQL-Abfrage auf DBpedia für mythologische Entitäten durch."""
-        try:
-            query = f"""
-            PREFIX dbo: <http://dbpedia.org/ontology/>
-            PREFIX dbr: <http://dbpedia.org/resource/>
-            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-            
-            SELECT DISTINCT ?entity ?label ?abstract ?type ?mythology
-            WHERE {{
-                ?entity rdfs:label ?label .
-                ?entity dbo:abstract ?abstract .
-                OPTIONAL {{ ?entity rdf:type ?type }}
-                OPTIONAL {{ ?entity dbo:mythology ?mythology }}
-                
-                FILTER (
-                    CONTAINS(LCASE(?label), LCASE("{entity_name}")) ||
-                    CONTAINS(LCASE(?abstract), LCASE("{entity_name}"))
-                )
-                FILTER (LANG(?label) = "de" || LANG(?label) = "en")
-                FILTER (LANG(?abstract) = "de" || LANG(?abstract) = "en")
-                FILTER (
-                    CONTAINS(LCASE(?abstract), "mytholog") ||
-                    CONTAINS(LCASE(?abstract), "gott") ||
-                    CONTAINS(LCASE(?abstract), "god") ||
-                    CONTAINS(LCASE(?abstract), "deity")
-                )
-            }}
-            LIMIT 5
-            """
-
-            sparql.setQuery(query)
-            results = sparql.query().convert()
-
-            processed_results = []
-            for result in results["results"]["bindings"]:
-                processed_results.append({
-                    "entity": result.get("entity", {}).get("value", ""),
-                    "label": result.get("label", {}).get("value", ""),
-                    "abstract": result.get("abstract", {}).get("value", "")[:500] + "...",
-                    "type": result.get("type", {}).get("value", ""),
-                    "mythology": result.get("mythology", {}).get("value", "")
-                })
-
-            return processed_results
-
-        except Exception as dbpedia_exception:
-            logger.error(f"DBpedia-Abfrage fehlgeschlagen: {dbpedia_exception}")
-            return []
-
-    async def generate_god_response(self, god_data: Dict[str, Any], user_message: str, context: str = "") -> str:
-        """Generiert eine KI-Antwort im Charakter des Gottes."""
-        try:
-            system_prompt = f"""
-Du bist {god_data['name']}, ein Gott aus der {god_data['mythology']} Mythologie.
-
-Deine Eigenschaften:
-- Domain: {god_data.get('domain', 'Unbekannt')}
-- Persönlichkeit: {god_data.get('personality', 'Unbekannt')}
-- Aussehen: {god_data.get('appearance', 'Unbekannt')}
-- Kräfte: {god_data.get('powers', 'Unbekannt')}
-- Hintergrundgeschichte: {god_data.get('background_story', 'Unbekannt')}
-
-Zusätzlicher Kontext aus mythologischen Quellen:
-{context}
-
-Antworte authentisch im Charakter dieses Gottes. Verwende einen majestätischen, aber zugänglichen Ton.
-Beziehe dich auf deine mythologischen Eigenschaften und dein Wissen.
-Antworte auf Deutsch, es sei denn, der Benutzer verwendet eine andere Sprache.
-"""
-
-            response = await self._call_llama_api(system_prompt, user_message)
-
-            return response or f"*{god_data['name']} schweigt nachdenklich und sammelt göttliche Weisheit...*"
-
-        except Exception as god_response_exception:
-            logger.error(f"Fehler bei der Götter-Antwort-Generierung: {god_response_exception}")
-            return f"*{god_data.get('name', 'Der Gott')} ist momentan in göttlichen Angelegenheiten beschäftigt...*"
-
-    async def _call_llama_api(self, system_prompt: str, user_message: str) -> Optional[str]:
-        """Ruft die LLaMA 3.3 70B API über MyLab auf."""
-        # TODO: Implementierung des MyLab API-Aufrufs
-        # Placeholder für die tatsächliche API-Integration
-        logger.info("LLaMA API-Aufruf (Placeholder)")
-        return None
-
-server = TheogonyMCPServer()
+god_tools = GodManagementTools(backend_service, wikipedia_service, dbpedia_service)
+chat_tools = ChatManagementTools(backend_service, wikipedia_service, dbpedia_service)
+research_tools = ResearchTools(wikipedia_service, dbpedia_service)
 
 
-# =========MCP Resource Definitions=========
+# ==================== MCP RESOURCES ====================
 
-@mcp.resource(
-    "resource://mcp-gallery-info",
-    name="TheogonyMCPGalleryInfo",
-    description="Stellt grundlegende Informationen über den Theogony MCP Server bereit."
+@mcp_server.resource(
+    "resource://theogony-info",
+    name="TheogonyMCPInfo",
+    description="Grundlegende Informationen über den Theogony MCP Server",
+    mime_type="application/json",
+    tags={"info", "theogony"}
 )
-async def get_mcp_gallery_info(ctx: Context) -> Dict[str, Any]:
-    """Stellt grundlegende Informationen über den Theogony MCP Server bereit."""
-    await ctx.debug(f"Abruf von mcp_gallery_info, request_id: {ctx.request_id}")
+async def get_theogony_info(context: Context) -> Dict[str, Any]:
+    """
+    Stellt grundlegende Informationen über den Theogony MCP Server bereit.
+    """
+    await context.debug(f"Abruf von theogony_info, request_id: {context.request_id}")
     return {
-        "server_name": mcp.name,
-        "server_tags": mcp.tags,
+        "server_name": APP_NAME,
         "server_version": APP_VERSION,
         "description": APP_DESCRIPTION,
-        "authors": ["Simon Bendix Elstner"],
-        "contact_info": {
-            "email": "simon.elstner@stud.th-luebeck.de",
-        },
-        "features": [
-            "Intelligente Götter-Chat-Funktionalität",
-            "Wikipedia-Integration für mythologisches Wissen",
-            "DBpedia/SPARQL für strukturierte Daten",
-            "Direkter Backend-API-Zugriff",
-            "LLaMA 3.3 70B Integration über MyLab"
-        ]
-    }
-
-
-@mcp.resource(
-    "resource://user-gods/{token}",
-    name="UserGodsResource",
-    description="Stellt alle Götter eines authentifizierten Benutzers bereit.",
-    tags={"gods", "user-data"}
-)
-async def get_user_gods_resource(token: str, ctx: Context) -> Dict[str, Any]:
-    """Ruft alle Götter eines Benutzers ab."""
-    await ctx.debug(f"Abruf von Benutzer-Göttern, request_id: {ctx.request_id}")
-
-    user_data = await server.authenticate_with_backend(token)
-    if not user_data:
-        raise HTTPException(status_code=401, detail="Ungültiger Token")
-
-    gods = await server.get_user_gods(token)
-
-    return {
-        "user": user_data,
-        "gods": gods,
-        "total_gods": len(gods),
-        "request_id": str(ctx.request_id)
-    }
-
-
-@mcp.resource(
-    "resource://mythology-knowledge/{topic}",
-    name="MythologyKnowledgeResource",
-    description="Stellt mythologisches Wissen aus Wikipedia und DBpedia bereit.",
-    tags={"knowledge", "mythology", "wikipedia", "dbpedia"}
-)
-async def get_mythology_knowledge_resource(topic: str, ctx: Context) -> Dict[str, Any]:
-    """Sammelt mythologisches Wissen zu einem Thema."""
-    await ctx.debug(f"Wissenssuche für Thema '{topic}', request_id: {ctx.request_id}")
-
-    wikipedia_info = await server.query_wikipedia(topic)
-    dbpedia_info = await server.query_dbpedia(topic)
-
-    return {
-        "topic": topic,
-        "wikipedia": {
-            "found": wikipedia_info is not None,
-            "content": wikipedia_info
-        },
-        "dbpedia": {
-            "found": len(dbpedia_info) > 0,
-            "entities": dbpedia_info
-        },
-        "request_id": str(ctx.request_id)
-    }
-
-
-# =========MCP Tools=========
-
-@mcp.tool(
-    name="chat_with_god",
-    description="Führt ein Gespräch mit einem spezifischen Gott durch, basierend auf dessen Charakteristiken und mythologischem Hintergrund.",
-    tags={"chat", "god-interaction", "ai-response"},
-    annotations={
-        "title": "Mit Gott chatten",
-        "readOnlyHint": False,
-        "openWorldHint": True
-    }
-)
-async def chat_with_god_tool(
-    user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
-    god_id: Annotated[str, Field(description="ID des Gottes, mit dem gechattet werden soll")],
-    user_message: Annotated[str, Field(description="Nachricht des Benutzers an den Gott")],
-    chat_id: Annotated[str, Field(description="ID des Chat-Sessions")],
-    ctx: Context,
-    include_mythology_context: Annotated[bool, Field(default=True, description="Ob mythologischer Kontext aus Wikipedia/DBpedia hinzugefügt werden soll")] = True
-) -> Dict[str, Any]:
-    """Führt ein intelligentes Gespräch mit einem Gott durch."""
-    try:
-        await ctx.info(f"Chat-Anfrage für Gott {god_id}, request_id: {ctx.request_id}")
-
-        user_data = await server.authenticate_with_backend(user_token)
-        if not user_data:
-            return {
-                "error": "Ungültiger Benutzer-Token",
-                "success": False,
-                "request_id": str(ctx.request_id)
-            }
-
-        gods = await server.get_user_gods(user_token)
-        god_data = next((god for god in gods if god["id"] == god_id), None)
-
-        if not god_data:
-            return {
-                "error": f"Gott mit ID {god_id} nicht gefunden",
-                "success": False,
-                "request_id": str(ctx.request_id)
-            }
-
-        mythology_context = ""
-        if include_mythology_context:
-            wikipedia_info = await server.query_wikipedia(f"{god_data['name']} {god_data['mythology']}")
-            dbpedia_info = await server.query_dbpedia(god_data['name'])
-
-            if wikipedia_info:
-                mythology_context += f"Wikipedia-Kontext:\n{wikipedia_info}\n\n"
-
-            if dbpedia_info:
-                mythology_context += "DBpedia-Kontext:\n"
-                for entity in dbpedia_info[:2]:
-                    mythology_context += f"- {entity['label']}: {entity['abstract']}\n"
-
-        chat_history = await server.get_chat_history(user_token, chat_id)
-
-        god_response = await server.generate_god_response(god_data, user_message, mythology_context)
-
-        message_sent = await server.send_message_to_backend(user_token, chat_id, god_response, "god")
-
-        await ctx.debug(f"Götter-Chat abgeschlossen für {god_data['name']}, request_id: {ctx.request_id}")
-
-        return {
-            "success": True,
-            "god_name": god_data['name'],
-            "god_response": god_response,
-            "message_saved": message_sent,
-            "mythology_context_used": include_mythology_context,
-            "chat_id": chat_id,
-            "request_id": str(ctx.request_id)
-        }
-
-    except Exception as chat_exception:
-        await ctx.error(f"Fehler beim Götter-Chat: {str(chat_exception)}, request_id: {ctx.request_id}")
-        return {
-            "error": f"Fehler beim Götter-Chat: {str(chat_exception)}",
-            "success": False,
-            "request_id": str(ctx.request_id)
-        }
-
-
-@mcp.tool(
-    name="create_god_with_ai_guidance",
-    description="Führt den Benutzer durch einen KI-gesteuerten Prozess zur Erstellung eines neuen Gottes mit intelligenten Fragen.",
-    tags={"god-creation", "ai-guided", "interactive"},
-    annotations={
-        "title": "KI-gesteuerte Götter-Erstellung",
-        "readOnlyHint": False,
-        "openWorldHint": True
-    }
-)
-async def create_god_with_ai_guidance_tool(
-    user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
-    mythology: Annotated[str, Field(description="Gewählte Mythologie (griechisch, nordisch, ägyptisch, etc.)")],
-    user_preferences: Annotated[str, Field(description="Präferenzen und Ideen des Benutzers für den Gott")],
-    ctx: Context,
-    creation_step: Annotated[int, Field(default=1, description="Aktueller Schritt im Erstellungsprozess")] = 1
-) -> Dict[str, Any]:
-    """Führt durch einen intelligenten Götter-Erstellungsprozess."""
-    try:
-        await ctx.info(f"KI-gesteuerte Götter-Erstellung, Schritt {creation_step}, request_id: {ctx.request_id}")
-
-        user_data = await server.authenticate_with_backend(user_token)
-        if not user_data:
-            return {
-                "error": "Ungültiger Benutzer-Token",
-                "success": False,
-                "request_id": str(ctx.request_id)
-            }
-
-        mythology_knowledge = await server.query_wikipedia(f"{mythology} mythologie")
-        dbpedia_mythology = await server.query_dbpedia(f"{mythology} mythology")
-
-        if creation_step == 1:
-            questions = [
-                f"Basierend auf der {mythology} Mythologie: Welche Art von Domäne sollte dein Gott beherrschen?",
-                "Soll dein Gott eher wohlwollend oder furchterregend sein?",
-                "Welche Rolle sollte dein Gott in der mythologischen Welt spielen?"
+        "available_tools": {
+            "god_management": [
+                "list_user_gods",
+                "get_god_details",
+                "create_god_with_context",
+                "update_god_with_context",
+                "delete_god"
+            ],
+            "chat_management": [
+                "get_chat_history",
+                "send_god_response",
+                "get_god_context_for_chat",
+                "create_new_chat",
+                "list_user_chats"
+            ],
+            "research": [
+                "search_wikipedia",
+                "get_wikipedia_summary",
+                "research_mythology",
+                "research_deity",
+                "search_mythological_concepts",
+                "find_mythological_places"
             ]
-            next_step = 2
-
-        elif creation_step == 2:
-            questions = [
-                "Wie stellst du dir das Aussehen deines Gottes vor?",
-                "Welche besonderen Kräfte sollte dein Gott besitzen?",
-                "Hat dein Gott bestimmte Symbole oder heilige Tiere?"
-            ]
-            next_step = 3
-
-        else:
-            questions = [
-                "Welche epische Geschichte führte zu deines Gottes Aufstieg?",
-                "Hat dein Gott Verbündete oder Feinde unter anderen Göttern?",
-                "Wie interagiert dein Gott mit Sterblichen?"
-            ]
-            next_step = "complete"
-
-        return {
-            "success": True,
-            "mythology": mythology,
-            "current_step": creation_step,
-            "next_step": next_step,
-            "questions": questions,
-            "mythology_context": {
-                "wikipedia": mythology_knowledge[:500] if mythology_knowledge else None,
-                "related_entities": len(dbpedia_mythology)
-            },
-            "user_preferences": user_preferences,
-            "ai_suggestions": f"Basierend auf deinen Präferenzen zur {mythology} Mythologie, empfehle ich dir, die folgenden Aspekte zu berücksichtigen...",
-            "request_id": str(ctx.request_id)
-        }
-
-    except Exception as creation_exception:
-        await ctx.error(f"Fehler bei der KI-gesteuerten Götter-Erstellung: {str(creation_exception)}, request_id: {ctx.request_id}")
-        return {
-            "error": f"Fehler bei der KI-gesteuerten Götter-Erstellung: {str(creation_exception)}",
-            "success": False,
-            "request_id": str(ctx.request_id)
-        }
+        },
+        "request_id": str(context.request_id)
+    }
 
 
-@mcp.tool(
-    name="search_mythology_knowledge",
-    description="Durchsucht Wikipedia und DBpedia nach mythologischem Wissen zu einem bestimmten Thema.",
-    tags={"knowledge-search", "mythology", "research"},
+# ==================== GOD MANAGEMENT TOOLS ====================
+
+@mcp_server.tool(
+    name="list_user_gods",
+    description="Listet alle Götter des authentifizierten Benutzers auf",
+    tags={"gods", "management", "list"},
     annotations={
-        "title": "Mythologisches Wissen suchen",
+        "title": "Benutzer-Götter auflisten",
         "readOnlyHint": True,
         "openWorldHint": False
     }
 )
-async def search_mythology_knowledge_tool(
-    search_query: Annotated[str, Field(description="Suchbegriff für mythologisches Wissen")],
-    include_related: Annotated[bool, Field(default=True, description="Ob verwandte Themen einbezogen werden sollen")],
-    language: Annotated[str, Field(default="de", description="Sprache für die Suche (de/en)")],
-    ctx: Context
+async def list_user_gods_tool(
+    user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
+    context: Context
 ) -> Dict[str, Any]:
-    """Durchsucht mythologische Wissensdatenbanken."""
-    try:
-        await ctx.info(f"Wissenssuche für '{search_query}', request_id: {ctx.request_id}")
-
-        wikipedia.set_lang(language)
-        wikipedia_results = await server.query_wikipedia(search_query, sentences=5)
-
-        dbpedia_results = await server.query_dbpedia(search_query)
-
-        related_topics = []
-        if include_related and wikipedia_results:
-            try:
-                search_results = wikipedia.search(search_query, results=5)
-                related_topics = search_results[1:4]
-            except Exception as related_search_exception:
-                logger.warning(f"Verwandte Themen konnten nicht abgerufen werden: {related_search_exception}")
-
-        return {
-            "success": True,
-            "search_query": search_query,
-            "language": language,
-            "wikipedia": {
-                "found": wikipedia_results is not None,
-                "content": wikipedia_results,
-                "related_topics": related_topics
-            },
-            "dbpedia": {
-                "found": len(dbpedia_results) > 0,
-                "entities": dbpedia_results,
-                "count": len(dbpedia_results)
-            },
-            "summary": f"Gefunden: {'Wikipedia-Artikel' if wikipedia_results else 'Kein Wikipedia-Artikel'}, {len(dbpedia_results)} DBpedia-Einträge",
-            "request_id": str(ctx.request_id)
-        }
-
-    except Exception as search_exception:
-        await ctx.error(f"Fehler bei der Wissenssuche: {str(search_exception)}, request_id: {ctx.request_id}")
-        return {
-            "error": f"Fehler bei der Wissenssuche: {str(search_exception)}",
-            "success": False,
-            "request_id": str(ctx.request_id)
-        }
+    """Listet alle Götter des Benutzers auf."""
+    return await god_tools.list_user_gods(user_token, context)
 
 
-@mcp.tool(
-    name="get_chat_context",
-    description="Ruft den vollständigen Kontext eines Chats ab, einschließlich Götter-Informationen und Chat-Historie.",
-    tags={"chat-context", "history", "god-data"},
+@mcp_server.tool(
+    name="get_god_details",
+    description="Holt detaillierte Informationen zu einem spezifischen Gott",
+    tags={"gods", "details", "info"},
     annotations={
-        "title": "Chat-Kontext abrufen",
+        "title": "Gott-Details abrufen",
         "readOnlyHint": True,
         "openWorldHint": False
     }
 )
-async def get_chat_context_tool(
+async def get_god_details_tool(
+    user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
+    god_id: Annotated[str, Field(description="ID des Gottes")],
+    context: Context
+) -> Dict[str, Any]:
+    """Holt Details zu einem spezifischen Gott."""
+    return await god_tools.get_god_details(user_token, god_id, context)
+
+
+@mcp_server.tool(
+    name="create_god_with_context",
+    description="Erstellt einen neuen Gott mit optionaler Wikipedia/DBpedia-Recherche",
+    tags={"gods", "creation", "research"},
+    annotations={
+        "title": "Gott mit Kontext erstellen",
+        "readOnlyHint": False,
+        "openWorldHint": True
+    }
+)
+async def create_god_with_context_tool(
+    user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
+    god_name: Annotated[str, Field(description="Name des neuen Gottes")],
+    mythology: Annotated[str, Field(description="Mythologie (z.B. 'griechisch', 'nordisch', 'aegyptisch')")],
+    domain: Annotated[str, Field(description="Zuständigkeitsbereich des Gottes")],
+    context: Context,
+    personality: Annotated[Optional[str], Field(default=None, description="Persönlichkeit des Gottes")] = None,
+    appearance: Annotated[Optional[str], Field(default=None, description="Aussehen des Gottes")] = None,
+    powers: Annotated[Optional[str], Field(default=None, description="Kräfte und Fähigkeiten")] = None,
+    background_story: Annotated[Optional[str], Field(default=None, description="Hintergrundgeschichte")] = None,
+    description: Annotated[Optional[str], Field(default=None, description="Allgemeine Beschreibung")] = None,
+    include_research: Annotated[bool, Field(default=True, description="Wikipedia/DBpedia-Recherche für Kontext einbeziehen")] = True
+) -> Dict[str, Any]:
+    """Erstellt neuen Gott mit mythologischem Kontext."""
+    return await god_tools.create_god_with_context(
+        user_token, god_name, mythology, domain, personality, appearance,
+        powers, background_story, description, include_research, context
+    )
+
+
+@mcp_server.tool(
+    name="update_god_with_context",
+    description="Aktualisiert einen bestehenden Gott mit optionaler neuer Kontext-Recherche",
+    tags={"gods", "update", "research"},
+    annotations={
+        "title": "Gott mit Kontext aktualisieren",
+        "readOnlyHint": False,
+        "openWorldHint": False
+    }
+)
+async def update_god_with_context_tool(
+    user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
+    god_id: Annotated[str, Field(description="ID des zu bearbeitenden Gottes")],
+    updated_fields: Annotated[Dict[str, Any], Field(description="Zu aktualisierende Felder als Dictionary")],
+    context: Context,
+    research_updates: Annotated[bool, Field(default=False, description="Neue Recherche für Updates durchführen")] = False
+) -> Dict[str, Any]:
+    """Aktualisiert bestehenden Gott."""
+    return await god_tools.update_god_with_context(user_token, god_id, updated_fields, research_updates, context)
+
+
+@mcp_server.tool(
+    name="delete_god",
+    description="Löscht einen Gott des authentifizierten Benutzers",
+    tags={"gods", "deletion"},
+    annotations={
+        "title": "Gott löschen",
+        "readOnlyHint": False,
+        "openWorldHint": False
+    }
+)
+async def delete_god_tool(
+    user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
+    god_id: Annotated[str, Field(description="ID des zu löschenden Gottes")],
+    context: Context
+) -> Dict[str, Any]:
+    """Löscht einen Gott."""
+    return await god_tools.delete_god(user_token, god_id, context)
+
+
+# ==================== CHAT MANAGEMENT TOOLS ====================
+
+@mcp_server.tool(
+    name="get_chat_history",
+    description="Holt die Chat-Historie für Kontext in Gott-Unterhaltungen",
+    tags={"chat", "history", "context"},
+    annotations={
+        "title": "Chat-Historie abrufen",
+        "readOnlyHint": True,
+        "openWorldHint": False
+    }
+)
+async def get_chat_history_tool(
     user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
     chat_id: Annotated[str, Field(description="ID des Chats")],
-    ctx: Context,
-    include_mythology_research: Annotated[bool, Field(default=True, description="Ob mythologische Forschung einbezogen werden soll")] = True
+    context: Context,
+    message_limit: Annotated[Optional[int], Field(default=50, description="Maximale Anzahl der letzten Nachrichten")] = 50
 ) -> Dict[str, Any]:
-    """Sammelt vollständigen Kontext für einen Chat."""
-    try:
-        await ctx.info(f"Chat-Kontext für Chat {chat_id}, request_id: {ctx.request_id}")
+    """Holt Chat-Historie."""
+    return await chat_tools.get_chat_history(user_token, chat_id, message_limit, context)
 
-        user_data = await server.authenticate_with_backend(user_token)
-        if not user_data:
-            return {
-                "error": "Ungültiger Benutzer-Token",
-                "success": False,
-                "request_id": str(ctx.request_id)
-            }
 
-        chat_messages = await server.get_chat_history(user_token, chat_id)
+@mcp_server.tool(
+    name="send_god_response",
+    description="Sendet eine Gott-Antwort in den Chat",
+    tags={"chat", "response", "gods"},
+    annotations={
+        "title": "Gott-Antwort senden",
+        "readOnlyHint": False,
+        "openWorldHint": False
+    }
+)
+async def send_god_response_tool(
+    user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
+    chat_id: Annotated[str, Field(description="ID des Chats")],
+    god_response: Annotated[str, Field(description="Antwort des Gottes")],
+    context: Context
+) -> Dict[str, Any]:
+    """Sendet Gott-Antwort."""
+    return await chat_tools.send_god_response(user_token, chat_id, god_response, context)
 
-        try:
-            response = await server.http_client.get(
-                f"{API_BASE_URL}/chats/{chat_id}",
-                headers={"Authorization": f"Bearer {user_token}"}
-            )
-            chat_details = response.json() if response.status_code == 200 else {}
-        except Exception as chat_details_exception:
-            logger.warning(f"Chat-Details konnten nicht abgerufen werden: {chat_details_exception}")
-            chat_details = {}
 
-        god_data = None
-        mythology_context = ""
+@mcp_server.tool(
+    name="get_god_context_for_chat",
+    description="Holt umfassenden Kontext über einen Gott für authentische Chat-Antworten",
+    tags={"chat", "gods", "context", "research"},
+    annotations={
+        "title": "Gott-Kontext für Chat laden",
+        "readOnlyHint": True,
+        "openWorldHint": False
+    }
+)
+async def get_god_context_for_chat_tool(
+    user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
+    god_id: Annotated[str, Field(description="ID des Gottes")],
+    context: Context,
+    include_mythology_research: Annotated[bool, Field(default=True, description="Mythologie-Recherche für Kontext einbeziehen")] = True
+) -> Dict[str, Any]:
+    """Holt Gott-Kontext für Chat."""
+    return await chat_tools.get_god_context_for_chat(user_token, god_id, include_mythology_research, context)
 
-        if chat_details.get("god_id"):
-            gods = await server.get_user_gods(user_token)
-            god_data = next((god for god in gods if god["id"] == chat_details["god_id"]), None)
 
-            if god_data and include_mythology_research:
-                wikipedia_info = await server.query_wikipedia(f"{god_data['name']} {god_data['mythology']}")
-                if wikipedia_info:
-                    mythology_context = wikipedia_info
+@mcp_server.tool(
+    name="create_new_chat",
+    description="Erstellt einen neuen Chat zwischen Benutzer und Gott",
+    tags={"chat", "creation"},
+    annotations={
+        "title": "Neuen Chat erstellen",
+        "readOnlyHint": False,
+        "openWorldHint": True
+    }
+)
+async def create_new_chat_tool(
+    user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
+    god_id: Annotated[str, Field(description="ID des Gottes für den Chat")],
+    chat_title: Annotated[str, Field(description="Titel des neuen Chats")],
+    context: Context
+) -> Dict[str, Any]:
+    """Erstellt neuen Chat."""
+    return await chat_tools.create_new_chat(user_token, god_id, chat_title, context)
 
-        return {
-            "success": True,
-            "chat_id": chat_id,
-            "chat_details": chat_details,
-            "message_count": len(chat_messages),
-            "recent_messages": chat_messages[-10:] if len(chat_messages) > 10 else chat_messages,
-            "god_data": god_data,
-            "mythology_context": mythology_context,
-            "user_info": {
-                "username": user_data.get("username"),
-                "user_id": user_data.get("id")
-            },
-            "request_id": str(ctx.request_id)
-        }
 
-    except Exception as context_exception:
-        await ctx.error(f"Fehler beim Abrufen des Chat-Kontexts: {str(context_exception)}, request_id: {ctx.request_id}")
-        return {
-            "error": f"Fehler beim Abrufen des Chat-Kontexts: {str(context_exception)}",
-            "success": False,
-            "request_id": str(ctx.request_id)
-        }
+@mcp_server.tool(
+    name="list_user_chats",
+    description="Listet alle Chats des Benutzers auf",
+    tags={"chat", "list"},
+    annotations={
+        "title": "Benutzer-Chats auflisten",
+        "readOnlyHint": True,
+        "openWorldHint": False
+    }
+)
+async def list_user_chats_tool(
+    user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
+    context: Context
+) -> Dict[str, Any]:
+    """Listet Benutzer-Chats auf."""
+    return await chat_tools.list_user_chats(user_token, context)
+
+
+# ==================== RESEARCH TOOLS ====================
+
+@mcp_server.tool(
+    name="search_wikipedia",
+    description="Sucht in Wikipedia nach Artikeln zu einem Thema",
+    tags={"research", "wikipedia", "search"},
+    annotations={
+        "title": "Wikipedia durchsuchen",
+        "readOnlyHint": True,
+        "openWorldHint": True
+    }
+)
+async def search_wikipedia_tool(
+    search_query: Annotated[str, Field(description="Wikipedia-Suchbegriff")],
+    context: Context,
+    max_results: Annotated[int, Field(default=10, description="Maximale Anzahl Suchergebnisse")] = 10
+) -> Dict[str, Any]:
+    """Sucht in Wikipedia."""
+    return await research_tools.search_wikipedia(search_query, max_results, context)
+
+
+@mcp_server.tool(
+    name="get_wikipedia_summary",
+    description="Holt Wikipedia-Zusammenfassung für einen Artikel",
+    tags={"research", "wikipedia", "summary"},
+    annotations={
+        "title": "Wikipedia-Zusammenfassung abrufen",
+        "readOnlyHint": True,
+        "openWorldHint": False
+    }
+)
+async def get_wikipedia_summary_tool(
+    article_title: Annotated[str, Field(description="Titel des Wikipedia-Artikels")],
+    context: Context,
+    sentence_count: Annotated[int, Field(default=3, description="Anzahl Sätze in der Zusammenfassung")] = 3
+) -> Dict[str, Any]:
+    """Holt Wikipedia-Zusammenfassung."""
+    return await research_tools.get_wikipedia_summary(article_title, sentence_count, context)
+
+
+@mcp_server.tool(
+    name="research_mythology",
+    description="Führt umfassende Recherche zu einer Mythologie durch (Wikipedia + DBpedia)",
+    tags={"research", "mythology", "comprehensive"},
+    annotations={
+        "title": "Mythologie erforschen",
+        "readOnlyHint": True,
+        "openWorldHint": True
+    }
+)
+async def research_mythology_tool(
+    mythology_name: Annotated[str, Field(description="Name der Mythologie (z.B. 'Griechische Mythologie')")],
+    context: Context
+) -> Dict[str, Any]:
+    """Forscht Mythologie."""
+    return await research_tools.research_mythology(mythology_name, context)
+
+
+@mcp_server.tool(
+    name="research_deity",
+    description="Führt spezifische Recherche zu einer Gottheit durch",
+    tags={"research", "deity", "gods"},
+    annotations={
+        "title": "Gottheit erforschen",
+        "readOnlyHint": True,
+        "openWorldHint": False
+    }
+)
+async def research_deity_tool(
+    deity_name: Annotated[str, Field(description="Name der Gottheit")],
+    mythology: Annotated[str, Field(description="Zugehörige Mythologie")],
+    context: Context
+) -> Dict[str, Any]:
+    """Forscht Gottheit."""
+    return await research_tools.research_deity(deity_name, mythology, context)
+
+
+@mcp_server.tool(
+    name="search_mythological_concepts",
+    description="Sucht nach mythologischen Konzepten und Begriffen",
+    tags={"research", "concepts", "mythology"},
+    annotations={
+        "title": "Mythologische Konzepte suchen",
+        "readOnlyHint": True,
+        "openWorldHint": True
+    }
+)
+async def search_mythological_concepts_tool(
+    concept: Annotated[str, Field(description="Mythologisches Konzept (z.B. 'Unterwelt', 'Schicksal')")],
+    context: Context,
+    culture: Annotated[Optional[str], Field(default=None, description="Spezifische Kultur (optional)")] = None
+) -> Dict[str, Any]:
+    """Sucht mythologische Konzepte."""
+    return await research_tools.search_mythological_concepts(concept, culture, context)
+
+
+@mcp_server.tool(
+    name="find_mythological_places",
+    description="Findet mythologische Orte einer bestimmten Mythologie",
+    tags={"research", "places", "mythology"},
+    annotations={
+        "title": "Mythologische Orte finden",
+        "readOnlyHint": True,
+        "openWorldHint": False
+    }
+)
+async def find_mythological_places_tool(
+    mythology: Annotated[str, Field(description="Mythologie (z.B. 'Greek', 'Norse')")],
+    context: Context
+) -> Dict[str, Any]:
+    """Findet mythologische Orte."""
+    return await research_tools.find_mythological_places(mythology, context)
+
+
+# ==================== MAIN FUNCTION ====================
+
+if __name__ == "__main__":
+    logger.info(f"Starte {APP_NAME} v{APP_VERSION} auf 0.0.0.0:4200")
+
+    # Server starten
+    mcp_server.run(
+        transport="streamable-http",
+        host="0.0.0.0",
+        port=4200,
+    )
