@@ -26,8 +26,8 @@ die Anwendung um fortgeschrittene KI-Funktionalitäten für authentische mytholo
 """
 
 BACKEND_API_URL = os.getenv("BACKEND_API_URL", "http://localhost:8000")
-LLAMA_API_URL = os.getenv("LLAMA_API_URL", "")
-LLAMA_API_KEY = os.getenv("LLAMA_API_KEY", "")
+LLAMA_API_URL = os.getenv("LLM_API_URL", "")
+LLAMA_API_KEY = os.getenv("LLM_API_KEY", "")
 
 logger.add(
     "logs/mcp.log",
