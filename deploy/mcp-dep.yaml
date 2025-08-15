@@ -4,7 +4,7 @@ metadata:
   name: theogony-mcp
   labels:
     app: theogony
-    component: mcp
+    component: mcp-server
 spec:
   replicas: 1
   selector:
