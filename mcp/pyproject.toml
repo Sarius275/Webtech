@@ -10,4 +10,5 @@ dependencies = [
     "pydantic>=2.5.0",
     "wikipedia-api>=0.6.0",
     "sparqlwrapper>=2.0.0",
+    "uvicorn>=0.35.0",
 ]
