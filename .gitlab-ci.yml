@@ -9,18 +9,21 @@ stages:
 prepare:
   stage: prepare
   script:
-  - kubectl delete secret gitlab-registry-$CI_PROJECT_ID || true
-  - >
-    kubectl create secret docker-registry gitlab-registry-$CI_PROJECT_ID
-    --docker-server=$CI_REGISTRY
-    --docker-username=image-registry
-    --docker-password=$CI_REGISTRY_TOKEN
-  - kubectl delete secret theogony-db-credentials || true
-  - kubectl create secret generic theogony-db-credentials
-    --from-literal=password=$DB_PASSWORD
-    --from-literal=root-password=$DB_ROOT_PASSWORD
-    --dry-run=client -o yaml | kubectl apply -f -
-
+    - kubectl delete secret gitlab-registry-$CI_PROJECT_ID || true
+    - >
+      kubectl create secret docker-registry gitlab-registry-$CI_PROJECT_ID
+      --docker-server=$CI_REGISTRY
+      --docker-username=image-registry
+      --docker-password=$CI_REGISTRY_TOKEN
+    - kubectl delete secret theogony-db-credentials || true
+    - kubectl create secret generic theogony-db-credentials
+      --from-literal=password=$DB_PASSWORD
+      --from-literal=root-password=$DB_ROOT_PASSWORD
+      --dry-run=client -o yaml | kubectl apply -f -
+    - kubectl delete secret theogony-llm-credentials || true
+    - kubectl create secret generic theogony-llm-credentials
+      --from-literal=api-key=$LLM_API_KEY
+      --dry-run=client -o yaml | kubectl apply -f -
 
 # Frontend Docker-Image bauen
 build-frontend:
@@ -46,16 +49,31 @@ build-backend:
     - docker build -t $CI_REGISTRY_IMAGE/restapi-$CI_COMMIT_REF_NAME:latest .
     - docker push $CI_REGISTRY_IMAGE/restapi-$CI_COMMIT_REF_NAME:latest
 
+# MCP-Server Docker-Image bauen
+build-mcp:
+  stage: build
+  image: docker:28-dind
+  services: [ "docker:28-dind" ]
+  script:
+    - cd mcp
+    - docker version
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -t $CI_REGISTRY_IMAGE/mcp-server-$CI_COMMIT_REF_NAME:latest .
+    - docker push $CI_REGISTRY_IMAGE/mcp-server-$CI_COMMIT_REF_NAME:latest
+    - docker push $CI_REGISTRY_IMAGE/mcp-server:latest
+
 # Deploy zum Kubernetes-Cluster
 deploy-app:
   stage: deploy
   needs:
     - build-backend
     - build-frontend
+    - build-mcp
   script:
     - mo deploy/app-dep.yaml | kubectl apply -f -
     - mo deploy/app-svc.yaml | kubectl apply -f -
     - mo deploy/backend-dep.yaml | kubectl apply -f -
+    - mo deploy/mcp-dep.yaml | kubectl apply -f -
     - mo deploy/mariadb-dep.yaml | kubectl apply -f -
     - mo deploy/project-ing.yaml | kubectl apply -f -
   only:
@@ -68,5 +86,6 @@ terminate:
     - kubectl delete -f deploy/app-dep.yaml || true
     - kubectl delete -f deploy/app-svc.yaml || true
     - kubectl delete -f deploy/backend-dep.yaml || true
+    - kubectl delete -f deploy/mcp-dep.yaml || true
     - kubectl delete -f deploy/mariadb-dep.yaml || true
     - kubectl delete -f deploy/project-ing.yaml || true
