@@ -3,7 +3,7 @@ MCP-Tools für Wissensrecherche.
 Ermöglicht LLM-Zugriff auf Wikipedia und DBpedia für mythologischen Kontext.
 """
 from typing import Dict, List, Optional, Any, Annotated
-from fastmcp import Context
+from mcp.server.fastmcp import Context
 from pydantic import Field
 from loguru import logger
 

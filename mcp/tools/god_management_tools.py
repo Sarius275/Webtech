@@ -3,7 +3,7 @@ MCP-Tools für Götter-Management.
 Ermöglicht LLM die Erstellung, Bearbeitung und Verwaltung von Göttern.
 """
 from typing import Dict, List, Optional, Any, Annotated
-from fastmcp import Context
+from mcp.server.fastmcp import Context
 from pydantic import Field
 from loguru import logger
 
