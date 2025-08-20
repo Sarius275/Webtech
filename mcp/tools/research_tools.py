@@ -22,9 +22,9 @@ class ResearchTools:
         
     async def search_wikipedia(
         self,
+        context: Context,
         search_query: Annotated[str, Field(description="Wikipedia-Suchbegriff")],
         max_results: Annotated[int, Field(default=10, description="Maximale Anzahl Suchergebnisse")] = 10,
-        context: Context
     ) -> Dict[str, Any]:
         """
         Sucht in Wikipedia nach Artikeln zu einem Thema.
@@ -56,9 +56,9 @@ class ResearchTools:
     
     async def get_wikipedia_summary(
         self,
+        context: Context,
         article_title: Annotated[str, Field(description="Titel des Wikipedia-Artikels")],
         sentence_count: Annotated[int, Field(default=3, description="Anzahl Sätze in der Zusammenfassung")] = 3,
-        context: Context
     ) -> Dict[str, Any]:
         """
         Holt Wikipedia-Zusammenfassung für einen Artikel.
@@ -190,9 +190,9 @@ class ResearchTools:
     
     async def search_mythological_concepts(
         self,
+        context: Context,
         concept: Annotated[str, Field(description="Mythologisches Konzept (z.B. 'Unterwelt', 'Schicksal')")],
         culture: Annotated[Optional[str], Field(default=None, description="Spezifische Kultur (optional)")] = None,
-        context: Context
     ) -> Dict[str, Any]:
         """
         Sucht nach mythologischen Konzepten und Begriffen.

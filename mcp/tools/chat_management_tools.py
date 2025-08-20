@@ -24,10 +24,10 @@ class ChatManagementTools:
 
     async def get_chat_history(
         self,
+        context: Context,
         user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
         chat_id: Annotated[str, Field(description="ID des Chats")],
         message_limit: Annotated[Optional[int], Field(default=50, description="Maximale Anzahl der letzten Nachrichten")] = 50,
-        context: Context
     ) -> Dict[str, Any]:
         """
         Holt die Chat-Historie für Kontext in Gott-Unterhaltungen.
@@ -103,10 +103,10 @@ class ChatManagementTools:
 
     async def get_god_context_for_chat(
         self,
+        context: Context,
         user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
         god_id: Annotated[str, Field(description="ID des Gottes")],
         include_mythology_research: Annotated[bool, Field(default=True, description="Mythologie-Recherche für Kontext einbeziehen")] = True,
-        context: Context
     ) -> Dict[str, Any]:
         """
         Holt umfassenden Kontext über einen Gott für authentische Chat-Antworten.
