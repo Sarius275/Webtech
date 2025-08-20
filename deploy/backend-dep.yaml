@@ -55,5 +55,5 @@ spec:
           httpGet:
             path: /health
             port: 8000
-          initialDelaySeconds: 20
+          initialDelaySeconds: 40
           periodSeconds: 5
