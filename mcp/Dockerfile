@@ -36,4 +36,4 @@ ENV UV_LINK_MODE=copy
 
 EXPOSE 4200
 
-CMD ["/theogony/.venv/bin/python", "-m", "main.py"]
+CMD ["/mcp/.venv/bin/python", "-m", "main.py"]
