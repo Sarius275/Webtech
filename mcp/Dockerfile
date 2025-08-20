@@ -36,4 +36,4 @@ ENV UV_LINK_MODE=copy
 
 EXPOSE 4200
 
-CMD ["/mcp/.venv/bin/python", "-m", "main.py"]
+CMD ["/mcp/.venv/bin/python", "-m", "uvicorn", "main:app", "--host=0.0.0.0", "--port=4200"]

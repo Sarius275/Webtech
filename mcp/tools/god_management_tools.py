@@ -88,6 +88,7 @@ class GodManagementTools:
 
     async def create_god_with_context(
         self,
+        context: Context,
         user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
         god_name: Annotated[str, Field(description="Name des neuen Gottes")],
         mythology: Annotated[str, Field(description="Mythologie (z.B. 'griechisch', 'nordisch', 'aegyptisch')")],
@@ -98,7 +99,6 @@ class GodManagementTools:
         background_story: Annotated[Optional[str], Field(default=None, description="Hintergrundgeschichte")] = None,
         description: Annotated[Optional[str], Field(default=None, description="Allgemeine Beschreibung")] = None,
         include_research: Annotated[bool, Field(default=True, description="Wikipedia/DBpedia-Recherche für Kontext einbeziehen")] = True,
-        context: Context
     ) -> Dict[str, Any]:
         """
         Erstellt einen neuen Gott mit optionaler Wikipedia/DBpedia-Recherche für mythologischen Kontext.
@@ -160,11 +160,11 @@ class GodManagementTools:
 
     async def update_god_with_context(
         self,
+        context: Context,
         user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
         god_id: Annotated[str, Field(description="ID des zu bearbeitenden Gottes")],
         updated_fields: Annotated[Dict[str, Any], Field(description="Zu aktualisierende Felder als Dictionary")],
         research_updates: Annotated[bool, Field(default=False, description="Neue Recherche für Updates durchführen")] = False,
-        context: Context
     ) -> Dict[str, Any]:
         """
         Aktualisiert einen bestehenden Gott mit optionaler neuer Kontext-Recherche.
