@@ -2,7 +2,7 @@
 Model für den Benutzer-Login.
 """
 from pydantic import Field
-from models.user.requests import RequestModel
+from restapi.models.user.requests import RequestModel
 
 
 class UserLoginRequestModel(RequestModel):

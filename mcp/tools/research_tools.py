@@ -2,13 +2,12 @@
 MCP-Tools für Wissensrecherche.
 Ermöglicht LLM-Zugriff auf Wikipedia und DBpedia für mythologischen Kontext.
 """
-from typing import Dict, List, Optional, Any, Annotated
-from mcp.server.fastmcp import Context
+from typing import Dict, Optional, Any, Annotated
+from fastmcp import Context
 from pydantic import Field
-from loguru import logger
 
-from services.wikipedia_service import WikipediaService
-from services.dbpedia_service import DbpediaService
+from mcp.services.wikipedia_service import WikipediaService
+from mcp.services.dbpedia_service import DbpediaService
 
 
 class ResearchTools:

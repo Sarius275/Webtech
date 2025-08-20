@@ -2,14 +2,14 @@ from sqlalchemy.orm import Session
 from typing import Optional, List
 from loguru import logger
 
-from models.god import (
+from restapi.models.god import (
     GodCreateRequestModel,
     GodUpdateRequestModel,
     GodResponseModel
 )
-from models.god.god import God
-from repositories.database_connector import DatabaseConnector
-from repositories.base import Repository
+from restapi.models.god.god import God
+from restapi.repositories.database_connector import DatabaseConnector
+from restapi.repositories.base import Repository
 
 
 class GodRepository(Repository):

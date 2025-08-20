@@ -4,9 +4,9 @@ Repositories Package
 Dieses Package enthält alle Repository-Klassen für den Datenzugriff.
 """
 
-from repositories.database_connector import DatabaseConnector
-from repositories.base import Base, Repository
-from repositories.user_repository import UserRepository
+from restapi.repositories.database_connector import DatabaseConnector
+from restapi.repositories.base import Base, Repository
+from restapi.repositories.user_repository import UserRepository
 
 __all__ = [
     "Base",

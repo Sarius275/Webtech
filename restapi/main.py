@@ -3,10 +3,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from loguru import logger
 import os
 
-from routes.user_routes import auth_router, user_router
-from routes.god_routes import router as god_router
-from routes.chat_routes import router as chat_router, god_router as god_chat_router
-from config import LOGGING_CONFIG
+from restapi.routes.user_routes import auth_router, user_router
+from restapi.routes.god_routes import router as god_router
+from restapi.routes.chat_routes import router as chat_router, god_router as god_chat_router
+from restapi.config import LOGGING_CONFIG
 
 # Zentrale Log-Konfiguration für das REST-API
 # Warum: Einheitliche, rotierende Logfiles für Diagnose/Monitoring über alle Module hinweg
@@ -53,4 +53,4 @@ async def health_check():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", reload=True, host="0.0.0.0", port=8000)
+    uvicorn.run("restapi.main:app", reload=True, host="0.0.0.0", port=8000)

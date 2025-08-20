@@ -2,7 +2,7 @@
 Model für Benutzerlöschung.
 """
 from pydantic import Field
-from models.user import UserRequestModel
+from restapi.models.user import UserRequestModel
 
 
 class UserDeleteRequestModel(UserRequestModel):

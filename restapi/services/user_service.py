@@ -1,14 +1,14 @@
 from typing import Optional
 from loguru import logger
 
-from repositories.user_repository import UserRepository
-from models.user import (
+from restapi.repositories.user_repository import UserRepository
+from restapi.models.user import (
     UserCreateRequestModel,
     UserResponseModel,
     UserChangePasswordRequestModel,
     UserChangeUsernameRequestModel
 )
-from routes.exceptions import (
+from restapi.routes.exceptions import (
     EntityNotFoundError,
     EntityAlreadyExistsError,
     ValidationError,

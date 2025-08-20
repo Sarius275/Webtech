@@ -6,24 +6,23 @@ import os
 from typing import Dict, Optional, Any, Annotated
 from starlette.responses import JSONResponse
 from starlette.requests import Request
-
 from fastmcp import FastMCP, Context
 from pydantic import Field
 from loguru import logger
 
-from config import (
+from mcp.config import (
     APP_NAME,
     APP_VERSION,
     APP_DESCRIPTION,
     LOG_LEVEL,
     LOG_FILE
 )
-from services.backend_api_service import BackendApiService
-from services.wikipedia_service import WikipediaService
-from services.dbpedia_service import DbpediaService
-from tools.god_management_tools import GodManagementTools
-from tools.chat_management_tools import ChatManagementTools
-from tools.research_tools import ResearchTools
+from mcp.services.backend_api_service import BackendApiService
+from mcp.services.wikipedia_service import WikipediaService
+from mcp.services.dbpedia_service import DbpediaService
+from mcp.tools.god_management_tools import GodManagementTools
+from mcp.tools.chat_management_tools import ChatManagementTools
+from mcp.tools.research_tools import ResearchTools
 
 # Logging-Konfiguration mit Loguru
 logs_directory = os.path.dirname(LOG_FILE)
@@ -172,8 +171,8 @@ async def create_god_with_context_tool(
 ) -> Dict[str, Any]:
     """Erstellt neuen Gott mit mythologischem Kontext."""
     return await god_tools.create_god_with_context(
-        user_token, god_name, mythology, domain, personality, appearance,
-        powers, background_story, description, include_research, context
+        context, user_token, god_name, mythology, domain, personality,
+        appearance, powers, background_story, description, include_research
     )
 
 
@@ -195,7 +194,7 @@ async def update_god_with_context_tool(
     research_updates: Annotated[bool, Field(default=False, description="Neue Recherche für Updates durchführen")] = False
 ) -> Dict[str, Any]:
     """Aktualisiert bestehenden Gott."""
-    return await god_tools.update_god_with_context(user_token, god_id, updated_fields, research_updates, context)
+    return await god_tools.update_god_with_context(context, user_token, god_id, updated_fields, research_updates)
 
 
 @mcp_server.tool(
@@ -236,7 +235,7 @@ async def get_chat_history_tool(
     message_limit: Annotated[Optional[int], Field(default=50, description="Maximale Anzahl der letzten Nachrichten")] = 50
 ) -> Dict[str, Any]:
     """Holt Chat-Historie."""
-    return await chat_tools.get_chat_history(user_token, chat_id, message_limit, context)
+    return await chat_tools.get_chat_history(context, user_token, chat_id, message_limit)
 
 
 @mcp_server.tool(
@@ -276,7 +275,7 @@ async def get_god_context_for_chat_tool(
     include_mythology_research: Annotated[bool, Field(default=True, description="Mythologie-Recherche für Kontext einbeziehen")] = True
 ) -> Dict[str, Any]:
     """Holt Gott-Kontext für Chat."""
-    return await chat_tools.get_god_context_for_chat(user_token, god_id, include_mythology_research, context)
+    return await chat_tools.get_god_context_for_chat(context, user_token, god_id, include_mythology_research)
 
 
 @mcp_server.tool(
@@ -335,7 +334,7 @@ async def search_wikipedia_tool(
     max_results: Annotated[int, Field(default=10, description="Maximale Anzahl Suchergebnisse")] = 10
 ) -> Dict[str, Any]:
     """Sucht in Wikipedia."""
-    return await research_tools.search_wikipedia(search_query, max_results, context)
+    return await research_tools.search_wikipedia(context, search_query, max_results)
 
 
 @mcp_server.tool(
@@ -354,7 +353,7 @@ async def get_wikipedia_summary_tool(
     sentence_count: Annotated[int, Field(default=3, description="Anzahl Sätze in der Zusammenfassung")] = 3
 ) -> Dict[str, Any]:
     """Holt Wikipedia-Zusammenfassung."""
-    return await research_tools.get_wikipedia_summary(article_title, sentence_count, context)
+    return await research_tools.get_wikipedia_summary(context, article_title, sentence_count)
 
 
 @mcp_server.tool(
@@ -410,7 +409,7 @@ async def search_mythological_concepts_tool(
     culture: Annotated[Optional[str], Field(default=None, description="Spezifische Kultur (optional)")] = None
 ) -> Dict[str, Any]:
     """Sucht mythologische Konzepte."""
-    return await research_tools.search_mythological_concepts(concept, culture, context)
+    return await research_tools.search_mythological_concepts(context, concept, culture)
 
 
 @mcp_server.tool(

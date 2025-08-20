@@ -76,34 +76,14 @@ LOGGING_CONFIG = {
         "log_file": "logs/theogony.log",
         "rotation": "10 MB",
         "level": "INFO"
-    },
-    "restapi": {
-        "log_file": "logs/restapi.log",
-        "rotation": "10 MB",
-        "level": "INFO"
     }
-}
-
-# Datenbank-Konfiguration
-db_host = os.getenv("DB_HOST", "localhost")
-db_port = os.getenv("DB_PORT", "3306")
-db_user = os.getenv("DB_USER", "theogony_user")
-db_password = os.getenv("DB_PASSWORD", "password")
-db_name = os.getenv("DB_NAME", "theogony_db")
-
-DB_CONFIG = {
-    "url": f"mysql+pymysql://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}",
-    "pool_size": 5,
-    "max_overflow": 10,
-    "pool_timeout": 30,
-    "pool_recycle": 3600
 }
 
 # LLM-Konfiguration
 LLM_CONFIG = {
-    "model": "chat-mts",
+    "model": "phi-4-multimodal",
     "api_key": "Simsala",
-    "base_url": os.getenv("LLM_URL", "https://models.mylab.th-luebeck.de/v1"),
+    "base_url": os.getenv("LLM_URL", "https://models.mylab.th-luebeck.dev/v1"),
     "temperature": 1.0,
 }
 
@@ -133,17 +113,5 @@ def get_kubernetes_config() -> Dict[str, Any]:
     llm_url = os.getenv("LLM_URL")
     if llm_url:
         config["llm_url"] = llm_url
-
-    # Datenbank-Konfiguration
-    db_host = os.getenv("DB_HOST")
-    db_port = os.getenv("DB_PORT", "3306")
-    db_user = os.getenv("DB_USER")
-    db_password = os.getenv("DB_PASSWORD")
-    db_name = os.getenv("DB_NAME")
-
-    # Nur wenn alle Werte vorhanden sind, erstelle eine neue DB-URL
-    if db_host and db_user and db_password and db_name:
-        db_url = f"mysql+pymysql://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}"
-        config["db_url"] = db_url
 
     return config

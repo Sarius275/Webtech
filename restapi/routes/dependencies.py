@@ -5,13 +5,13 @@ Warum/Wofür: Kapselt Objekt-Erstellung und teilt eine DB-Verbindung,
 um Wiederholungen in Routen zu vermeiden und Testbarkeit zu erhöhen.
 """
 
-from repositories.database_connector import DatabaseConnector
-from repositories.user_repository import UserRepository
-from repositories.god_repository import GodRepository
-from repositories.chat_repository import ChatRepository
-from services.user_service import UserService
-from services.god_service import GodService
-from services.chat_service import ChatService
+from restapi.repositories.database_connector import DatabaseConnector
+from restapi.repositories.user_repository import UserRepository
+from restapi.repositories.god_repository import GodRepository
+from restapi.repositories.chat_repository import ChatRepository
+from restapi.services.user_service import UserService
+from restapi.services.god_service import GodService
+from restapi.services.chat_service import ChatService
 
 # Leichtgewichtiger Connector als Singleton-ähnliche Instanz
 # Warum: Vermeidet wiederholte Initialisierung in jeder Route

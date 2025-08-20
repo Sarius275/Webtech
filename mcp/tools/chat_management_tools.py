@@ -3,13 +3,12 @@ MCP-Tools für Chat-Management und Gott-Kommunikation.
 Ermöglicht LLM die Verwaltung von Chats und das Rollenspiel als Götter.
 """
 from typing import Dict, List, Optional, Any, Annotated
-from mcp.server.fastmcp import Context
+from fastmcp import Context
 from pydantic import Field
-from loguru import logger
 
-from services.backend_api_service import BackendApiService
-from services.wikipedia_service import WikipediaService
-from services.dbpedia_service import DbpediaService
+from mcp.services.backend_api_service import BackendApiService
+from mcp.services.wikipedia_service import WikipediaService
+from mcp.services.dbpedia_service import DbpediaService
 
 
 class ChatManagementTools:

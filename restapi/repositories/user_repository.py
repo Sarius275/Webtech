@@ -2,16 +2,16 @@ from sqlalchemy.orm import Session
 from typing import Optional, List
 from loguru import logger
 
-from models.user import (
+from restapi.models.user import (
     UserCreateRequestModel,
     UserChangePasswordRequestModel,
     UserChangeUsernameRequestModel,
     UserResponseModel
 )
-from models import User
-from models.user.user import verify_password
-from repositories.database_connector import DatabaseConnector
-from repositories.base import Repository
+from restapi.models import User
+from restapi.models.user.user import verify_password
+from restapi.repositories.database_connector import DatabaseConnector
+from restapi.repositories.base import Repository
 
 
 class UserRepository(Repository):

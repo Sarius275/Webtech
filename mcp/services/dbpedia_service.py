@@ -7,7 +7,7 @@ from typing import List, Dict, Any, Optional
 from SPARQLWrapper import SPARQLWrapper, JSON
 from loguru import logger
 
-from config import DBPEDIA_SPARQL_ENDPOINT, DBPEDIA_MAX_RESULTS
+from mcp.config import DBPEDIA_SPARQL_ENDPOINT, DBPEDIA_MAX_RESULTS
 
 
 class DbpediaService:

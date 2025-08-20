@@ -9,7 +9,7 @@ import requests
 from typing import Dict, List, Optional, Any
 from loguru import logger
 
-from config import MCP_BASE_URL
+from theogony.config import MCP_BASE_URL
 
 
 class MCPClient:

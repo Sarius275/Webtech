@@ -1,5 +1,5 @@
-from repositories.base import Base
-from settings import settings
+from restapi.repositories.base import Base
+from restapi.settings import settings
 import sqlalchemy as alc
 from loguru import logger
 

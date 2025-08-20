@@ -1,15 +1,15 @@
 from typing import List
 from loguru import logger
 
-from repositories.chat_repository import ChatRepository
-from repositories.god_repository import GodRepository
-from models.chat import (
+from restapi.repositories.chat_repository import ChatRepository
+from restapi.repositories.god_repository import GodRepository
+from restapi.models.chat import (
     ChatCreateRequestModel,
     ChatMessageCreateRequestModel,
     ChatResponseModel,
     ChatMessageResponseModel
 )
-from routes.exceptions import EntityNotFoundError, ValidationError, handle_repository_error
+from restapi.routes.exceptions import EntityNotFoundError, ValidationError, handle_repository_error
 
 
 class ChatService:

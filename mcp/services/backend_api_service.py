@@ -6,7 +6,7 @@ import httpx
 from typing import Dict, List, Optional, Any
 from loguru import logger
 
-from config import API_BASE_URL, HTTP_TIMEOUT
+from mcp.config import API_BASE_URL, HTTP_TIMEOUT
 
 
 class BackendApiService:

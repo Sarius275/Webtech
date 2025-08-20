@@ -2,17 +2,17 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from loguru import logger
 
-from routes.auth import get_current_user
-from routes.dependencies import get_user_service
-from routes.exceptions import EntityAlreadyExistsError, EntityNotFoundError, ValidationError
-from routes.response_handlers import success_response, created_response
-from models.user import (
+from restapi.routes.auth import get_current_user
+from restapi.routes.dependencies import get_user_service
+from restapi.routes.exceptions import EntityAlreadyExistsError, EntityNotFoundError, ValidationError
+from restapi.routes.response_handlers import success_response, created_response
+from restapi.models.user import (
     UserCreateRequestModel,
     UserResponseModel,
     TokenResponseModel
 )
-from models.user.user import User
-from settings import settings
+from restapi.models.user.user import User
+from restapi.settings import settings
 
 auth_router = APIRouter(prefix="/auth", tags=["Authentication"])
 user_router = APIRouter(prefix="/users", tags=["Users"])

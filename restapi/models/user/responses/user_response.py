@@ -1,7 +1,7 @@
 from uuid import UUID
 from pydantic import Field
 from datetime import datetime
-from models.user.responses import ResponseModel
+from restapi.models.user.responses import ResponseModel
 
 
 class UserResponseModel(ResponseModel):

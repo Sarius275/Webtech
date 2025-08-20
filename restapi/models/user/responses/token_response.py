@@ -1,5 +1,5 @@
 from pydantic import Field
-from models.user.responses import ResponseModel
+from restapi.models.user.responses import ResponseModel
 
 
 class TokenResponseModel(ResponseModel):

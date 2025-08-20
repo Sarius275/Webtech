@@ -3,15 +3,15 @@ from sqlalchemy import func
 from typing import Optional, List
 from loguru import logger
 
-from models.chat import (
+from restapi.models.chat import (
     ChatCreateRequestModel,
     ChatMessageCreateRequestModel,
     ChatResponseModel,
     ChatMessageResponseModel
 )
-from models.chat.chat import Chat, ChatMessage
-from repositories.database_connector import DatabaseConnector
-from repositories.base import Repository
+from restapi.models.chat.chat import Chat, ChatMessage
+from restapi.repositories.database_connector import DatabaseConnector
+from restapi.repositories.base import Repository
 
 
 class ChatRepository(Repository):

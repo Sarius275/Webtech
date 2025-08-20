@@ -2,17 +2,17 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List
 from loguru import logger
 
-from repositories.database_connector import DatabaseConnector
-from repositories.chat_repository import ChatRepository
-from repositories.god_repository import GodRepository
-from models.chat import (
+from restapi.repositories.database_connector import DatabaseConnector
+from restapi.repositories.chat_repository import ChatRepository
+from restapi.repositories.god_repository import GodRepository
+from restapi.models.chat import (
     ChatCreateRequestModel,
     ChatMessageCreateRequestModel,
     ChatResponseModel,
     ChatMessageResponseModel
 )
-from models.user.user import User
-from routes.auth import get_current_user
+from restapi.models.user.user import User
+from restapi.routes.auth import get_current_user
 
 # Gemeinsamer DB-Connector (leichtgewichtige Factory);
 # Warum: reduziert Boilerplate beim Erstellen von Repositories an den Routen
