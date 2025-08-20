@@ -21,7 +21,7 @@ spec:
         - name: gitlab-registry-{{ CI_PROJECT_ID }}
       containers:
         - name: mcp
-          image: "{{ CI_REGISTRY_IMAGE }}/mcp-main:latest"
+          image: "{{ CI_REGISTRY_IMAGE }}/mcp-server-main:latest"
           ports:
             - containerPort: 4200
           env:

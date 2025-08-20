@@ -39,7 +39,7 @@ metadata:
     component: mcp-server
 spec:
   selector:
-    app: theogony-mcp-server
+    app: theogony-mcp
   ports:
     - protocol: TCP
       port: 4200
