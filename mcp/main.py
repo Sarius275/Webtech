@@ -5,7 +5,7 @@ FastMCP-basierter Server für LLM-Tool-Aufrufe in der Theogony-Anwendung.
 import os
 from typing import Dict, Optional, Any, Annotated
 
-from mcp.server.fastmcp import FastMCP, Context
+from fastmcp import FastMCP, Context
 from pydantic import Field
 from loguru import logger
 
