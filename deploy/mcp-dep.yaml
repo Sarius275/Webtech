@@ -33,7 +33,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: theogony-llm-credentials
-                  key: api_key
+                  key: api-key
           resources:
             requests:
               memory: "128Mi"
