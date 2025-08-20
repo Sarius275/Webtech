@@ -44,10 +44,10 @@ spec:
           readinessProbe:
             tcpSocket:
               port: 4200
-            initialDelaySeconds: 20
+            initialDelaySeconds: 40
             periodSeconds: 10
           livenessProbe:
             tcpSocket:
               port: 4200
-            initialDelaySeconds: 30
+            initialDelaySeconds: 40
             periodSeconds: 10

@@ -56,4 +56,4 @@ spec:
             path: /health
             port: 8000
           initialDelaySeconds: 40
-          periodSeconds: 5
+          periodSeconds: 15
