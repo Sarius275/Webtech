@@ -36,4 +36,4 @@ ENV UV_LINK_MODE=copy
 
 EXPOSE 4200
 
-CMD ["uv", "run", "uvicorn", "main:app", "--host=0.0.0.0", "--port=4200"]
+CMD ["/theogony/.venv/bin/python", "-m", "main.py"]
