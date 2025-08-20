@@ -428,6 +428,17 @@ async def find_mythological_places_tool(
     """Findet mythologische Orte."""
     return await research_tools.find_mythological_places(mythology, context)
 
+# ==================== MCP HEALTH CHECK ====================
+
+@mcp_server.custom_route("/health", methods=["GET"])
+async def health_check():
+    """
+    Leichter Healthcheck-Endpunkt für den MCP Server.
+
+    Wofür: Externe Probes/Load-Balancer können den Service-Zustand prüfen,
+    ohne teure Geschäftslogik auszulösen.
+    """
+    return {"status": "healthy", "message": "Theogony MCP Server läuft"}
 
 # ==================== MAIN FUNCTION ====================
 
@@ -440,3 +451,6 @@ if __name__ == "__main__":
         host="0.0.0.0",
         port=4200,
     )
+
+# Server als ASGI-Anwendung bereitstellen für uvicorn
+app = mcp_server.http_app()
