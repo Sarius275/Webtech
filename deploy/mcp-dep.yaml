@@ -18,36 +18,36 @@ spec:
         app: theogony-mcp
     spec:
       imagePullSecrets:
-      - name: gitlab-registry-{{ CI_PROJECT_ID }}
+        - name: gitlab-registry-{{ CI_PROJECT_ID }}
       containers:
-      - name: mcp
-        image: "{{ CI_REGISTRY_IMAGE }}/mcp-main:latest"
-        ports:
-        - containerPort: 4200
-        env:
-        - name: API_BASE_URL
-          value: "http://theogony-backend-service:8000"
-        - name: LLM_API_URL
-          value: "{{ LLM_API_URL }}"
-        - name: LLM_API_KEY
-          valueFrom:
-            secretKeyRef:
-              name: theogony-llm-credentials
-              key: api_key
-        resources:
-          requests:
-            memory: "128Mi"
-            cpu: "100m"
-          limits:
-            memory: "256Mi"
-            cpu: "250m"
-        readinessProbe:
-          tcpSocket:
-            port: 4200
-          initialDelaySeconds: 20
-          periodSeconds: 10
-        livenessProbe:
-          tcpSocket:
-            port: 4200
-          initialDelaySeconds: 30
-          periodSeconds: 10
+        - name: mcp
+          image: "{{ CI_REGISTRY_IMAGE }}/mcp-main:latest"
+          ports:
+            - containerPort: 4200
+          env:
+            - name: API_BASE_URL
+              value: "http://theogony-backend-service:8000"
+            - name: LLM_API_URL
+              value: "{{ LLM_API_URL }}"
+            - name: LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: theogony-llm-credentials
+                  key: api_key
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "250m"
+          readinessProbe:
+            tcpSocket:
+              port: 4200
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 4200
+            initialDelaySeconds: 30
+            periodSeconds: 10
