@@ -440,7 +440,7 @@ async def health_check(request: Request) -> JSONResponse:
     Wofür: Externe Probes/Load-Balancer können den Service-Zustand prüfen,
     ohne teure Geschäftslogik auszulösen.
     """
-    await request.app.debug(f"Healthcheck aufgerufen von {request.client.host}")
+    logger.info(f"Healthcheck aufgerufen von {request.client.host}")
     return JSONResponse({"status": "healthy", "message": f"{APP_NAME} läuft"})
 
 # ==================== MAIN FUNCTION ====================
