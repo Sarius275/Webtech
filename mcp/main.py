@@ -5,7 +5,7 @@ FastMCP-basierter Server für LLM-Tool-Aufrufe in der Theogony-Anwendung.
 import os
 from typing import Dict, Optional, Any, Annotated
 
-from fastmcp import FastMCP, Context
+from fastmcp import FastMCP, Context, Request
 from pydantic import Field
 from loguru import logger
 
@@ -431,7 +431,7 @@ async def find_mythological_places_tool(
 # ==================== MCP HEALTH CHECK ====================
 
 @mcp_server.custom_route("/health", methods=["GET"])
-async def health_check():
+async def health_check(request: Request) -> Dict[str, Any]:
     """
     Leichter Healthcheck-Endpunkt für den MCP Server.
 
