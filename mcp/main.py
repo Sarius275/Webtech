@@ -438,7 +438,7 @@ async def health_check(request) -> Dict[str, Any]:
     Wofür: Externe Probes/Load-Balancer können den Service-Zustand prüfen,
     ohne teure Geschäftslogik auszulösen.
     """
-    await request.app.debug(f"Healthcheck aufgerufen, request_id: {request.state.request_id}")
+    await request.app.debug(f"Healthcheck aufgerufen für {APP_NAME}")
     return {"status": "healthy", "message": "Theogony MCP Server läuft"}
 
 # ==================== MAIN FUNCTION ====================
