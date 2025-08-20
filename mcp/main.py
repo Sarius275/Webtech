@@ -51,7 +51,6 @@ logger.info(f"🏛️ {APP_NAME} v{APP_VERSION} wird initialisiert...")
 # FastMCP-Server initialisieren
 mcp_server = FastMCP(
     name=APP_NAME,
-    tags={"theogony", "mythology", "llm-tools", "chat", "gods"},
     on_duplicate_resources="warn",
     on_duplicate_tools="warn"
 )
