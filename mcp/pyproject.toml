@@ -11,4 +11,5 @@ dependencies = [
     "wikipedia>=1.4.0",
     "fastmcp>=2.11.3",
     "sparqlwrapper>=2.0.0",
+    "starlette>=0.47.2",
 ]

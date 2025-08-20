@@ -4,6 +4,8 @@ FastMCP-basierter Server für LLM-Tool-Aufrufe in der Theogony-Anwendung.
 """
 import os
 from typing import Dict, Optional, Any, Annotated
+from starlette.responses import JSONResponse
+from starlette.requests import Request
 
 from fastmcp import FastMCP, Context
 from pydantic import Field
@@ -431,14 +433,15 @@ async def find_mythological_places_tool(
 # ==================== MCP HEALTH CHECK ====================
 
 @mcp_server.custom_route("/health", methods=["GET"])
-async def health_check(request) -> Dict[str, Any]:
+async def health_check(request: Request) -> JSONResponse:
     """
     Leichter Healthcheck-Endpunkt für den MCP Server.
 
     Wofür: Externe Probes/Load-Balancer können den Service-Zustand prüfen,
     ohne teure Geschäftslogik auszulösen.
     """
-    return {"status": "healthy", "message": "Theogony MCP Server läuft"}
+    await request.app.debug(f"Healthcheck aufgerufen von {request.client.host}")
+    return JSONResponse({"status": "healthy", "message": f"{APP_NAME} läuft"})
 
 # ==================== MAIN FUNCTION ====================
 

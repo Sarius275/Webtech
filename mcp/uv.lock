@@ -913,6 +913,7 @@ dependencies = [
     { name = "loguru" },
     { name = "pydantic" },
     { name = "sparqlwrapper" },
+    { name = "starlette" },
     { name = "uvicorn" },
     { name = "wikipedia" },
 ]
@@ -924,6 +925,7 @@ requires-dist = [
     { name = "loguru", specifier = ">=0.7.2" },
     { name = "pydantic", specifier = ">=2.5.0" },
     { name = "sparqlwrapper", specifier = ">=2.0.0" },
+    { name = "starlette", specifier = ">=0.47.2" },
     { name = "uvicorn", specifier = ">=0.35.0" },
     { name = "wikipedia", specifier = ">=1.4.0" },
 ]
