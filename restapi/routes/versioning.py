@@ -29,3 +29,6 @@ def get_god_router() -> APIRouter:
 
 def get_chat_router() -> APIRouter:
     return create_versioned_router("/chats", ["Chats"])
+
+def get_llm_router() -> APIRouter:
+    return create_versioned_router("/llm", ["LLM"])

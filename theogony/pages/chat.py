@@ -10,7 +10,6 @@ from loguru import logger
 
 from theogony.config import SESSION_KEYS
 from theogony.services import api
-from theogony.mcp_client import llm_client
 
 KEY_USER_TOKEN = SESSION_KEYS["USER_TOKEN"]
 KEY_SELECTED_GOD = SESSION_KEYS["SELECTED_GOD"]

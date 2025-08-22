@@ -13,10 +13,7 @@ from restapi.models.chat import (
     ChatMessageResponseModel
 )
 from restapi.models.user.user import User
-from restapi.routes.auth import get_current_user, oauth2_scheme
-from restapi.routes.dependencies import get_chat_repository, get_god_repository
-from restapi.services.chat_service import ChatService
-
+from restapi.routes.auth import get_current_user
 # Gemeinsamer DB-Connector (leichtgewichtige Factory);
 # Warum: reduziert Boilerplate beim Erstellen von Repositories an den Routen
 db_connector = DatabaseConnector()
@@ -116,37 +113,6 @@ async def send_message(chat_id: UUID, message_data: ChatMessageCreateRequestMode
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Fehler beim Senden der Nachricht"
         )
-
-
-@router.post("/{chat_id}/reply", response_model=ChatMessageResponseModel, status_code=status.HTTP_201_CREATED)
-async def generate_god_reply(
-    chat_id: UUID,
-    current_user: User = Depends(get_current_user),
-    raw_token: str = Depends(oauth2_scheme),  # Token könnte im LLM genutzt werden
-    chat_repo: ChatRepository = Depends(get_chat_repository),
-    god_repo: GodRepository = Depends(get_god_repository),
-):
-    """
-    Generiert eine Antwort des Gottes via LLM und speichert sie im Chat.
-
-    Wofür: Zentralisiert die LLM-Logik im Backend inkl. MCP-Kontext.
-    """
-    try:
-        chat_service = ChatService(chat_repository=chat_repo, god_repository=god_repo)
-        result = await chat_service.generate_god_reply(user_id=current_user.id, chat_id=chat_id)
-        return result
-    except ValueError as not_found_or_forbidden:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(not_found_or_forbidden)
-        )
-    except Exception as llm_error:
-        logger.error(f"Fehler bei LLM-Antwort: {llm_error}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Fehler bei der Generierung der Gott-Antwort"
-        )
-
 
 @router.get("/{chat_id}/messages", response_model=List[ChatMessageResponseModel])
 async def get_chat_messages(chat_id: UUID, current_user: User = Depends(get_current_user)):
