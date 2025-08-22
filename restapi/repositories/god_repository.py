@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 from typing import Optional, List
+from uuid import UUID
 from loguru import logger
 
 from restapi.models.god import (
@@ -31,49 +32,40 @@ class GodRepository(Repository):
     @Repository.with_session(
         error_message="Fehler beim Abrufen eines Gottes anhand der ID!"
     )
-    def get_by_id(self, god_id: str, session: Session) -> Optional[God]:
+    def get_by_id(self, god_id: UUID, session: Session) -> Optional[God]:
         """
         Holt einen Gott anhand seiner ID.
 
-        Args:
-            god_id: Die UUID des Gottes
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            Optional[God]: Der gefundene Gott oder None
+        :param god_id: Die UUID des Gottes
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: Der gefundene Gott oder None
         """
         return session.query(God).filter(God.id == god_id).first()
 
     @Repository.with_session(
         error_message="Fehler beim Abrufen von Göttern eines Benutzers!"
     )
-    def get_by_user_id(self, user_id: str, session: Session) -> List[God]:
+    def get_by_user_id(self, user_id: UUID, session: Session) -> List[God]:
         """
         Holt alle Götter eines Benutzers.
 
-        Args:
-            user_id: Die UUID des Benutzers
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            List[God]: Liste aller Götter des Benutzers
+        :param user_id: Die UUID des Benutzers
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: Liste aller Götter des Benutzers
         """
         return session.query(God).filter(God.user_id == user_id).all()
 
     @Repository.with_session(
         error_message="Fehler beim Abrufen eines Gottes anhand des Namens!"
     )
-    def get_by_name_and_user(self, name: str, user_id: str, session: Session) -> Optional[God]:
+    def get_by_name_and_user(self, name: str, user_id: UUID, session: Session) -> Optional[God]:
         """
         Holt einen Gott anhand seines Namens und Benutzers.
 
-        Args:
-            name: Der Name des Gottes
-            user_id: Die UUID des Benutzers
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            Optional[God]: Der gefundene Gott oder None
+        :param name: Der Name des Gottes
+        :param user_id: Die UUID des Benutzers
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: Der gefundene Gott oder None
         """
         return session.query(God).filter(
             God.name == name,
@@ -84,18 +76,15 @@ class GodRepository(Repository):
         error_message="Fehler beim Erstellen eines neuen Gottes!"
     )
     def create_god(
-        self, request_model: GodCreateRequestModel, user_id: str, session: Session
+        self, request_model: GodCreateRequestModel, user_id: UUID, session: Session
     ) -> Optional[GodResponseModel]:
         """
         Erstellt einen neuen Gott.
 
-        Args:
-            request_model: Die Daten für den Gott
-            user_id: Die UUID des Benutzers, der den Gott erstellt
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            Optional[GodResponseModel]: Der erstellte Gott als Response-Model oder None bei Fehler
+        :param request_model: Die Daten für den Gott
+        :param user_id: Die UUID des Benutzers, der den Gott erstellt
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: Der erstellte Gott als Response-Model oder None bei Fehler
         """
         logger.info(f"Erstelle Gott '{request_model.name}' für Benutzer {user_id}")
 
@@ -131,19 +120,16 @@ class GodRepository(Repository):
         error_message="Fehler beim Aktualisieren eines Gottes!"
     )
     def update_god(
-        self, god_id: str, request_model: GodUpdateRequestModel, user_id: str, session: Session
+        self, god_id: UUID, request_model: GodUpdateRequestModel, user_id: UUID, session: Session
     ) -> Optional[GodResponseModel]:
         """
         Aktualisiert einen bestehenden Gott.
 
-        Args:
-            god_id: Die UUID des zu aktualisierenden Gottes
-            request_model: Die neuen Daten für den Gott
-            user_id: Die UUID des Benutzers (für Berechtigung)
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            Optional[GodResponseModel]: Der aktualisierte Gott oder None bei Fehler
+        :param god_id: Die UUID des zu aktualisierenden Gottes
+        :param request_model: Die neuen Daten für den Gott
+        :param user_id: Die UUID des Benutzers (für Berechtigung)
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: Der aktualisierte Gott oder None bei Fehler
         """
         logger.info(f"Aktualisiere Gott mit ID {god_id} für Benutzer {user_id}")
 
@@ -171,17 +157,14 @@ class GodRepository(Repository):
         error_message="Fehler beim Löschen eines Gottes!",
         exception_return_value=False
     )
-    def delete_god(self, god_id: str, user_id: str, session: Session) -> bool:
+    def delete_god(self, god_id: UUID, user_id: UUID, session: Session) -> bool:
         """
         Löscht einen Gott.
 
-        Args:
-            god_id: Die UUID des zu löschenden Gottes
-            user_id: Die UUID des Benutzers (für Berechtigung)
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            bool: True, wenn der Gott erfolgreich gelöscht wurde, sonst False
+        :param god_id: Die UUID des zu löschenden Gottes
+        :param user_id: Die UUID des Benutzers (für Berechtigung)
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: True, wenn der Gott erfolgreich gelöscht wurde, sonst False
         """
         logger.info(f"Lösche Gott mit ID {god_id} für Benutzer {user_id}")
 
@@ -204,17 +187,14 @@ class GodRepository(Repository):
     @Repository.with_session(
         error_message="Fehler beim Abrufen von Göttern nach Mythologie!"
     )
-    def get_by_mythology(self, mythology: str, user_id: str, session: Session) -> List[God]:
+    def get_by_mythology(self, mythology: str, user_id: UUID, session: Session) -> List[God]:
         """
         Holt alle Götter einer bestimmten Mythologie für einen Benutzer.
 
-        Args:
-            mythology: Die Mythologie (griechisch, nordisch, etc.)
-            user_id: Die UUID des Benutzers
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            List[God]: Liste der Götter der angegebenen Mythologie
+        :param mythology: Die Mythologie (griechisch, nordisch, etc.)
+        :param user_id: Die UUID des Benutzers
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: Liste der Götter der angegebenen Mythologie
         """
         return session.query(God).filter(
             God.mythology == mythology,

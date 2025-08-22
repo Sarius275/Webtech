@@ -1,4 +1,5 @@
 import uuid
+from uuid import UUID
 from sqlalchemy import Column, String, Boolean, DateTime, event
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
@@ -16,7 +17,7 @@ class User(Base):
     """ORM User Model Class"""
     __tablename__ = "users"
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    id: UUID = Column(String(36), primary_key=True, default=lambda: uuid.uuid4())
     username = Column(String(50), unique=True, index=True, nullable=False)
     password = Column(String(100), nullable=False)
     is_active = Column(Boolean, default=True)
@@ -56,9 +57,9 @@ class User(Base):
         """
         to_encode = data.copy()
         if expires_delta:
-            expire = datetime.utcnow() + expires_delta
+            expire = datetime.now() + expires_delta
         else:
-            expire = datetime.utcnow() + timedelta(minutes=15)
+            expire = datetime.now() + timedelta(minutes=15)
 
         to_encode.update({"exp": expire, "user_id": self.id})
         encoded_jwt = jwt.encode(to_encode, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)

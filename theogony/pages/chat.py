@@ -120,7 +120,7 @@ def show_chat_page() -> None:
                     if messages:
                         for message in messages:
                             sender_type = message.get("sender_type", "user")
-                            content = message.get("message", "")
+                            content = message.get("content", "")
                             timestamp = message.get("created_at", "")
                             if sender_type == "user":
                                 with st.chat_message("user"):

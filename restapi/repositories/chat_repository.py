@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from typing import Optional, List
+from uuid import UUID
 from loguru import logger
 
 from restapi.models.chat import (
@@ -33,49 +34,40 @@ class ChatRepository(Repository):
     @Repository.with_session(
         error_message="Fehler beim Abrufen eines Chats anhand der ID!"
     )
-    def get_by_id(self, chat_id: str, session: Session) -> Optional[Chat]:
+    def get_by_id(self, chat_id: UUID, session: Session) -> Optional[Chat]:
         """
         Holt einen Chat anhand seiner ID.
 
-        Args:
-            chat_id: Die UUID des Chats
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            Optional[Chat]: Der gefundene Chat oder None
+        :param chat_id: Die UUID des Chats
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: Der gefundene Chat oder None
         """
         return session.query(Chat).filter(Chat.id == chat_id).first()
 
     @Repository.with_session(
         error_message="Fehler beim Abrufen von Chats eines Benutzers!"
     )
-    def get_by_user_id(self, user_id: str, session: Session) -> List[Chat]:
+    def get_by_user_id(self, user_id: UUID, session: Session) -> List[Chat]:
         """
         Holt alle Chats eines Benutzers.
 
-        Args:
-            user_id: Die UUID des Benutzers
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            List[Chat]: Liste aller Chats des Benutzers
+        :param user_id: Die UUID des Benutzers
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: Liste aller Chats des Benutzers
         """
-        return session.query(Chat).filter(Chat.user_id == user_id).order_by(Chat.updated_at.desc()).all()
+        return session.query(Chat).filter(Chat.user_id == str(user_id)).order_by(Chat.updated_at.desc()).all()
 
     @Repository.with_session(
         error_message="Fehler beim Abrufen von Chats für einen Gott!"
     )
-    def get_by_god_id(self, god_id: str, user_id: str, session: Session) -> List[Chat]:
+    def get_by_god_id(self, god_id: UUID, user_id: UUID, session: Session) -> List[Chat]:
         """
         Holt alle Chats zwischen einem Benutzer und einem spezifischen Gott.
 
-        Args:
-            god_id: Die UUID des Gottes
-            user_id: Die UUID des Benutzers
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            List[Chat]: Liste aller Chats zwischen User und God
+        :param god_id: Die UUID des Gottes
+        :param user_id: Die UUID des Benutzers
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: Liste aller Chats zwischen User und God
         """
         return session.query(Chat).filter(
             Chat.god_id == god_id,
@@ -86,18 +78,15 @@ class ChatRepository(Repository):
         error_message="Fehler beim Erstellen eines neuen Chats!"
     )
     def create_chat(
-        self, request_model: ChatCreateRequestModel, user_id: str, session: Session
+        self, request_model: ChatCreateRequestModel, user_id: UUID, session: Session
     ) -> Optional[ChatResponseModel]:
         """
         Erstellt einen neuen Chat.
 
-        Args:
-            request_model: Die Daten für den Chat
-            user_id: Die UUID des Benutzers, der den Chat erstellt
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            Optional[ChatResponseModel]: Der erstellte Chat als Response-Model oder None bei Fehler
+        :param request_model: Die Daten für den Chat
+        :param user_id: Die UUID des Benutzers, der den Chat erstellt
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: Der erstellte Chat als Response-Model oder None bei Fehler
         """
         logger.info(f"Erstelle Chat '{request_model.title}' für Benutzer {user_id} mit Gott {request_model.god_id}")
 
@@ -118,21 +107,18 @@ class ChatRepository(Repository):
         error_message="Fehler beim Hinzufügen einer Nachricht!"
     )
     def add_message(
-        self, chat_id: str, request_model: ChatMessageCreateRequestModel,
-        user_id: str, sender_type: str, session: Session
+        self, chat_id: UUID, request_model: ChatMessageCreateRequestModel,
+        user_id: UUID, sender_type: str, session: Session
     ) -> Optional[ChatMessageResponseModel]:
         """
         Fügt eine neue Nachricht zu einem Chat hinzu.
 
-        Args:
-            chat_id: Die UUID des Chats
-            request_model: Die Nachrichtendaten
-            user_id: Die UUID des Benutzers (für Berechtigung)
-            sender_type: "user" oder "god"
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            Optional[ChatMessageResponseModel]: Die erstellte Nachricht oder None bei Fehler
+        :param chat_id: Die UUID des Chats
+        :param request_model: Die Nachrichtendaten
+        :param user_id: Die UUID des Benutzers (für Berechtigung)
+        :param sender_type: "user" oder "god"
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: Die erstellte Nachricht oder None bei Fehler
         """
         logger.info(f"Füge Nachricht zu Chat {chat_id} hinzu (Sender: {sender_type})")
 
@@ -172,17 +158,14 @@ class ChatRepository(Repository):
     @Repository.with_session(
         error_message="Fehler beim Abrufen von Chat-Nachrichten!"
     )
-    def get_messages(self, chat_id: str, user_id: str, session: Session) -> List[ChatMessage]:
+    def get_messages(self, chat_id: UUID, user_id: UUID, session: Session) -> List[ChatMessage]:
         """
         Holt alle Nachrichten eines Chats.
 
-        Args:
-            chat_id: Die UUID des Chats
-            user_id: Die UUID des Benutzers (für Berechtigung)
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            List[ChatMessage]: Liste aller Nachrichten des Chats
+        :param chat_id: Die UUID des Chats
+        :param user_id: Die UUID des Benutzers (für Berechtigung)
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: Liste aller Nachrichten des Chats
         """
         chat = session.query(Chat).filter(
             Chat.id == chat_id,
@@ -201,17 +184,14 @@ class ChatRepository(Repository):
         error_message="Fehler beim Löschen eines Chats!",
         exception_return_value=False
     )
-    def delete_chat(self, chat_id: str, user_id: str, session: Session) -> bool:
+    def delete_chat(self, chat_id: UUID, user_id: UUID, session: Session) -> bool:
         """
         Löscht einen Chat und alle zugehörigen Nachrichten.
 
-        Args:
-            chat_id: Die UUID des zu löschenden Chats
-            user_id: Die UUID des Benutzers (für Berechtigung)
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            bool: True, wenn der Chat erfolgreich gelöscht wurde, sonst False
+        :param chat_id: Die UUID des zu löschenden Chats
+        :param user_id: Die UUID des Benutzers (für Berechtigung)
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: True, wenn der Chat erfolgreich gelöscht wurde, sonst False
         """
         logger.info(f"Lösche Chat mit ID {chat_id} für Benutzer {user_id}")
 

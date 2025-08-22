@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List
+from uuid import UUID
 from loguru import logger
 
 from restapi.repositories.database_connector import DatabaseConnector
@@ -12,7 +13,9 @@ from restapi.models.chat import (
     ChatMessageResponseModel
 )
 from restapi.models.user.user import User
-from restapi.routes.auth import get_current_user
+from restapi.routes.auth import get_current_user, oauth2_scheme
+from restapi.routes.dependencies import get_chat_repository, get_god_repository
+from restapi.services.chat_service import ChatService
 
 # Gemeinsamer DB-Connector (leichtgewichtige Factory);
 # Warum: reduziert Boilerplate beim Erstellen von Repositories an den Routen
@@ -69,7 +72,7 @@ async def get_user_chats(current_user: User = Depends(get_current_user)):
 
 
 @router.get("/{chat_id}", response_model=ChatResponseModel)
-async def get_chat(chat_id: str, current_user: User = Depends(get_current_user)):
+async def get_chat(chat_id: UUID, current_user: User = Depends(get_current_user)):
     """
     Holt einen spezifischen Chat des angemeldeten Benutzers mit allen Nachrichten.
 
@@ -88,7 +91,7 @@ async def get_chat(chat_id: str, current_user: User = Depends(get_current_user))
 
 
 @router.post("/{chat_id}/messages", response_model=ChatMessageResponseModel, status_code=status.HTTP_201_CREATED)
-async def send_message(chat_id: str, message_data: ChatMessageCreateRequestModel, current_user: User = Depends(get_current_user)):
+async def send_message(chat_id: UUID, message_data: ChatMessageCreateRequestModel, current_user: User = Depends(get_current_user)):
     """
     Sendet eine neue Nachricht in einem Chat.
 
@@ -97,7 +100,8 @@ async def send_message(chat_id: str, message_data: ChatMessageCreateRequestModel
     chat_repo = ChatRepository(database=db_connector)
 
     try:
-        message_response = chat_repo.add_message(chat_id, message_data, current_user.id, "user")
+        sender = message_data.sender_type if hasattr(message_data, "sender_type") else "user"
+        message_response = chat_repo.add_message(chat_id, message_data, current_user.id, sender)
         if message_response is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -114,8 +118,38 @@ async def send_message(chat_id: str, message_data: ChatMessageCreateRequestModel
         )
 
 
+@router.post("/{chat_id}/reply", response_model=ChatMessageResponseModel, status_code=status.HTTP_201_CREATED)
+async def generate_god_reply(
+    chat_id: UUID,
+    current_user: User = Depends(get_current_user),
+    raw_token: str = Depends(oauth2_scheme),  # Token könnte im LLM genutzt werden
+    chat_repo: ChatRepository = Depends(get_chat_repository),
+    god_repo: GodRepository = Depends(get_god_repository),
+):
+    """
+    Generiert eine Antwort des Gottes via LLM und speichert sie im Chat.
+
+    Wofür: Zentralisiert die LLM-Logik im Backend inkl. MCP-Kontext.
+    """
+    try:
+        chat_service = ChatService(chat_repository=chat_repo, god_repository=god_repo)
+        result = await chat_service.generate_god_reply(user_id=current_user.id, chat_id=chat_id)
+        return result
+    except ValueError as not_found_or_forbidden:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(not_found_or_forbidden)
+        )
+    except Exception as llm_error:
+        logger.error(f"Fehler bei LLM-Antwort: {llm_error}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Fehler bei der Generierung der Gott-Antwort"
+        )
+
+
 @router.get("/{chat_id}/messages", response_model=List[ChatMessageResponseModel])
-async def get_chat_messages(chat_id: str, current_user: User = Depends(get_current_user)):
+async def get_chat_messages(chat_id: UUID, current_user: User = Depends(get_current_user)):
     """
     Holt alle Nachrichten eines Chats.
 
@@ -127,7 +161,7 @@ async def get_chat_messages(chat_id: str, current_user: User = Depends(get_curre
 
 
 @router.delete("/{chat_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_chat(chat_id: str, current_user: User = Depends(get_current_user)):
+async def delete_chat(chat_id: UUID, current_user: User = Depends(get_current_user)):
     """
     Löscht einen Chat des angemeldeten Benutzers.
 
@@ -156,7 +190,7 @@ god_router = APIRouter(prefix="/gods", tags=["God Chats"])
 
 
 @god_router.get("/{god_id}/chats", response_model=List[ChatResponseModel])
-async def get_chats_with_god(god_id: str, current_user: User = Depends(get_current_user)):
+async def get_chats_with_god(god_id: UUID, current_user: User = Depends(get_current_user)):
     """
     Holt alle Chats zwischen dem angemeldeten Benutzer und einem spezifischen Gott.
 

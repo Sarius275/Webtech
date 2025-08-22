@@ -18,8 +18,8 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
-    LLM_URL: str = "https://models.mylab.th-luebeck.de/v1"
-    LLM_MODEL: str = "llama-3.3-70b"
+    LLM_URL: str = "https://models.mylab.th-luebeck.dev/v1"
+    LLM_MODEL: str = "phi-4-multimodal"
     LLM_API_KEY: str = ""
 
     API_HOST: str = "0.0.0.0"
@@ -28,8 +28,7 @@ class Settings(BaseSettings):
     WIKIPEDIA_LANGUAGE: str = "de"
     WIKIPEDIA_USER_AGENT: str = "Theogony/1.0"
 
-
-    API_BASE_URL: str = "http://localhost:8000"
+    MCP_BASE_URL: str = "http://localhost:4200"
 
     KUBERNETES_NAMESPACE: str = ""
     HOST: str = ""
@@ -49,6 +48,5 @@ class Settings(BaseSettings):
             "Content-Type": "application/json",
             "Authorization": f"Bearer {self.LLM_API_KEY}" if self.LLM_API_KEY else ""
         }
-
 
 settings = Settings()

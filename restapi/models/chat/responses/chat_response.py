@@ -2,7 +2,7 @@
 Response-Model für Chat-Informationen.
 """
 from uuid import UUID
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
 from typing import Optional, List
 
@@ -14,7 +14,7 @@ class ChatMessageResponseModel(BaseModel):
 
     id: UUID
     chat_id: UUID
-    content: str
+    content: str = Field(..., serialization_alias="messages")
     sender_type: str
     sequence_number: int
     created_at: datetime

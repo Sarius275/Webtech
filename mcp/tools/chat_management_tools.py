@@ -77,7 +77,7 @@ class ChatManagementTools:
             await context.info(f"Sende Gott-Antwort in Chat {chat_id}, request_id: {context.request_id}")
 
             message_data = {
-                "message": god_response,
+                "content": god_response,
                 "sender_type": "god"
             }
 

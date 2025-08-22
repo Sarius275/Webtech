@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 from typing import Optional, List
+from uuid import UUID
 from loguru import logger
 
 from restapi.models.user import (
@@ -37,12 +38,9 @@ class UserRepository(Repository):
         """
         Holt einen Benutzer anhand seiner ID.
 
-        Args:
-            user_id: Die UUID des Benutzers
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            Optional[User]: Der gefundene Benutzer oder None
+        :param user_id: Die UUID des Benutzers
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: Der gefundene Benutzer oder None
         """
         return session.query(User).filter(User.id == user_id).first()
 
@@ -53,12 +51,9 @@ class UserRepository(Repository):
         """
         Holt einen Benutzer anhand seines Benutzernamens.
 
-        Args:
-            username: Der Benutzername
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            Optional[User]: Der gefundene Benutzer oder None
+        :param username: Der Benutzername
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: Der gefundene Benutzer oder None
         """
         return session.query(User).filter(User.username == username).first()
 
@@ -69,29 +64,21 @@ class UserRepository(Repository):
         """
         Holt alle Benutzer aus der Datenbank.
 
-        Args:
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            List[User]: Liste aller Benutzer
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: Liste aller Benutzer
         """
         return session.query(User).all()
 
     @Repository.with_session(
         error_message="Fehler beim Erstellen eines neuen Benutzers!"
     )
-    def create_user(
-        self, request_model: UserCreateRequestModel, session: Session
-    ) -> Optional[UserResponseModel]:
+    def create_user(self, request_model: UserCreateRequestModel, session: Session) -> Optional[UserResponseModel]:
         """
         Erstellt einen neuen Benutzer.
 
-        Args:
-            request_model: Die Daten für den Benutzer
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            Optional[UserResponseModel]: Der erstellte Benutzer als Response-Model oder None bei Fehler
+        :param request_model: Die Daten für den Benutzer
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: Der erstellte Benutzer als Response-Model oder None bei Fehler
         """
         logger.info(f"Erstelle Benutzer mit Benutzername {request_model.username}")
 
@@ -100,10 +87,9 @@ class UserRepository(Repository):
             logger.warning(f"Benutzername {request_model.username} ist bereits vergeben")
             return None
 
-        # Benutzer erstellen (password wird durch Event-Listener automatisch gehasht)
         user = User(
             username=request_model.username,
-            password=request_model.password
+            password=request_model.password  # Passwort wird durch Event-Listener automatisch gehasht
         )
 
         session.add(user)
@@ -111,25 +97,19 @@ class UserRepository(Repository):
         session.refresh(user)
 
         logger.info(f"Benutzer {request_model.username} erfolgreich erstellt mit ID {user.id}")
-
         return UserResponseModel.convert(user)
 
     @Repository.with_session(
         error_message="Fehler beim Löschen eines Benutzers!",
         exception_return_value=False
     )
-    def delete_user(
-        self, user_id: str, session: Session
-    ) -> bool:
+    def delete_user(self, user_id: UUID, session: Session) -> bool:
         """
         Löscht einen Benutzer.
 
-        Args:
-            user_id: Die UUID des zu löschenden Benutzers
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            bool: True, wenn der Benutzer erfolgreich gelöscht wurde, sonst False
+        :param user_id: Die UUID des zu löschenden Benutzers
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: True, wenn der Benutzer erfolgreich gelöscht wurde, sonst False
         """
         logger.info(f"Lösche Benutzer mit ID {user_id}")
 
@@ -147,19 +127,14 @@ class UserRepository(Repository):
     @Repository.with_session(
         error_message="Fehler bei der Benutzerauthentifizierung"
     )
-    def authenticate_user(
-        self, username: str, password: str, session: Session
-    ) -> Optional[User]:
+    def authenticate_user(self, username: str, password: str, session: Session) -> Optional[User]:
         """
         Authentifiziert einen Benutzer.
 
-        Args:
-            username: Der Benutzername
-            password: Das eingegebene Passwort
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            Optional[User]: Der authentifizierte Benutzer oder None bei ungültigen Anmeldedaten
+        :param username: Der Benutzername
+        :param password: Das eingegebene Passwort
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: Der authentifizierte Benutzer oder None bei ungültigen Anmeldedaten
         """
         logger.info(f"Authentifizierungsversuch für Benutzer {username}")
 
@@ -180,18 +155,13 @@ class UserRepository(Repository):
         error_message="Fehler beim Ändern des Passworts",
         exception_return_value=False
     )
-    def change_password(
-        self, request_model: UserChangePasswordRequestModel, session: Session
-    ) -> bool:
+    def change_password(self, request_model: UserChangePasswordRequestModel, session: Session) -> bool:
         """
         Ändert das Passwort eines Benutzers.
 
-        Args:
-            request_model: Die Daten für die Passwortänderung
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            bool: True, wenn das Passwort erfolgreich geändert wurde, sonst False
+        :param request_model: Die Daten für die Passwortänderung
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: True, wenn das Passwort erfolgreich geändert wurde, sonst False
         """
         logger.info(f"Passwortänderungsanfrage für Benutzer mit ID {request_model.user_id}")
 
@@ -200,19 +170,15 @@ class UserRepository(Repository):
             logger.warning(f"Benutzer mit ID {request_model.user_id} nicht gefunden")
             return False
 
-        # Überprüfen des alten Passworts
         if not verify_password(request_model.old_password, user.password):
             logger.warning(f"Altes Passwort für Benutzer mit ID {request_model.user_id} ist ungültig")
             return False
 
-        # Überprüfen, ob das neue Passwort identisch mit dem alten ist
         if request_model.old_password == request_model.new_password:
             logger.warning(f"Neues Passwort ist identisch mit dem alten Passwort für Benutzer mit ID {request_model.user_id}")
             return False
 
-        # Setzen des neuen Passworts (wird durch Event-Listener automatisch gehasht)
-        user.password = request_model.new_password
-
+        user.password = request_model.new_password  # Hashing erfolgt über Event-Listener
         session.add(user)
         session.commit()
 
@@ -223,18 +189,13 @@ class UserRepository(Repository):
         error_message="Fehler beim Ändern des Benutzernamens",
         exception_return_value=False
     )
-    def change_username(
-        self, request_model: UserChangeUsernameRequestModel, session: Session
-    ) -> bool:
+    def change_username(self, request_model: UserChangeUsernameRequestModel, session: Session) -> bool:
         """
-        Ändert den Benutzernamen.
+        Ändert den Benutzernamen eines Benutzers.
 
-        Args:
-            request_model: Die Daten für die Benutzernamensänderung
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            bool: True, wenn der Benutzername erfolgreich geändert wurde, sonst False
+        :param request_model: Die Daten für die Benutzernamensänderung
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: True, wenn der Benutzername erfolgreich geändert wurde, sonst False
         """
         logger.info(f"Benutzernamensänderungsanfrage für Benutzer mit ID {request_model.user_id}")
 
@@ -243,14 +204,12 @@ class UserRepository(Repository):
             logger.warning(f"Benutzer mit ID {request_model.user_id} nicht gefunden")
             return False
 
-        # Prüfe, ob der neue Benutzername bereits vergeben ist
         existing_user = session.query(User).filter(User.username == request_model.new_username).first()
-        if existing_user and existing_user.id != request_model.user_id:
+        if existing_user:
             logger.warning(f"Benutzername {request_model.new_username} ist bereits vergeben")
             return False
 
         user.username = request_model.new_username
-
         session.add(user)
         session.commit()
 
@@ -261,16 +220,13 @@ class UserRepository(Repository):
         error_message="Fehler beim Deaktivieren eines Benutzers",
         exception_return_value=False
     )
-    def deactivate_user(self, user_id: str, session: Session) -> bool:
+    def deactivate_user(self, user_id: UUID, session: Session) -> bool:
         """
         Deaktiviert einen Benutzer.
 
-        Args:
-            user_id: Die UUID des Benutzers
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            bool: True, wenn der Benutzer erfolgreich deaktiviert wurde, sonst False
+        :param user_id: Die UUID des Benutzers
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: True, wenn der Benutzer erfolgreich deaktiviert wurde, sonst False
         """
         logger.info(f"Deaktivierungsanfrage für Benutzer mit ID {user_id}")
 
@@ -280,7 +236,6 @@ class UserRepository(Repository):
             return False
 
         user.is_active = False
-
         session.add(user)
         session.commit()
 
@@ -295,11 +250,8 @@ class UserRepository(Repository):
         """
         Überprüft, ob ein Benutzername bereits vergeben ist.
 
-        Args:
-            username: Der zu überprüfende Benutzername
-            session: Die Datenbanksitzung (vom Decorator bereitgestellt)
-
-        Returns:
-            bool: True, wenn der Benutzername bereits vergeben ist, sonst False
+        :param username: Der zu überprüfende Benutzername
+        :param session: Die Datenbanksitzung (vom Decorator bereitgestellt)
+        :return: True, wenn der Benutzername bereits vergeben ist, sonst False
         """
         return session.query(User).filter(User.username == username).first() is not None

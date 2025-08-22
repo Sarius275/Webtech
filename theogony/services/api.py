@@ -182,7 +182,7 @@ def get_chat_messages(token: str, chat_id: str) -> Optional[List[Dict[str, Any]]
 def send_user_message(token: str, chat_id: str, message: str) -> Optional[Dict[str, Any]]:
     """Sendet eine Benutzer-Nachricht in den Chat."""
     try:
-        payload = {"message": message}
+        payload = {"content": message, "sender_type": "user"}
         response = requests.post(
             f"{cfg.API_BASE_URL}/chats/{chat_id}/messages",
             json=payload,

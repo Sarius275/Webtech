@@ -1,4 +1,6 @@
 from typing import List
+from uuid import UUID
+
 from loguru import logger
 
 from restapi.repositories.god_repository import GodRepository
@@ -9,30 +11,30 @@ from restapi.routes.exceptions import EntityNotFoundError, EntityAlreadyExistsEr
 class GodService:
     """Service-Layer für Gott-Entitäten.
 
-    Warum/Wofür:
+    Worum/Wofür:
     - Trennt Router (I/O) von Geschäftslogik (Validierung, Berechtigungen)
     - Zentralisiert Fehlerbehandlung/Mapping auf API-Fehler
     - Erleichtert Tests und Wiederverwendung
     """
 
     def __init__(self, god_repository: GodRepository):
+        """Initialisiert den Service mit einem GodRepository.
+
+        :param god_repository: Repository für Datenzugriffe auf Götter
+        :return: None
+        """
         self.god_repo = god_repository
 
-    def create_god(self, god_data: GodCreateRequestModel, user_id: str) -> GodResponseModel | None:
+    def create_god(self, god_data: GodCreateRequestModel, user_id: UUID) -> GodResponseModel | None:
         """
         Erstellt einen neuen Gott für den angegebenen Benutzer.
 
-        Warum: Validierte Erstellung und konsistente Fehlerabbildung, inkl. Duplicate-Prüfung.
+        Worum/Wofür: Validierte Erstellung und konsistente Fehlerabbildung, inkl. Duplicate-Prüfung.
 
-        Args:
-            god_data: Beschreibung des zu erstellenden Gottes
-            user_id: Besitzer des Gottes (Berechtigung/Ownership)
-
-        Returns:
-            GodResponseModel: Der erstellte Gott
-
-        Raises:
-            EntityAlreadyExistsError: Wenn bereits ein Gott mit gleichem Namen existiert
+        :param god_data: Beschreibung des zu erstellenden Gottes
+        :param user_id: Besitzer des Gottes (Berechtigung/Ownership)
+        :return: Der erstellte Gott als GodResponseModel
+        :raises EntityAlreadyExistsError: Wenn bereits ein Gott mit gleichem Namen existiert
         """
         try:
             god_response = self.god_repo.create_god(god_data, user_id)
@@ -48,10 +50,13 @@ class GodService:
                 raise EntityAlreadyExistsError("Gott", f"Name '{god_data.name}'")
             handle_repository_error("Erstellung", "Gott", creation_exception)
 
-    def get_user_gods(self, user_id: str) -> List[GodResponseModel] | None:
+    def get_user_gods(self, user_id: UUID) -> List[GodResponseModel] | None:
         """Holt alle Götter eines Benutzers.
 
-        Wofür: Liefert die Übersicht für UI/Listenansichten ohne zusätzliche Logik.
+        Worum/Wofür: Liefert die Übersicht für UI/Listenansichten ohne zusätzliche Logik.
+
+        :param user_id: ID des Benutzers
+        :return: Liste der Götter als GodResponseModel
         """
         try:
             gods = self.god_repo.get_by_user_id(user_id)
@@ -59,14 +64,16 @@ class GodService:
         except Exception as retrieval_exception:
             handle_repository_error("Abrufen", "Götter", retrieval_exception)
 
-    def get_god_by_id(self, god_id: str, user_id: str) -> GodResponseModel | None:
+    def get_god_by_id(self, god_id: UUID, user_id: UUID) -> GodResponseModel | None:
         """
         Holt einen spezifischen Gott und prüft Besitzrechte.
 
-        Warum: Schutz vor fremdem Zugriff (Mandantentrennung auf Datenebene).
+        Worum/Wofür: Schutz vor fremdem Zugriff
 
-        Raises:
-            EntityNotFoundError: Wenn Gott nicht gefunden oder keine Berechtigung
+        :param god_id: ID des gesuchten Gottes
+        :param user_id: ID des Besitzers (Ownership-Check)
+        :return: Der Gott als GodResponseModel
+        :raises EntityNotFoundError: Wenn Gott nicht gefunden oder keine Berechtigung
         """
         try:
             god = self.god_repo.get_by_id(god_id)
@@ -79,10 +86,16 @@ class GodService:
         except Exception as retrieval_exception:
             handle_repository_error("Abrufen", "Gott", retrieval_exception)
 
-    def update_god(self, god_id: str, god_data: GodUpdateRequestModel, user_id: str) -> GodResponseModel | None:
+    def update_god(self, god_id: UUID, god_data: GodUpdateRequestModel, user_id: UUID) -> GodResponseModel | None:
         """Aktualisiert Eigenschaften eines Gottes nach Berechtigungsprüfung.
 
-        Wofür: Änderungsoperationen mit klarer Fehlerkommunikation.
+        Worum/Wofür: Änderungsoperationen mit klarer Fehlerkommunikation.
+
+        :param god_id: ID des zu aktualisierenden Gottes
+        :param god_data: Neue Daten für den Gott
+        :param user_id: ID des Besitzers (Ownership-Check)
+        :return: Der aktualisierte Gott als GodResponseModel
+        :raises EntityNotFoundError: Wenn der Gott nicht gefunden wird oder keine Berechtigung besteht
         """
         try:
             god_response = self.god_repo.update_god(god_id, god_data, user_id)
@@ -94,10 +107,15 @@ class GodService:
         except Exception as update_exception:
             handle_repository_error("Aktualisierung", "Gott", update_exception)
 
-    def delete_god(self, god_id: str, user_id: str) -> None:
+    def delete_god(self, god_id: UUID, user_id: UUID) -> None:
         """Löscht einen Gott endgültig (nur vom Besitzer möglich).
 
-        Warum: Klares Ownership-Enforcement; kein Leck fremder Ressourcen.
+        Worum/Wofür: Klares Ownership-Enforcement; kein Leck fremder Ressourcen.
+
+        :param god_id: ID des zu löschenden Gottes
+        :param user_id: ID des Besitzers (Ownership-Check)
+        :return: None
+        :raises EntityNotFoundError: Wenn der Gott nicht gefunden wird oder keine Berechtigung besteht
         """
         try:
             success = self.god_repo.delete_god(god_id, user_id)
@@ -108,10 +126,14 @@ class GodService:
         except Exception as deletion_exception:
             handle_repository_error("Löschung", "Gott", deletion_exception)
 
-    def get_gods_by_mythology(self, mythology: str, user_id: str) -> List[GodResponseModel] | None:
+    def get_gods_by_mythology(self, mythology: str, user_id: UUID) -> List[GodResponseModel] | None:
         """Filtert Götter eines Benutzers nach Mythologie (z. B. griechisch, nordisch).
 
-        Wofür: UI-Filterung ohne zusätzliche Client-Logik.
+        Worum/Wofür: UI-Filterung ohne zusätzliche Client-Logik.
+
+        :param mythology: Name der Mythologie
+        :param user_id: ID des Benutzers
+        :return: Liste der passenden Götter als GodResponseModel
         """
         try:
             gods = self.god_repo.get_by_mythology(mythology, user_id)

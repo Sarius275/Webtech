@@ -1,4 +1,6 @@
 from typing import Optional
+from uuid import UUID
+
 from loguru import logger
 
 from restapi.repositories.user_repository import UserRepository
@@ -28,7 +30,7 @@ class UserService:
     def __init__(self, user_repository: UserRepository):
         self.user_repo = user_repository
 
-    def get_user_by_id(self, user_id: str) -> UserResponseModel:
+    def get_user_by_id(self, user_id: UUID) -> UserResponseModel | None:
         """
         Holt einen Benutzer anhand der ID und validiert dessen Existenz.
 
@@ -74,7 +76,7 @@ class UserService:
         except Exception as username_retrieval_exception:
             handle_repository_error("Abrufen", "User", username_retrieval_exception)
 
-    def create_user(self, user_data: UserCreateRequestModel) -> UserResponseModel:
+    def create_user(self, user_data: UserCreateRequestModel) -> UserResponseModel | None:
         """
         Erstellt einen neuen Benutzer mit Validierungen (u. a. Mindestlängen).
 
@@ -113,7 +115,7 @@ class UserService:
                 raise EntityAlreadyExistsError("User", f"Benutzername '{user_data.username}'")
             handle_repository_error("Erstellen", "User", creation_exception)
 
-    def change_password(self, user_id: str, password_data: UserChangePasswordRequestModel) -> UserResponseModel:
+    def change_password(self, user_id: UUID, password_data: UserChangePasswordRequestModel) -> UserResponseModel | None:
         """
         Ändert das Passwort eines Benutzers nach Validierung.
 
@@ -154,7 +156,7 @@ class UserService:
                 raise ValidationError("Aktuelles Passwort ist ungültig")
             handle_repository_error("Passwort ändern", "User", password_change_exception)
 
-    def change_username(self, user_id: str, username_data: UserChangeUsernameRequestModel) -> UserResponseModel:
+    def change_username(self, user_id: UUID, username_data: UserChangeUsernameRequestModel) -> UserResponseModel | None:
         """
         Ändert den Benutzernamen eines Benutzers.
 
@@ -193,7 +195,7 @@ class UserService:
                 raise EntityAlreadyExistsError("User", f"Benutzername '{username_data.new_username}'")
             handle_repository_error("Benutzername ändern", "User", username_change_exception)
 
-    def delete_user(self, user_id: str) -> bool:
+    def delete_user(self, user_id: UUID) -> bool | None:
         """
         Löscht einen Benutzer endgültig.
 
@@ -289,7 +291,7 @@ class UserService:
             logger.error(f"Login-Fehler für '{username}': {login_exception}")
             return None
 
-    def validate_user_access(self, user_id: str, resource_user_id: str) -> bool:
+    def validate_user_access(self, user_id: UUID, resource_user_id: str) -> bool:
         """
         Validiert, ob ein Benutzer auf eine Ressource zugreifen darf.
 

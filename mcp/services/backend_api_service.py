@@ -115,7 +115,10 @@ class BackendApiService:
         return await self._make_request("GET", f"/chats/{chat_id}/messages", token)
 
     async def send_chat_message(self, token: str, chat_id: str, message_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Sendet neue Nachricht in Chat."""
+        """Sendet neue Nachricht in Chat.
+
+        Erwartet message_data als Dict mit Schlüsseln wie 'message' und optional 'sender_type'.
+        """
         return await self._make_request("POST", f"/chats/{chat_id}/messages", token, message_data)
 
     async def delete_chat(self, token: str, chat_id: str) -> Dict[str, Any]:

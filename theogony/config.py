@@ -11,12 +11,6 @@ from typing import Dict, Any
 # API-Konfiguration (Frontend -> Backend)
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000")
 
-# MCP-Server-Konfiguration
-MCP_BASE_URL = os.getenv("MCP_BASE_URL", "http://localhost:4200")
-
-# LLM-Konfiguration
-LLM_API_URL = os.getenv("LLM_API_URL", "")
-LLM_MODEL = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile")
 
 # Session-State-Schlüssel
 SESSION_KEYS = {
@@ -79,14 +73,6 @@ LOGGING_CONFIG = {
     }
 }
 
-# LLM-Konfiguration
-LLM_CONFIG = {
-    "model": "phi-4-multimodal",
-    "api_key": "Simsala",
-    "base_url": os.getenv("LLM_URL", "https://models.mylab.th-luebeck.dev/v1"),
-    "temperature": 1.0,
-}
-
 def get_kubernetes_config() -> Dict[str, Any]:
     """
     Lädt Kubernetes-spezifische Konfigurationswerte aus Umgebungsvariablen.
@@ -108,10 +94,5 @@ def get_kubernetes_config() -> Dict[str, Any]:
     api_base_url = os.getenv("API_BASE_URL")
     if api_base_url:
         config["api_base_url"] = api_base_url
-
-    # LLM-URL direkt aus der Umgebungsvariable, falls vorhanden
-    llm_url = os.getenv("LLM_URL")
-    if llm_url:
-        config["llm_url"] = llm_url
 
     return config

@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, status
 from typing import List
+from uuid import UUID
 from loguru import logger
 
 from restapi.routes.auth import get_current_user
@@ -58,7 +59,7 @@ async def get_user_gods(
 
 @router.get("/{god_id}", response_model=GodResponseModel)
 async def get_god(
-    god_id: str,
+    god_id: UUID,
     current_user: User = Depends(get_current_user),
     god_repo = Depends(get_god_repository)
 ):
@@ -79,7 +80,7 @@ async def get_god(
 
 @router.put("/{god_id}", response_model=GodResponseModel)
 async def update_god(
-    god_id: str,
+    god_id: UUID,
     god_data: GodUpdateRequestModel,
     current_user: User = Depends(get_current_user),
     god_repo = Depends(get_god_repository)
@@ -101,7 +102,7 @@ async def update_god(
 
 @router.delete("/{god_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_god(
-    god_id: str,
+    god_id: UUID,
     current_user: User = Depends(get_current_user),
     god_repo = Depends(get_god_repository)
 ):

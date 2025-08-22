@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import HTTPException, status
 from loguru import logger
 
@@ -14,7 +16,7 @@ class TheogonyHTTPException(HTTPException):
 
 class EntityNotFoundError(TheogonyHTTPException):
     """Wird ausgelöst, wenn eine Entität nicht existiert oder dem Benutzer nicht gehört."""
-    def __init__(self, entity_type: str, entity_id: str = None):
+    def __init__(self, entity_type: str, entity_id: UUID = None):
         detail = f"{entity_type} nicht gefunden"
         if entity_id:
             detail += f" oder keine Berechtigung für {entity_id}"

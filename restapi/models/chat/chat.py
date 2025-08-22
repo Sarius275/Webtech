@@ -1,4 +1,5 @@
 import uuid
+from uuid import UUID
 from sqlalchemy import Column, String, Text, DateTime, ForeignKey, Integer
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
@@ -10,11 +11,11 @@ class Chat(Base):
     """ORM Chat Model Class - Repräsentiert eine Chat-Sitzung zwischen User und God"""
     __tablename__ = "chats"
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    id: UUID = Column(String(36), primary_key=True, default=lambda: uuid.uuid4())
     title = Column(String(200), nullable=False)
 
-    user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
-    god_id = Column(String(36), ForeignKey("gods.id"), nullable=False)
+    user_id: UUID = Column(String(36), ForeignKey("users.id"), nullable=False)
+    god_id: UUID = Column(String(36), ForeignKey("gods.id"), nullable=False)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
@@ -45,8 +46,8 @@ class ChatMessage(Base):
     """ORM ChatMessage Model Class - Repräsentiert eine einzelne Nachricht in einem Chat"""
     __tablename__ = "chat_messages"
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    chat_id = Column(String(36), ForeignKey("chats.id"), nullable=False)
+    id: UUID = Column(String(36), primary_key=True, default=lambda: uuid.uuid4())
+    chat_id: UUID = Column(String(36), ForeignKey("chats.id"), nullable=False)
     content = Column(Text, nullable=False)
     sender_type = Column(String(10), nullable=False)
     sequence_number = Column(Integer, nullable=False)

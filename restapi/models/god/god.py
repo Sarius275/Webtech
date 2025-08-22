@@ -1,4 +1,5 @@
 import uuid
+from uuid import UUID
 from sqlalchemy import Column, String, Text, DateTime, ForeignKey
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
@@ -10,7 +11,7 @@ class God(Base):
     """ORM God Model Class - Repräsentiert einen fiktiven mythologischen Gott"""
     __tablename__ = "gods"
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    id: UUID = Column(String(36), primary_key=True, default=lambda: uuid.uuid4())
     name = Column(String(100), nullable=False, index=True)
     mythology = Column(String(50), nullable=False)
     domain = Column(String(200), nullable=False)
@@ -20,7 +21,7 @@ class God(Base):
     powers = Column(Text, nullable=True)
     background_story = Column(Text, nullable=True)
 
-    user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    user_id: UUID = Column(String(36), ForeignKey("users.id"), nullable=False)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())

@@ -16,9 +16,6 @@ Ermöglicht LLM-Tool-Aufrufe für:
 
 API_BASE_URL = os.getenv("API_BASE_URL", "http://theogony-backend-service:8000").rstrip("/")
 
-LLM_API_URL = os.getenv("LLM_API_URL", "")
-LLM_API_KEY = os.getenv("LLM_API_KEY", "")
-
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
 LOG_FILE = os.getenv("LOG_FILE", "logs/mcp.log")
 

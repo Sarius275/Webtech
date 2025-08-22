@@ -20,8 +20,6 @@ FROM ghcr.io/astral-sh/uv:python3.13-alpine
 
 WORKDIR /app
 
-RUN apk add --no-cache curl
-
 COPY --from=builder /app /app
 
 RUN addgroup -S app && adduser -S app -G app \

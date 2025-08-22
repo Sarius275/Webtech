@@ -18,7 +18,7 @@ class GodResponseModel(BaseModel):
     appearance: Optional[str] = None
     powers: Optional[str] = None
     background_story: Optional[str] = None
-    user_id: str
+    user_id: UUID
     created_at: datetime
     updated_at: Optional[datetime] = None
 
