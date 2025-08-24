@@ -57,7 +57,7 @@ build-mcp:
   image: docker:28-dind
   services: [ "docker:28-dind" ]
   script:
-    - cd mcp
+    - cd theogony_mcp
     - docker version
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $CI_REGISTRY_IMAGE/mcp-server-$CI_COMMIT_REF_NAME:latest .
