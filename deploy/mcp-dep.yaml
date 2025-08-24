@@ -36,11 +36,11 @@ spec:
                   key: api-key
           resources:
             requests:
+              memory: "128Mi"
+              cpu: "150m"
+            limits:
               memory: "256Mi"
               cpu: "300m"
-            limits:
-              memory: "512Mi"
-              cpu: "600m"
           readinessProbe:
             httpGet:
               path: /health
