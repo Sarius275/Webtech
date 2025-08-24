@@ -12,6 +12,7 @@ from restapi.repositories.chat_repository import ChatRepository
 from restapi.services.user_service import UserService
 from restapi.services.god_service import GodService
 from restapi.services.chat_service import ChatService
+from restapi.services.llm_service import LlmService
 
 # Leichtgewichtiger Connector als Singleton-ähnliche Instanz
 # Warum: Vermeidet wiederholte Initialisierung in jeder Route
@@ -60,4 +61,12 @@ def get_chat_service() -> ChatService:
     Warum: Ermöglicht Routen den Zugriff auf Chat-spezifische Logik.
     """
     chat_repo = get_chat_repository()
-    return ChatService(chat_repo)
+    god_repo = get_god_repository()
+    return ChatService(chat_repo, god_repo)
+
+def get_llm_service() -> LlmService:
+    """Gibt einen LlmService zurück.
+
+    Warum: Ermöglicht Routen den Zugriff auf LLM-spezifische Logik.
+    """
+    return LlmService()

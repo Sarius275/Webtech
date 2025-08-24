@@ -130,10 +130,11 @@ class WikipediaService:
                 context["summary"] = main_summary
 
             # Verwandte Artikel suchen
+            base_name = mythology_name.lower().replace(" mythologie", "").title()
             related_searches = [
-                f"{mythology_name} Götter",
-                f"{mythology_name} Mythologie",
-                f"{mythology_name.split()[0]} Götter"  # z.B. "Griechische Götter"
+                f"{base_name} Götter",
+                f"{base_name} Mythen",
+                f"{base_name} Legenden"
             ]
 
             for search_term in related_searches:
@@ -178,7 +179,7 @@ class WikipediaService:
             ]
 
             for variant in search_variants:
-                summary = await self.get_article_summary(variant, sentences=4)
+                summary = await self.get_article_summary(variant, sentences=10)
                 if summary:
                     god_info["summary"] = summary
                     break
@@ -210,8 +211,7 @@ class WikipediaService:
             search_results = await self.search_articles(concept, max_results=8)
 
             for article_title in search_results:
-                # Erste Zeile der Zusammenfassung als Kurzbeschreibung
-                summary = await self.get_article_summary(article_title, sentences=1)
+                summary = await self.get_article_summary(article_title, sentences=10)
                 if summary:
                     concepts.append({
                         "title": article_title,

@@ -12,10 +12,11 @@ from restapi.models.user import (
     TokenResponseModel
 )
 from restapi.models.user.user import User
+from restapi.routes.versioning import get_auth_router, get_user_router
 from restapi.settings import settings
 
-auth_router = APIRouter(prefix="/auth", tags=["Authentication"])
-user_router = APIRouter(prefix="/users", tags=["Users"])
+auth_router = get_auth_router()
+user_router = get_user_router()
 
 
 @auth_router.post("/register", response_model=UserResponseModel, status_code=status.HTTP_201_CREATED)

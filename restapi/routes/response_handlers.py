@@ -1,21 +1,7 @@
-from typing import TypeVar, Generic, List, Optional
-from pydantic import BaseModel
+from typing import TypeVar, List
 from loguru import logger
 
 T = TypeVar('T')
-
-
-class ApiResponse(BaseModel, Generic[T]):
-    """Standardisierte API-Response-Struktur.
-
-    Wofür: Einheitliche Form für erfolgreiche und informative Antworten,
-    erleichtert Frontend-Handling und Logging.
-    """
-    success: bool
-    data: Optional[T] = None
-    message: Optional[str] = None
-    count: Optional[int] = None
-
 
 def success_response(data: T, message: str = None) -> T:
     """

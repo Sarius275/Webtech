@@ -25,4 +25,4 @@ WIKIPEDIA_SENTENCES = int(os.getenv("WIKIPEDIA_SENTENCES", "3"))
 DBPEDIA_SPARQL_ENDPOINT = os.getenv("DBPEDIA_SPARQL_ENDPOINT", "https://dbpedia.org/sparql")
 DBPEDIA_MAX_RESULTS = int(os.getenv("DBPEDIA_MAX_RESULTS", "25"))
 
-HTTP_TIMEOUT = int(os.getenv("HTTP_TIMEOUT", "30"))
+HTTP_TIMEOUT = int(os.getenv("HTTP_TIMEOUT", "90"))

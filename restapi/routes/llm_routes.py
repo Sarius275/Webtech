@@ -1,12 +1,10 @@
-from fastapi import HTTPException, Depends, Request
+from fastapi import HTTPException, Depends
 from uuid import UUID
 from pydantic import BaseModel
 from loguru import logger
 
 from restapi.routes.versioning import get_llm_router
-from restapi.services.chat_service import ChatService
-from restapi.services.god_service import GodService
-from restapi.services.llm_service import LlmService
+from restapi.routes.dependencies import get_chat_service, get_god_service, get_llm_service
 from restapi.models.chat import ChatMessageCreateRequestModel
 from restapi.routes.exceptions import EntityNotFoundError
 from restapi.routes.auth import get_current_user, get_raw_token
@@ -39,14 +37,13 @@ class GodEnhancementResponseModel(BaseModel):
 
 llm_router = get_llm_router()
 
-chat_service = ChatService()
-god_service = GodService()
-llm_service = LlmService()
-
 @llm_router.post("/chat/generate", response_model=LlmResponseModel)
 async def generate_god_chat_response(
     request: LlmRequestModel,
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    chat_service = Depends(get_chat_service),
+    god_service = Depends(get_god_service),
+    llm_service = Depends(get_llm_service)
 ):
     """
     Generiert eine spezialisierte Chat-Antwort eines Gottes mit optimiertem Roleplay-Prompt.
@@ -74,7 +71,6 @@ async def generate_god_chat_response(
         if not reply:
             raise HTTPException(status_code=500, detail="LLM konnte keine Antwort generieren")
 
-        # 5. Antwort speichern
         saved_message = chat_service.add_message(
             chat_id=request.chat_id,
             message_data=ChatMessageCreateRequestModel(content=reply, sender_type="god"),
@@ -98,16 +94,17 @@ async def generate_god_chat_response(
 async def create_god_with_llm(
     request: GodCreationRequestModel,
     current_user: User = Depends(get_current_user),
-    raw_token: str = Depends(get_raw_token)
+    raw_token: str = Depends(get_raw_token),
+    god_service = Depends(get_god_service),
+    llm_service = Depends(get_llm_service)
 ):
     """
     Erstellt einen neuen Gott mit LLM-Unterstützung und Wikipedia-Recherche.
     Nutzt spezialisierte Prompts für authentische mythologische Götter-Erstellung.
     """
     try:
-        # LLM-gestützte Gott-Erstellung mit echtem JWT-Token
         god_data = await llm_service.create_god_with_llm(
-            user_token=raw_token,  # ✅ Echter JWT-Token statt Platzhalter
+            user_token=raw_token,
             basic_concept=request.basic_concept,
             mythology=request.mythology,
             domain=request.domain
@@ -148,7 +145,9 @@ async def create_god_with_llm(
 async def enhance_god_with_llm(
     request: GodEnhancementRequestModel,
     current_user: User = Depends(get_current_user),
-    raw_token: str = Depends(get_raw_token)
+    raw_token: str = Depends(get_raw_token),
+    god_service = Depends(get_god_service),
+    llm_service = Depends(get_llm_service)
 ):
     """
     Verbessert einen bestehenden Gott mit LLM-Unterstützung.
@@ -192,4 +191,3 @@ async def enhance_god_with_llm(
     except Exception as exc:
         logger.error(f"Fehler bei LLM-Gott-Verbesserung: {exc}")
         raise HTTPException(status_code=500, detail="Interner Serverfehler")
-
