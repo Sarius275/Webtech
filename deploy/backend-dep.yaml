@@ -51,11 +51,11 @@ spec:
           httpGet:
             path: /health
             port: 8000
-          initialDelaySeconds: 40
+          initialDelaySeconds: 60
           periodSeconds: 10
         readinessProbe:
           httpGet:
             path: /health
             port: 8000
-          initialDelaySeconds: 40
+          initialDelaySeconds: 60
           periodSeconds: 15
