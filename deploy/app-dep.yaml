@@ -31,11 +31,11 @@ spec:
           value: "0.0.0.0"
         resources:
           requests:
-            memory: "160Mi"
-            cpu: "100m"
+            memory: "256Mi"
+            cpu: "150m"
           limits:
-            memory: "320Mi"
-            cpu: "250m"
+            memory: "512Mi"
+            cpu: "300m"
         livenessProbe:
           httpGet:
             path: /_stcore/health
