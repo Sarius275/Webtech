@@ -21,7 +21,6 @@ def show_home_page() -> None:
         st.subheader("⚡ Götter erstellen")
         st.write("Erschaffen Sie einzigartige Gottheiten aus verschiedenen Mythologien.")
         if st.button("Neuen Gott erstellen", key="home_create_god"):
-            # Mehrstufiger Erstellungsfluss starten
             st.session_state[KEY_CREATION_MODE] = True
             st.session_state[KEY_CREATION_STEP] = 1
 
@@ -30,4 +29,3 @@ def show_home_page() -> None:
         st.write("Sprechen Sie mit Ihren erschaffenen Göttern.")
         if st.button("Chat öffnen", key="home_open_chat"):
             st.info("Nutzen Sie die Navigation links, um zum Chat zu wechseln.")
-

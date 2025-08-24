@@ -30,8 +30,10 @@ def show_how_to_use() -> None:
         st.write("- **Kräfte:** Welche besonderen Fähigkeiten?")
         st.write("- **Hintergrundgeschichte:** Die Herkunft Ihres Gottes")
         with st.expander("💡 Kreativitäts-Tipps für Götter"):
-            st.write("- **Einzigartige Domänen:** Nicht nur 'Krieg' oder 'Liebe' - wie wäre es mit 'Vergessene Träume' oder 'Digitale Verbindungen'?")
-            st.write("- **Komplexe Persönlichkeiten:** Götter können Widersprüche haben - weise aber ungeduldig, gütig aber streng")
+            st.write(
+                "- **Einzigartige Domänen:** Nicht nur 'Krieg' oder 'Liebe' - wie wäre es mit 'Vergessene Träume' oder 'Digitale Verbindungen'?")
+            st.write(
+                "- **Komplexe Persönlichkeiten:** Götter können Widersprüche haben - weise aber ungeduldig, gütig aber streng")
             st.write("- **Moderne Elemente:** Auch antike Götter können moderne Probleme verstehen")
             st.write("- **Schwächen:** Auch Götter haben Grenzen - das macht sie interessanter")
 
@@ -95,4 +97,3 @@ def show_how_to_use() -> None:
             st.write("- **Götter-zu-Götter Gespräche**")
             st.write("- **Export von Chat-Historien**")
             st.write("- **Erweiterte Mythologie-Integration**")
-

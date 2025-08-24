@@ -12,18 +12,12 @@ from theogony.pages.chat import show_chat_page
 from theogony.pages.how_to import show_how_to_use
 from theogony.pages.account import show_account_page
 
-# Kubernetes-Overrides berücksichtigen
-_k8s = cfg.get_kubernetes_config()
-if "api_base_url" in _k8s:
-    cfg.API_BASE_URL = _k8s["api_base_url"]
-    logger.info(f"Verwende Kubernetes API-URL: {cfg.API_BASE_URL}")
-
-# Logs-Verzeichnis sicherstellen
+# Sicherstellen, dass das Log-Verzeichnis existiert
 logs_dir = os.path.dirname(LOGGING_CONFIG["theogony"]["log_file"])
 if logs_dir and not os.path.exists(logs_dir):
     os.makedirs(logs_dir, exist_ok=True)
 
-# Einheitliche Logger-Konfiguration
+# Zentrale Log-Konfiguration
 logger.add(
     LOGGING_CONFIG["theogony"]["log_file"],
     rotation=LOGGING_CONFIG["theogony"]["rotation"],
@@ -34,7 +28,7 @@ logger.add(
 )
 logger.info(f"API-Base-URL: {cfg.API_BASE_URL}")
 
-# Session Keys
+# Session Key
 KEY_USER_TOKEN = SESSION_KEYS["USER_TOKEN"]
 
 

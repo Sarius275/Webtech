@@ -2,7 +2,6 @@ FROM ghcr.io/astral-sh/uv:python3.13-alpine AS builder
 
 WORKDIR /app
 
-# Projekt-Metadaten für Abhängigkeits-Installation
 COPY pyproject.toml uv.lock ./
 
 RUN uv venv /app/.venv
@@ -10,7 +9,6 @@ RUN uv venv /app/.venv
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-install-project --no-dev
 
-# Quellcode als Paket unter /app/theogony
 COPY . /app/theogony
 
 RUN --mount=type=cache,target=/root/.cache/uv \

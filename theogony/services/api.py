@@ -16,6 +16,7 @@ from theogony import config as cfg
 
 class UUIDEncoder(json.JSONEncoder):
     """Custom JSON Encoder der UUIDs automatisch zu Strings konvertiert."""
+
     def default(self, obj):
         if isinstance(obj, UUID):
             return str(obj)
@@ -26,7 +27,7 @@ def _post_json(url: str, payload: dict, headers: dict, timeout: int = 30) -> req
     """Helper-Funktion für POST-Requests mit automatischer UUID-Serialisierung."""
     return requests.post(
         url,
-        data=json.dumps(payload, cls=UUIDEncoder),  # Automatische UUID-Konvertierung
+        data=json.dumps(payload, cls=UUIDEncoder),
         headers={**headers, "Content-Type": "application/json"},
         timeout=timeout
     )
@@ -109,36 +110,6 @@ def get_user_gods(token: str) -> Optional[List[Dict[str, Any]]]:
         return response.json() if response.status_code == 200 else None
     except Exception as exc:
         logger.exception(f"Fehler beim Abrufen der Götter: {exc}")
-        return None
-
-
-def create_god(token: str, god_data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    """Erstellt einen neuen Gott."""
-    try:
-        response = requests.post(
-            f"{cfg.API_BASE_URL}/gods",
-            json=god_data,
-            headers={"Authorization": f"Bearer {token}"},
-            timeout=30,
-        )
-        return response.json() if response.status_code == 201 else None
-    except Exception as exc:
-        logger.exception(f"Fehler beim Erstellen des Gottes: {exc}")
-        return None
-
-
-def update_god(token: str, god_id: UUID, god_data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    """Aktualisiert einen Gott."""
-    try:
-        response = requests.put(
-            f"{cfg.API_BASE_URL}/gods/{god_id}",
-            json=god_data,
-            headers={"Authorization": f"Bearer {token}"},
-            timeout=30,
-        )
-        return response.json() if response.status_code == 200 else None
-    except Exception as exc:
-        logger.exception(f"Fehler beim Aktualisieren des Gottes: {exc}")
         return None
 
 
@@ -231,8 +202,8 @@ def generate_llm_response(token: str, user_id: UUID, chat_id: UUID, user_message
     """
     try:
         payload = {
-            "user_id": user_id,     # UUID bleibt UUID - wird automatisch serialisiert
-            "chat_id": chat_id,     # UUID bleibt UUID - wird automatisch serialisiert
+            "user_id": user_id,
+            "chat_id": chat_id,
             "user_message": user_message
         }
         response = _post_json(
@@ -260,13 +231,12 @@ def generate_llm_response(token: str, user_id: UUID, chat_id: UUID, user_message
         return {"success": False, "error": str(exc)}
 
 
-def create_god_with_llm(token: str, user_id: UUID, basic_concept: str, mythology: str, domain: str) -> Dict[str, Any]:
+def create_god_with_llm(token: str, basic_concept: str, mythology: str, domain: str) -> Dict[str, Any]:
     """
     Erstellt einen neuen Gott mit LLM-Unterstützung.
 
     Args:
         token: JWT-Token für Authentifizierung
-        user_id: UUID des Benutzers
         basic_concept: Grundkonzept/Idee für den Gott
         mythology: Gewählte Mythologie
         domain: Zuständigkeitsbereich
@@ -276,7 +246,6 @@ def create_god_with_llm(token: str, user_id: UUID, basic_concept: str, mythology
     """
     try:
         payload = {
-            "user_id": user_id,  # UUID bleibt UUID - wird automatisch serialisiert
             "basic_concept": basic_concept,
             "mythology": mythology,
             "domain": domain
@@ -306,13 +275,12 @@ def create_god_with_llm(token: str, user_id: UUID, basic_concept: str, mythology
         return {"success": False, "error": str(exc)}
 
 
-def enhance_god_with_llm(token: str, user_id: UUID, god_id: UUID, enhancement_request: str) -> Dict[str, Any]:
+def enhance_god_with_llm(token: str, god_id: UUID, enhancement_request: str) -> Dict[str, Any]:
     """
     Verbessert einen bestehenden Gott mit LLM-Unterstützung.
 
     Args:
         token: JWT-Token für Authentifizierung
-        user_id: UUID des Benutzers
         god_id: UUID des zu verbessernden Gottes
         enhancement_request: Spezifische Verbesserungsanfrage
 
@@ -321,8 +289,7 @@ def enhance_god_with_llm(token: str, user_id: UUID, god_id: UUID, enhancement_re
     """
     try:
         payload = {
-            "user_id": user_id,    # UUID bleibt UUID - wird automatisch serialisiert
-            "god_id": god_id,      # UUID bleibt UUID - wird automatisch serialisiert
+            "god_id": god_id,
             "enhancement_request": enhancement_request
         }
         response = _post_json(

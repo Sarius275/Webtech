@@ -1,4 +1,4 @@
-from fastapi import HTTPException
+from fastapi import HTTPException, Depends, Request
 from uuid import UUID
 from pydantic import BaseModel
 from loguru import logger
@@ -9,6 +9,8 @@ from restapi.services.god_service import GodService
 from restapi.services.llm_service import LlmService
 from restapi.models.chat import ChatMessageCreateRequestModel
 from restapi.routes.exceptions import EntityNotFoundError
+from restapi.routes.auth import get_current_user, get_raw_token
+from restapi.models.user.user import User
 
 
 class LlmRequestModel(BaseModel):
@@ -20,7 +22,6 @@ class LlmResponseModel(BaseModel):
     reply: str
 
 class GodCreationRequestModel(BaseModel):
-    user_id: UUID
     basic_concept: str
     mythology: str
     domain: str
@@ -29,7 +30,6 @@ class GodCreationResponseModel(BaseModel):
     god_data: dict
 
 class GodEnhancementRequestModel(BaseModel):
-    user_id: UUID
     god_id: UUID
     enhancement_request: str
 
@@ -44,28 +44,27 @@ god_service = GodService()
 llm_service = LlmService()
 
 @llm_router.post("/chat/generate", response_model=LlmResponseModel)
-async def generate_god_chat_response(request: LlmRequestModel):
+async def generate_god_chat_response(
+    request: LlmRequestModel,
+    current_user: User = Depends(get_current_user)
+):
     """
     Generiert eine spezialisierte Chat-Antwort eines Gottes mit optimiertem Roleplay-Prompt.
     Berücksichtigt Gott-Persönlichkeit, Mythologie und Nachrichtenverlauf.
     """
     try:
-        # 1. Chat und Ownership prüfen
         try:
-            chat = chat_service.get_chat_by_id(request.chat_id, request.user_id)
+            chat = chat_service.get_chat_by_id(request.chat_id, current_user.id)
         except EntityNotFoundError:
             raise HTTPException(status_code=404, detail="Chat nicht gefunden oder keine Berechtigung")
 
-        # 2. Gott prüfen
         try:
-            god = god_service.get_god_by_id(chat.god_id, request.user_id)
+            god = god_service.get_god_by_id(chat.god_id, current_user.id)
         except EntityNotFoundError:
             raise HTTPException(status_code=404, detail="Gott nicht gefunden oder keine Berechtigung")
 
-        # 3. Nachrichtenverlauf holen
-        chat_messages = chat_service.get_chat_messages(request.chat_id, request.user_id)
+        chat_messages = chat_service.get_chat_messages(request.chat_id, current_user.id)
 
-        # 4. Spezialisierte Gott-Chat-Antwort generieren
         reply = await llm_service.generate_god_chat_response(
             god_data=god.__dict__,
             chat_messages=[msg.__dict__ for msg in chat_messages],
@@ -79,7 +78,7 @@ async def generate_god_chat_response(request: LlmRequestModel):
         saved_message = chat_service.add_message(
             chat_id=request.chat_id,
             message_data=ChatMessageCreateRequestModel(content=reply, sender_type="god"),
-            user_id=request.user_id,
+            user_id=current_user.id,
             sender_type="god"
         )
 
@@ -96,21 +95,19 @@ async def generate_god_chat_response(request: LlmRequestModel):
 
 
 @llm_router.post("/gods/create", response_model=GodCreationResponseModel)
-async def create_god_with_llm(request: GodCreationRequestModel):
+async def create_god_with_llm(
+    request: GodCreationRequestModel,
+    current_user: User = Depends(get_current_user),
+    raw_token: str = Depends(get_raw_token)
+):
     """
     Erstellt einen neuen Gott mit LLM-Unterstützung und Wikipedia-Recherche.
     Nutzt spezialisierte Prompts für authentische mythologische Götter-Erstellung.
     """
     try:
-        from restapi.routes.dependencies import get_current_user_from_request
-
-        # User-Token für MCP-Tools benötigt - hier müsste der aktuelle Token übergeben werden
-        # Für jetzt verwenden wir eine vereinfachte Version
-        user_token = "placeholder_token"  # TODO: Echter Token aus Request
-
-        # LLM-gestützte Gott-Erstellung
+        # LLM-gestützte Gott-Erstellung mit echtem JWT-Token
         god_data = await llm_service.create_god_with_llm(
-            user_token=user_token,
+            user_token=raw_token,  # ✅ Echter JWT-Token statt Platzhalter
             basic_concept=request.basic_concept,
             mythology=request.mythology,
             domain=request.domain
@@ -133,7 +130,7 @@ async def create_god_with_llm(request: GodCreationRequestModel):
             background_story=god_data.get("background_story")
         )
 
-        created_god = god_service.create_god(god_create_request, request.user_id)
+        created_god = god_service.create_god(god_create_request, current_user.id)
 
         if not created_god:
             raise HTTPException(status_code=500, detail="Fehler beim Speichern des erstellten Gottes")
@@ -148,24 +145,23 @@ async def create_god_with_llm(request: GodCreationRequestModel):
 
 
 @llm_router.post("/gods/enhance", response_model=GodEnhancementResponseModel)
-async def enhance_god_with_llm(request: GodEnhancementRequestModel):
+async def enhance_god_with_llm(
+    request: GodEnhancementRequestModel,
+    current_user: User = Depends(get_current_user),
+    raw_token: str = Depends(get_raw_token)
+):
     """
     Verbessert einen bestehenden Gott mit LLM-Unterstützung.
     Nutzt spezialisierte Prompts für gezielte Götter-Verbesserung.
     """
     try:
-        # 1. Gott prüfen und laden
         try:
-            god = god_service.get_god_by_id(request.god_id, request.user_id)
+            god = god_service.get_god_by_id(request.god_id, current_user.id)
         except EntityNotFoundError:
             raise HTTPException(status_code=404, detail="Gott nicht gefunden oder keine Berechtigung")
 
-        # User-Token für MCP-Tools
-        user_token = "placeholder_token"  # TODO: Echter Token aus Request
-
-        # 2. LLM-gestützte Gott-Verbesserung
         enhanced_data = await llm_service.enhance_god_with_llm(
-            user_token=user_token,
+            user_token=raw_token,
             god_data=god.__dict__,
             enhancement_request=request.enhancement_request
         )
@@ -173,7 +169,6 @@ async def enhance_god_with_llm(request: GodEnhancementRequestModel):
         if not enhanced_data:
             raise HTTPException(status_code=500, detail="LLM konnte den Gott nicht verbessern")
 
-        # 3. Gott in Datenbank aktualisieren
         from restapi.models.god.requests.god_update import GodUpdateRequestModel
 
         god_update_request = GodUpdateRequestModel(
@@ -185,7 +180,7 @@ async def enhance_god_with_llm(request: GodEnhancementRequestModel):
             background_story=enhanced_data.get("background_story", god.background_story)
         )
 
-        updated_god = god_service.update_god(request.god_id, god_update_request, request.user_id)
+        updated_god = god_service.update_god(request.god_id, god_update_request, current_user.id)
 
         if not updated_god:
             raise HTTPException(status_code=500, detail="Fehler beim Speichern der Gott-Verbesserungen")
@@ -198,13 +193,3 @@ async def enhance_god_with_llm(request: GodEnhancementRequestModel):
         logger.error(f"Fehler bei LLM-Gott-Verbesserung: {exc}")
         raise HTTPException(status_code=500, detail="Interner Serverfehler")
 
-
-# Legacy-Endpunkt für Rückwärtskompatibilität
-@llm_router.post("/generate", response_model=LlmResponseModel)
-async def generate_llm_reply(request: LlmRequestModel):
-    """
-    DEPRECATED: Verwenden Sie /chat/generate für bessere Chat-Antworten.
-    Legacy-Endpunkt für allgemeine LLM-Antworten.
-    """
-    # Delegiert an den spezialisierten Chat-Endpunkt
-    return await generate_god_chat_response(request)

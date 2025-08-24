@@ -2,35 +2,23 @@
 Zentrale Konfigurationsmodule für das Theogony-Projekt.
 
 Dieses Modul definiert projektweite Konfigurationswerte und Konstanten,
-die im Frontend und Backend verwendet werden. Es ermöglicht eine konsistente
-Verwendung von Schlüsseln, URLs und anderen Konfigurationswerten im gesamten Projekt.
+die im Frontend verwendet werden.
 """
 import os
-from typing import Dict, Any
+from typing import Dict
 
 # API-Konfiguration (Frontend -> Backend)
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000")
 
-
 # Session-State-Schlüssel
 SESSION_KEYS = {
     "USER_TOKEN": "user_token",
-    "SHOW_HOW_TO": "show_how_to",
     "SELECTED_GOD": "selected_god",
     "CREATION_MODE": "creation_mode",
-    "CREATION_STEP": "creation_step",
-    "CHAT_HISTORY": "chat_history"
+    "CREATION_STEP": "creation_step"
 }
 
-# Erstellungsschritte für Götter
-CREATION_STEPS = {
-    1: "Zuständigkeitsbereiche und grundlegende Eigenschaften",
-    2: "Symbole und heilige Tiere",
-    3: "Beziehungen zu anderen Göttern",
-    4: "Abschluss der Erstellung"
-}
-
-# Mythologien für das Frontend (wie in app.py erwartet: Dict mit Flag/Name/Beschreibung)
+# Mythologien für das Frontend
 MYTHOLOGIES: Dict[str, Dict[str, str]] = {
     "griechisch": {
         "flag": "🇬🇷",
@@ -40,31 +28,30 @@ MYTHOLOGIES: Dict[str, Dict[str, str]] = {
     "nordisch": {
         "flag": "🇳🇴",
         "name": "Nordisch",
-        "description": "Asen und Wanen, Weltenbaum Yggdrasil (Odin, Thor, Freya)."
+        "description": "Asen und Wanen, Ragnarök (Odin, Thor, Freya)."
     },
     "aegyptisch": {
         "flag": "🇪🇬",
         "name": "Ägyptisch",
-        "description": "Sonnengott Ra, Götter mit Tierköpfen (Isis, Anubis, Thoth)."
+        "description": "Pharaonen-Götter, Afterlife-Konzepte (Ra, Isis, Anubis)."
     },
     "keltisch": {
-        "flag": "🏴",
+        "flag": "🍀",
         "name": "Keltisch",
-        "description": "Naturverbundene Gottheiten und Sagen (Brigid, Cernunnos, Morrígan)."
+        "description": "Druiden-Traditionen, Naturgeister (Brigid, Cernunnos, Morrigan)."
     },
     "hindu": {
         "flag": "🇮🇳",
-        "name": "Hinduistisch",
-        "description": "Trimurti und vielfältige Aspekte (Brahma, Vishnu, Shiva, Ganesha)."
+        "name": "Hindu",
+        "description": "Brahma-Vishnu-Shiva-Trinität, Karma und Reinkarnation."
     },
     "aztekisch": {
         "flag": "🇲🇽",
         "name": "Aztekisch",
-        "description": "Kosmologie Mesoamerikas (Quetzalcoatl, Tlaloc, Tezcatlipoca)."
+        "description": "Mesoamerikanische Sonnengötter, Opferrituale (Quetzalcoatl, Tlaloc)."
     }
 }
 
-# Logging-Konfiguration
 LOGGING_CONFIG = {
     "theogony": {
         "log_file": "logs/theogony.log",
@@ -72,27 +59,3 @@ LOGGING_CONFIG = {
         "level": "INFO"
     }
 }
-
-def get_kubernetes_config() -> Dict[str, Any]:
-    """
-    Lädt Kubernetes-spezifische Konfigurationswerte aus Umgebungsvariablen.
-
-    Diese Funktion ermöglicht es, in der Kubernetes-Umgebung bestimmte
-    Konfigurationswerte zu überschreiben.
-
-    Returns:
-        Dict[str, Any]: Ein Dictionary mit Konfigurationswerten aus Kubernetes
-    """
-    config: Dict[str, Any] = {}
-
-    # Namespace aus Kubernetes-Umgebung
-    namespace = os.getenv("KUBERNETES_NAMESPACE", "webtech-ss2025-simon-elstner")
-    if namespace:
-        config["namespace"] = namespace
-
-    # API-URL direkt aus der Umgebungsvariable, falls vorhanden
-    api_base_url = os.getenv("API_BASE_URL")
-    if api_base_url:
-        config["api_base_url"] = api_base_url
-
-    return config

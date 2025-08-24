@@ -20,14 +20,14 @@ spec:
   - host: "{{ HOST }}"
     http:
       paths:
-      - path: /restapi
+      - path: /restapi(/|$)(.*)
         pathType: Prefix
         backend:
           service:
             name: theogony-backend-service
             port:
               number: 8000
-      - path: /mcp
+      - path: /mcp(/|$)(.*)
         pathType: Prefix
         backend:
           service:

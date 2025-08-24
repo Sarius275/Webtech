@@ -150,13 +150,13 @@ def show_chat_page() -> None:
                                     # Benutzer-ID aus dem aktuellen Token holen
                                     current_user = api.get_current_user(token)
                                     if current_user:
-                                        user_id = UUID(current_user.get("id"))  # String zu UUID konvertieren
+                                        user_id = UUID(current_user.get("id"))
 
                                         # LLM-Antwort über den Backend-Endpunkt generieren
                                         llm_result = api.generate_llm_response(
                                             token,
-                                            user_id,  # Jetzt als UUID
-                                            UUID(current_chat_id),  # String zu UUID konvertieren
+                                            user_id,
+                                            UUID(current_chat_id),
                                             user_message.strip()
                                         )
 

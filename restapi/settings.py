@@ -1,4 +1,5 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
+import os
 
 
 class Settings(BaseSettings):
@@ -22,16 +23,7 @@ class Settings(BaseSettings):
     LLM_MODEL: str = "phi-4-multimodal"
     LLM_API_KEY: str = ""
 
-    API_HOST: str = "0.0.0.0"
-    API_PORT: int = 8000
-
-    WIKIPEDIA_LANGUAGE: str = "de"
-    WIKIPEDIA_USER_AGENT: str = "Theogony/1.0"
-
     MCP_BASE_URL: str = "http://localhost:4200"
-
-    KUBERNETES_NAMESPACE: str = ""
-    HOST: str = ""
 
     @property
     def SQLALCHEMY_DATABASE_URI(self) -> str:
@@ -41,12 +33,14 @@ class Settings(BaseSettings):
             f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_DATABASE}"
         )
 
-    @property
-    def LLM_HEADERS(self) -> dict:
-        """Generiert die Headers für API-Anfragen an das LLM"""
-        return {
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {self.LLM_API_KEY}" if self.LLM_API_KEY else ""
-        }
+
+# Logging-Konfiguration für das REST-Backend
+LOGGING_CONFIG = {
+    "restapi": {
+        "log_file": os.getenv("RESTAPI_LOG_FILE", "logs/restapi.log"),
+        "rotation": os.getenv("RESTAPI_LOG_ROTATION", "10 MB"),
+        "level": os.getenv("RESTAPI_LOG_LEVEL", "INFO"),
+    }
+}
 
 settings = Settings()

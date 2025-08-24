@@ -1,4 +1,4 @@
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 
@@ -34,3 +34,40 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
     if user is None:
         raise credentials_exception
     return user
+
+
+async def get_raw_token(request: Request) -> str:
+    """
+    Extrahiert den rohen JWT-Token aus dem Authorization-Header.
+
+    Worum/Wofür:
+    - Ermöglicht die Weiterleitung des ursprünglichen Tokens an MCP-Services
+    - Notwendig für MCP-Tools, die den Token für Backend-API-Aufrufe benötigen
+
+    :param request: FastAPI Request-Objekt
+    :return: Roher JWT-Token als String
+    :raises HTTPException: Bei fehlendem oder ungültigem Authorization-Header
+    """
+    authorization = request.headers.get("Authorization")
+    if not authorization:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authorization-Header fehlt",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    try:
+        scheme, token = authorization.split()
+        if scheme.lower() != "bearer":
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Ungültiges Authentifizierungsschema",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        return token
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Ungültiger Authorization-Header-Format",
+            headers={"WWW-Authenticate": "Bearer"},
+        )

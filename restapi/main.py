@@ -6,7 +6,8 @@ import os
 from restapi.routes.user_routes import auth_router, user_router
 from restapi.routes.god_routes import router as god_router
 from restapi.routes.chat_routes import router as chat_router, god_router as god_chat_router
-from restapi.config import LOGGING_CONFIG
+from restapi.routes.llm_routes import llm_router
+from restapi.settings import LOGGING_CONFIG
 
 # Zentrale Log-Konfiguration für das REST-API
 # Warum: Einheitliche, rotierende Logfiles für Diagnose/Monitoring über alle Module hinweg
@@ -39,6 +40,7 @@ app.include_router(user_router)
 app.include_router(god_router)
 app.include_router(chat_router)
 app.include_router(god_chat_router)
+app.include_router(llm_router)
 
 @app.get("/health")
 async def health_check():

@@ -58,4 +58,3 @@ def show_login_page() -> None:
                         st.error("Passwörter stimmen nicht überein")
                 else:
                     st.error("Bitte füllen Sie alle Felder aus")
-
