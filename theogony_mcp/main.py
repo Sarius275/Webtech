@@ -10,19 +10,19 @@ from fastmcp import FastMCP, Context
 from pydantic import Field
 from loguru import logger
 
-from mcp.config import (
+from theogony_mcp.config import (
     APP_NAME,
     APP_VERSION,
     APP_DESCRIPTION,
     LOG_LEVEL,
     LOG_FILE
 )
-from mcp.services.backend_api_service import BackendApiService
-from mcp.services.wikipedia_service import WikipediaService
-from mcp.services.dbpedia_service import DbpediaService
-from mcp.tools.god_management_tools import GodManagementTools
-from mcp.tools.chat_management_tools import ChatManagementTools
-from mcp.tools.research_tools import ResearchTools
+from theogony_mcp.services.backend_api_service import BackendApiService
+from theogony_mcp.services.wikipedia_service import WikipediaService
+from theogony_mcp.services.dbpedia_service import DbpediaService
+from theogony_mcp.tools.god_management_tools import GodManagementTools
+from theogony_mcp.tools.chat_management_tools import ChatManagementTools
+from theogony_mcp.tools.research_tools import ResearchTools
 
 logs_directory = os.path.dirname(LOG_FILE)
 if logs_directory and not os.path.exists(logs_directory):

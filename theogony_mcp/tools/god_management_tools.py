@@ -6,9 +6,9 @@ from typing import Dict, Optional, Any, Annotated
 from fastmcp import Context
 from pydantic import Field
 
-from mcp.services.backend_api_service import BackendApiService
-from mcp.services.wikipedia_service import WikipediaService
-from mcp.services.dbpedia_service import DbpediaService
+from theogony_mcp.services.backend_api_service import BackendApiService
+from theogony_mcp.services.wikipedia_service import WikipediaService
+from theogony_mcp.services.dbpedia_service import DbpediaService
 
 
 class GodManagementTools:

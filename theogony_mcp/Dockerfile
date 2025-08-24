@@ -11,7 +11,7 @@ RUN uv venv /app/.venv
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-install-project --no-dev
 
-COPY . /app/mcp
+COPY . /app/theogony_mcp
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
@@ -35,4 +35,4 @@ ENV PYTHONPATH="/app:$PYTHONPATH"
 
 EXPOSE 4200
 
-CMD ["uv", "run", "uvicorn", "mcp.main:app", "--host=0.0.0.0", "--port=4200"]
+CMD ["uv", "run", "uvicorn", "theogony_mcp.main:app", "--host=0.0.0.0", "--port=4200"]

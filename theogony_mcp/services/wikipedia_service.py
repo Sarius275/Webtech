@@ -7,7 +7,7 @@ import wikipedia
 from typing import Optional, List, Dict, Any
 from loguru import logger
 
-from mcp.config import WIKIPEDIA_LANGUAGE, WIKIPEDIA_SENTENCES
+from theogony_mcp.config import WIKIPEDIA_LANGUAGE, WIKIPEDIA_SENTENCES
 
 
 class WikipediaService:
