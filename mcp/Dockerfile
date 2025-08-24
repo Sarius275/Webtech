@@ -23,7 +23,7 @@ WORKDIR /app
 COPY --from=builder /app /app
 
 RUN addgroup -S app && adduser -S app -G app \
- && mkdir -p /app/mcp/logs \
+ && mkdir -p /app/logs \
  && chown -R app:app /app
 
 USER app
@@ -31,6 +31,7 @@ USER app
 ENV PATH="/app/.venv/bin:$PATH"
 ENV UV_COMPILE_BYTECODE=1
 ENV UV_LINK_MODE=copy
+ENV PYTHONPATH="/app:$PYTHONPATH"
 
 EXPOSE 4200
 

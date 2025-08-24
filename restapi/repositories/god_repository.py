@@ -200,3 +200,4 @@ class GodRepository(Repository):
             God.mythology == mythology,
             God.user_id == user_id
         ).all()
+

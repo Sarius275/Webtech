@@ -3,10 +3,9 @@ Chat-Seite mit LLM-Integration via MCP-Server.
 
 Warum/Wofür: Kapselt den kompletten Chat-Flow (Auswahl, Anzeige, Versand, LLM-Antwort).
 """
-import asyncio
-
 import streamlit as st
 from loguru import logger
+from uuid import UUID
 
 from theogony.config import SESSION_KEYS
 from theogony.services import api
@@ -148,26 +147,29 @@ def show_chat_page() -> None:
                         if sent_message:
                             with st.spinner(f"{current_god['name']} denkt nach..."):
                                 try:
-                                    current_messages = api.get_chat_messages(token, current_chat_id) or []
-                                    loop = asyncio.new_event_loop()
-                                    asyncio.set_event_loop(loop)
-                                    llm_result = loop.run_until_complete(
-                                        llm_client.generate_god_response(
+                                    # Benutzer-ID aus dem aktuellen Token holen
+                                    current_user = api.get_current_user(token)
+                                    if current_user:
+                                        user_id = UUID(current_user.get("id"))  # String zu UUID konvertieren
+
+                                        # LLM-Antwort über den Backend-Endpunkt generieren
+                                        llm_result = api.generate_llm_response(
                                             token,
-                                            current_god_id,
-                                            current_chat_id,
-                                            user_message.strip(),
-                                            current_messages,
+                                            user_id,  # Jetzt als UUID
+                                            UUID(current_chat_id),  # String zu UUID konvertieren
+                                            user_message.strip()
                                         )
-                                    )
-                                    loop.close()
-                                    if llm_result.get("success"):
-                                        st.success(f"{current_god['name']} hat geantwortet!")
-                                        st.rerun()
+
+                                        if llm_result.get("success"):
+                                            st.success(f"{current_god['name']} hat geantwortet!")
+                                            st.rerun()
+                                        else:
+                                            st.error(
+                                                f"Fehler bei der Antwort-Generierung: {llm_result.get('error', 'Unbekannter Fehler')}"
+                                            )
                                     else:
-                                        st.error(
-                                            f"Fehler bei der Antwort-Generierung: {llm_result.get('error', 'Unbekannter Fehler')}"
-                                        )
+                                        st.error("Fehler beim Abrufen der Benutzerinformationen!")
+
                                 except Exception as llm_error:
                                     logger.exception(f"LLM-Fehler: {llm_error}")
                                     st.error(f"Fehler bei der KI-Antwort: {llm_error}")

@@ -1,12 +1,13 @@
 """
 Götter-Übersicht und Erstellungsfluss.
 
-Warum/Wofür: Verwaltung der Götter inkl. mehrstufiger Erstellung.
+Warum/Wofür: Verwaltung der Götter inkl. mehrstufiger Erstellung und LLM-Integration.
 """
 import streamlit as st
+from uuid import UUID
 
 from theogony.config import SESSION_KEYS, MYTHOLOGIES
-from theogony.services.api import get_user_gods, delete_god, create_god
+from theogony.services.api import get_user_gods, delete_god, create_god, create_god_with_llm, enhance_god_with_llm, get_current_user
 
 KEY_USER_TOKEN = SESSION_KEYS["USER_TOKEN"]
 KEY_SELECTED_GOD = SESSION_KEYS["SELECTED_GOD"]
@@ -38,6 +39,34 @@ def show_gods_page() -> None:
                         st.write(f"**Persönlichkeit:** {god['personality']}")
                     if god.get('powers'):
                         st.write(f"**Kräfte:** {god['powers']}")
+
+                    # LLM-Verbesserungs-Interface
+                    with st.form(f"enhance_god_{god['id']}"):
+                        st.write("**🤖 KI-Verbesserung:**")
+                        enhancement_request = st.text_area(
+                            "Was soll verbessert werden?",
+                            placeholder="z.B. 'Füge mehr Details zur Hintergrundgeschichte hinzu' oder 'Verbessere die Persönlichkeitsbeschreibung'",
+                            key=f"enhancement_{god['id']}"
+                        )
+                        if st.form_submit_button("✨ Mit KI verbessern", type="secondary"):
+                            if enhancement_request.strip():
+                                with st.spinner("KI verbessert den Gott..."):
+                                    current_user = get_current_user(token)
+                                    if current_user:
+                                        result = enhance_god_with_llm(
+                                            token,
+                                            UUID(current_user['id']),  # String zu UUID konvertieren
+                                            UUID(god['id']),           # String zu UUID konvertieren
+                                            enhancement_request
+                                        )
+                                        if result.get("success"):
+                                            st.success("Gott erfolgreich verbessert!")
+                                            st.rerun()
+                                        else:
+                                            st.error(f"Fehler: {result.get('error', 'Unbekannter Fehler')}")
+                            else:
+                                st.warning("Bitte geben Sie an, was verbessert werden soll.")
+
                 with col2:
                     if st.button("🗑️ Löschen", key=f"delete_{god['id']}"):
                         if delete_god(token, god['id']):
@@ -52,15 +81,104 @@ def show_gods_page() -> None:
         st.info("Sie haben noch keine Götter erstellt.")
         st.write("Erschaffen Sie Ihren ersten mythologischen Gott!")
 
-    if st.button("➕ Neuen Gott erstellen", type="primary"):
-        st.session_state[KEY_CREATION_MODE] = True
-        st.session_state[KEY_CREATION_STEP] = 1
-        st.rerun()
+    col1, col2 = st.columns(2)
+    with col1:
+        if st.button("➕ Gott manuell erstellen"):
+            st.session_state[KEY_CREATION_MODE] = True
+            st.session_state[KEY_CREATION_STEP] = 1
+            st.session_state["creation_type"] = "manual"
+            st.rerun()
+    with col2:
+        if st.button("🤖 Gott mit KI erstellen", type="primary"):
+            st.session_state[KEY_CREATION_MODE] = True
+            st.session_state[KEY_CREATION_STEP] = 1
+            st.session_state["creation_type"] = "llm"
+            st.rerun()
 
 
 def show_god_creation() -> None:
     """Mehrstufiger Erstellungsfluss für einen neuen Gott."""
-    st.subheader("🏛️ Neuen Gott erstellen")
+    creation_type = st.session_state.get("creation_type", "manual")
+
+    if creation_type == "llm":
+        show_llm_god_creation()
+    else:
+        show_manual_god_creation()
+
+
+def show_llm_god_creation() -> None:
+    """LLM-gestützte Götter-Erstellung."""
+    st.subheader("🤖 Neuen Gott mit KI erstellen")
+    st.info("Die KI wird Ihren Gott basierend auf Ihren Eingaben vollständig ausarbeiten und dabei Wikipedia-Recherche für authentische mythologische Details nutzen.")
+
+    step = st.session_state.get(KEY_CREATION_STEP, 1)
+
+    if step == 1:
+        st.write("### Schritt 1: Grundkonzept")
+
+        with st.form("llm_god_creation"):
+            mythology = st.selectbox(
+                "Mythologie:",
+                list(MYTHOLOGIES.keys()),
+                format_func=lambda x: f"{MYTHOLOGIES[x]['flag']} {MYTHOLOGIES[x]['name']}",
+                key="llm_mythology_select",
+            )
+
+            if mythology:
+                myth_info = MYTHOLOGIES[mythology]
+                st.info(f"**{myth_info['name']}:** {myth_info['description']}")
+
+            basic_concept = st.text_area(
+                "Grundkonzept/Idee für Ihren Gott:",
+                placeholder="z.B. 'Ein Gott des Sturms und der Seefahrt' oder 'Eine Göttin der Heilkunst und Träume'",
+                help="Beschreiben Sie in wenigen Worten, was für einen Gott Sie sich vorstellen."
+            )
+
+            domain = st.text_input(
+                "Zuständigkeitsbereich:",
+                placeholder="z.B. Sturm und Meer, Heilung und Träume, Krieg und Ehre..."
+            )
+
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.form_submit_button("❌ Abbrechen"):
+                    st.session_state[KEY_CREATION_MODE] = False
+                    st.session_state[KEY_CREATION_STEP] = 1
+                    if "creation_type" in st.session_state:
+                        del st.session_state["creation_type"]
+                    st.rerun()
+            with col2:
+                if st.form_submit_button("🤖 KI-Gott erstellen", type="primary", disabled=not (mythology and basic_concept and domain)):
+                    token = st.session_state.get(KEY_USER_TOKEN)
+                    current_user = get_current_user(token)
+
+                    if current_user:
+                        with st.spinner("KI erstellt Ihren Gott... Dies kann einen Moment dauern."):
+                            result = create_god_with_llm(
+                                token,
+                                UUID(current_user['id']),  # String zu UUID konvertieren
+                                basic_concept,
+                                mythology,
+                                domain
+                            )
+
+                            if result.get("success"):
+                                st.success("🎉 Ihr Gott wurde erfolgreich von der KI erstellt!")
+                                st.balloons()
+                                st.session_state[KEY_CREATION_MODE] = False
+                                st.session_state[KEY_CREATION_STEP] = 1
+                                if "creation_type" in st.session_state:
+                                    del st.session_state["creation_type"]
+                                st.rerun()
+                            else:
+                                st.error(f"❌ Fehler bei der KI-Erstellung: {result.get('error', 'Unbekannter Fehler')}")
+                    else:
+                        st.error("Fehler beim Abrufen der Benutzerinformationen!")
+
+
+def show_manual_god_creation() -> None:
+    """Manuelle Götter-Erstellung (bestehender 3-Schritt-Prozess)."""
+    st.subheader("🏛️ Neuen Gott manuell erstellen")
     step = st.session_state.get(KEY_CREATION_STEP, 1)
     if step == 1:
         show_god_creation_step1()

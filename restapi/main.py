@@ -21,11 +21,10 @@ logger.add(log_file, rotation=rotation, level=level, enqueue=True, backtrace=Tru
 app = FastAPI(
     title="Theogony API",
     description="Backend API für die Theogony-Anwendung zur Erstellung und Interaktion mit mythologischen Göttern",
-    version="0.1.0"
+    version="0.1.0",
+    root_path="/restapi"
 )
 
-# CORS aktivieren
-# Warum: Frontend (Streamlit) und Backend laufen in der Regel auf unterschiedlichen Hosts/Ports
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -34,7 +33,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Routen registrieren (explizit gehalten, um Feature-Grenzen klar zu zeigen)
+# Routen registrieren
 app.include_router(auth_router)
 app.include_router(user_router)
 app.include_router(god_router)

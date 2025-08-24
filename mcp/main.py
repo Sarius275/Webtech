@@ -24,7 +24,6 @@ from mcp.tools.god_management_tools import GodManagementTools
 from mcp.tools.chat_management_tools import ChatManagementTools
 from mcp.tools.research_tools import ResearchTools
 
-# Logging-Konfiguration mit Loguru
 logs_directory = os.path.dirname(LOG_FILE)
 if logs_directory and not os.path.exists(logs_directory):
     os.makedirs(logs_directory, exist_ok=True)
@@ -456,3 +455,4 @@ if __name__ == "__main__":
 
 # Server als ASGI-Anwendung bereitstellen für uvicorn
 app = mcp_server.http_app()
+app.root_path = "/mcp"
