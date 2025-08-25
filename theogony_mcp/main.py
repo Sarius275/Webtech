@@ -448,11 +448,12 @@ if __name__ == "__main__":
 
     # Server starten
     mcp_server.run(
-        transport="http",
+        transport="streamable-http",
         host="0.0.0.0",
         port=4200,
     )
 
 # Server als ASGI-Anwendung bereitstellen für uvicorn
-app = mcp_server.http_app()
-app.root_path = "/mcp"
+app = mcp_server.http_app(
+    transport="streamable-http",
+)

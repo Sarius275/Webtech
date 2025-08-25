@@ -3,8 +3,8 @@ Konfiguration für den MCP Server.
 """
 import os
 
-APP_NAME = os.getenv("APP_NAME", "theogony-mcp-server")
-APP_VERSION = os.getenv("APP_VERSION", "0.1.0")
+APP_NAME = os.getenv("APP_NAME", "Theogony MCP Server")
+APP_VERSION = os.getenv("APP_VERSION", "1.0.0")
 APP_DESCRIPTION = """
 MCP Server für die Theogony-Anwendung.
 Ermöglicht LLM-Tool-Aufrufe für:
