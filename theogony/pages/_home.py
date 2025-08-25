@@ -12,7 +12,7 @@ KEY_CREATION_STEP = SESSION_KEYS["CREATION_STEP"]
 
 def show_home_page() -> None:
     """Rendern der Startseite."""
-    st.title("🏛️ Willkommen bei Theogony")
+    st.title("Willkommen bei Theogony")
     st.write("Erstellen Sie Ihre eigenen mythologischen Götter und interagieren Sie mit ihnen!")
 
     col1, col2 = st.columns(2)

@@ -20,7 +20,7 @@ def show_login_page() -> None:
         st.info("🏠 Nutzen Sie die Navigation links, um die Anwendung zu verwenden.")
         return
 
-    st.title("🏛️ Theogony - Willkommen")
+    st.title("Theogony - Willkommen")
     st.write("Erstellen Sie mythologische Götter und chatten Sie mit ihnen!")
 
     st.write("---")

@@ -61,7 +61,7 @@ def run_app() -> None:
         return
 
     # Sidebar und Navigation
-    st.sidebar.title("🏛️ Theogony")
+    st.sidebar.title("Theogony")
     st.sidebar.write(f"Willkommen, **{user_info['username']}**!")
     st.sidebar.markdown("---")
 
