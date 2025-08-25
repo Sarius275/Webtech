@@ -34,10 +34,22 @@ KEY_USER_TOKEN = SESSION_KEYS["USER_TOKEN"]
 
 def run_app() -> None:
     """Haupteinstieg: Auth-Check, Sidebar und Seiten-Routing."""
+    query_params = st.query_params
+    if query_params.get("page") == "how-to":
+        show_how_to_use()
+        return
+
     token = st.session_state.get(KEY_USER_TOKEN)
 
     if not token:
-        show_login_page()
+        col1, col2 = st.columns([3, 1])
+        with col1:
+            show_login_page()
+        with col2:
+            st.write("### ❓ Hilfe benötigt?")
+            if st.button("📖 How-to-Use anzeigen", type="secondary"):
+                st.query_params["page"] = "how-to"
+                st.rerun()
         return
 
     user_info = api.get_current_user(token)
@@ -60,6 +72,9 @@ def run_app() -> None:
     if st.sidebar.button("Abmelden"):
         if KEY_USER_TOKEN in st.session_state:
             del st.session_state[KEY_USER_TOKEN]
+        # Reset query params when logging out
+        if "page" in st.query_params:
+            del st.query_params["page"]
         st.rerun()
 
     if page == "🏠 Startseite":
