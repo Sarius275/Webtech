@@ -5,6 +5,9 @@ Warum/Wofür: Anleitung für Nutzer, getrennt von der Hauptlogik.
 """
 import streamlit as st
 
+# Diese Seite ist für ALLE zugänglich - keine Login-Prüfung!
+st.set_page_config(page_title="📚 Anleitung", page_icon="📚")
+
 
 def show_how_to_use() -> None:
     """Rendern der How-to-Use Anleitung."""
@@ -92,3 +95,10 @@ def show_how_to_use() -> None:
         st.write("- **Chat-Historie:** Alle Nachrichten werden gespeichert")
         st.write("- **KI-Integration:** Intelligente, kontextuelle Antworten")
         st.write("- **Echtzeit:** Sofortige Antworten des Gottes")
+
+
+# Hauptfunktion für diese Seite
+if __name__ == "__main__":
+    show_how_to_use()
+else:
+    show_how_to_use()

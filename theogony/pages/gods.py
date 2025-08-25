@@ -14,6 +14,23 @@ KEY_SELECTED_GOD = SESSION_KEYS["SELECTED_GOD"]
 KEY_CREATION_MODE = SESSION_KEYS["CREATION_MODE"]
 KEY_CREATION_STEP = SESSION_KEYS["CREATION_STEP"]
 
+# Konfiguriere die Seite
+st.set_page_config(page_title="⚡ Meine Götter", page_icon="⚡")
+
+
+def check_authentication():
+    """Prüft ob der Benutzer angemeldet ist."""
+    token = st.session_state.get(KEY_USER_TOKEN)
+    if not token:
+        st.warning("🔐 **Anmeldung erforderlich**")
+        st.write("Sie müssen sich anmelden, um Ihre Götter zu verwalten.")
+        st.info("💡 Gehen Sie zur Hauptseite, um sich anzumelden oder zu registrieren.")
+
+        if st.button("🏠 Zur Hauptseite", type="primary"):
+            st.switch_page("app.py")
+        return False
+    return True
+
 
 def show_gods_page() -> None:
     """Rendern der Götter-Übersicht oder des Erstellungsflusses."""
@@ -307,3 +324,10 @@ def show_llm_god_creation() -> None:
                                 st.error(f"❌ Fehler bei der KI-Erstellung: {result.get('error', 'Unbekannter Fehler')}")
                     else:
                         st.error("Fehler beim Abrufen der Benutzerinformationen!")
+
+
+# Hauptfunktion für diese Seite
+if not check_authentication():
+    st.stop()
+else:
+    show_gods_page()
