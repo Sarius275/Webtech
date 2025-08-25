@@ -23,7 +23,7 @@ def check_authentication():
         st.info("💡 Gehen Sie zur Hauptseite, um sich anzumelden oder zu registrieren.")
 
         if st.button("🏠 Zur Hauptseite", type="primary"):
-            st.switch_page("app.py")
+            st.switch_page("home.py")
         return False, None
 
     # Lade Benutzerinformationen
@@ -32,7 +32,7 @@ def check_authentication():
         st.error("❌ Fehler beim Laden der Benutzerinformationen.")
         st.info("Bitte melden Sie sich erneut an.")
         if st.button("🏠 Zur Hauptseite", type="primary"):
-            st.switch_page("app.py")
+            st.switch_page("home.py")
         return False, None
 
     return True, user_info
@@ -48,7 +48,7 @@ def show_account_page(user_info: Dict[str, Any] = None) -> None:
         st.info("💡 Gehen Sie zur Hauptseite, um sich anzumelden oder zu registrieren.")
 
         if st.button("🏠 Zur Hauptseite", type="primary"):
-            st.switch_page("app.py")
+            st.switch_page("home.py")
         return
 
     # Wenn user_info nicht übergeben wurde, lade es
@@ -59,7 +59,7 @@ def show_account_page(user_info: Dict[str, Any] = None) -> None:
             st.error("❌ Fehler beim Laden der Benutzerinformationen.")
             st.info("Bitte melden Sie sich erneut an.")
             if st.button("🏠 Zur Hauptseite", type="primary"):
-                st.switch_page("app.py")
+                st.switch_page("home.py")
             return
 
     st.title("👤 Account-Verwaltung")

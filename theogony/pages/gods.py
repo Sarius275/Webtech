@@ -27,7 +27,7 @@ def check_authentication():
         st.info("💡 Gehen Sie zur Hauptseite, um sich anzumelden oder zu registrieren.")
 
         if st.button("🏠 Zur Hauptseite", type="primary"):
-            st.switch_page("app.py")
+            st.switch_page("home.py")
         return False
     return True
 
@@ -42,7 +42,7 @@ def show_gods_page() -> None:
         st.info("💡 Gehen Sie zur Hauptseite, um sich anzumelden oder zu registrieren.")
 
         if st.button("🏠 Zur Hauptseite", type="primary"):
-            st.switch_page("app.py")
+            st.switch_page("home.py")
         return
 
     st.title("⚡ Meine Götter")
