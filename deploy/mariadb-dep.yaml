@@ -7,11 +7,13 @@ metadata:
     component: database
 spec:
   replicas: 1
+  strategy:
+    type: RollingUpdate
+    maxUnavailable: 0
+    maxSurge: 1
   selector:
     matchLabels:
       app: theogony-mariadb
-  strategy:
-    type: Recreate
   template:
     metadata:
       labels:

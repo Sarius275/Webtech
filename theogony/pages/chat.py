@@ -65,23 +65,61 @@ def show_chat_page() -> None:
                     selected_chat = next(c for c in god_specific_chats if c["title"] == selected_chat_title)
                     st.session_state["current_chat_id"] = selected_chat["id"]
                     st.session_state["current_god_id"] = selected_god["id"]
-                else:
-                    with st.form("create_new_chat"):
-                        new_chat_title = st.text_input(
-                            "Chat-Titel:",
-                            placeholder=f"Gespräch mit {selected_god['name']}",
-                            value=f"Gespräch mit {selected_god['name']}",
-                        )
-                        if st.form_submit_button("💬 Chat erstellen"):
-                            if new_chat_title:
-                                new_chat = api.create_chat(token, selected_god["id"], new_chat_title)
-                                if new_chat:
-                                    st.session_state["current_chat_id"] = new_chat["id"]
-                                    st.session_state["current_god_id"] = selected_god["id"]
-                                    st.success("Chat erstellt!")
+
+                    # Chat-Verwaltungsoptionen
+                    st.write("**Chat-Verwaltung:**")
+                    col_rename, col_delete = st.columns(2)
+
+                    with col_rename:
+                        if st.button("✏️ Umbenennen", key=f"rename_chat_{selected_chat['id']}"):
+                            st.session_state[f"renaming_chat_{selected_chat['id']}"] = True
+                            st.rerun()
+
+                    with col_delete:
+                        if st.button("🗑️ Löschen", key=f"delete_chat_{selected_chat['id']}"):
+                            if st.session_state.get(f"confirm_delete_chat_{selected_chat['id']}", False):
+                                if api.delete_chat(token, UUID(selected_chat['id'])):
+                                    st.success("Chat gelöscht!")
+                                    # Chat-Auswahl zurücksetzen
+                                    if "current_chat_id" in st.session_state:
+                                        del st.session_state["current_chat_id"]
+                                    if f"confirm_delete_chat_{selected_chat['id']}" in st.session_state:
+                                        del st.session_state[f"confirm_delete_chat_{selected_chat['id']}"]
                                     st.rerun()
                                 else:
-                                    st.error("Fehler beim Erstellen des Chats!")
+                                    st.error("Fehler beim Löschen des Chats!")
+                            else:
+                                st.session_state[f"confirm_delete_chat_{selected_chat['id']}"] = True
+                                st.warning("⚠️ Chat wirklich löschen? Klicken Sie erneut zum Bestätigen.")
+                                st.rerun()
+
+                    # Umbenennen-Dialog
+                    if st.session_state.get(f"renaming_chat_{selected_chat['id']}", False):
+                        with st.form(f"rename_chat_form_{selected_chat['id']}"):
+                            st.write("**Chat umbenennen:**")
+                            new_title = st.text_input(
+                                "Neuer Titel:",
+                                value=selected_chat['title'],
+                                key=f"new_title_{selected_chat['id']}"
+                            )
+
+                            col_save, col_cancel = st.columns(2)
+                            with col_cancel:
+                                if st.form_submit_button("❌ Abbrechen"):
+                                    st.session_state[f"renaming_chat_{selected_chat['id']}"] = False
+                                    st.rerun()
+
+                            with col_save:
+                                if st.form_submit_button("💾 Speichern"):
+                                    if new_title.strip():
+                                        if api.update_chat_title(token, UUID(selected_chat['id']), new_title.strip()):
+                                            st.success("Chat umbenannt!")
+                                            st.session_state[f"renaming_chat_{selected_chat['id']}"] = False
+                                            st.rerun()
+                                        else:
+                                            st.error("Fehler beim Umbenennen!")
+                                    else:
+                                        st.error("Titel darf nicht leer sein!")
             else:
                 with st.form("create_first_chat"):
                     st.write("Erstellen Sie Ihren ersten Chat mit diesem Gott:")

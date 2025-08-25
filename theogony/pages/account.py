@@ -37,12 +37,70 @@ def show_account_page(user_info: Dict[str, Any]) -> None:
     st.write("---")
     st.subheader("⚙️ Account-Aktionen")
 
-    col1, col2 = st.columns(2)
-    with col1:
-        st.write("**Passwort ändern**")
-        st.write("Derzeit nicht verfügbar. Kontaktieren Sie den Administrator.")
-    with col2:
-        st.write("**Account löschen**")
+    # Tabs für verschiedene Account-Aktionen
+    tab1, tab2, tab3 = st.tabs(["🔐 Passwort ändern", "✏️ Profil bearbeiten", "🗑️ Account löschen"])
+
+    with tab1:
+        st.write("### Passwort ändern")
+        with st.form("change_password_form"):
+            current_password = st.text_input("Aktuelles Passwort:", type="password")
+            new_password = st.text_input("Neues Passwort:", type="password")
+            confirm_password = st.text_input("Neues Passwort bestätigen:", type="password")
+
+            if st.form_submit_button("🔐 Passwort ändern", type="primary"):
+                if current_password and new_password and confirm_password:
+                    if new_password == confirm_password:
+                        if len(new_password) >= 8:
+                            if api.change_password(token, current_password, new_password):
+                                st.success("✅ Passwort erfolgreich geändert!")
+                            else:
+                                st.error("❌ Fehler beim Ändern des Passworts. Prüfen Sie Ihr aktuelles Passwort.")
+                        else:
+                            st.error("Das neue Passwort muss mindestens 8 Zeichen lang sein.")
+                    else:
+                        st.error("Die neuen Passwörter stimmen nicht überein.")
+                else:
+                    st.error("Bitte füllen Sie alle Felder aus.")
+
+    with tab2:
+        st.write("### Profil bearbeiten")
+        with st.form("edit_profile_form"):
+            new_username = st.text_input("Benutzername:", value=user_info['username'])
+            new_email = st.text_input(
+                "E-Mail (optional):",
+                value=user_info.get('email', ''),
+                placeholder="ihre.email@beispiel.de"
+            )
+
+            if st.form_submit_button("💾 Profil speichern", type="primary"):
+                if new_username.strip():
+                    if len(new_username.strip()) >= 3:
+                        # Nur aktualisieren wenn sich etwas geändert hat
+                        username_changed = new_username.strip() != user_info['username']
+                        email_changed = new_email.strip() != user_info.get('email', '')
+
+                        if username_changed or email_changed:
+                            if api.update_user_profile(
+                                token,
+                                new_username.strip() if username_changed else None,
+                                new_email.strip() if email_changed and new_email.strip() else None
+                            ):
+                                st.success("✅ Profil erfolgreich aktualisiert!")
+                                st.info("Laden Sie die Seite neu, um die Änderungen zu sehen.")
+                            else:
+                                st.error("❌ Fehler beim Aktualisieren des Profils. Benutzername möglicherweise bereits vergeben.")
+                        else:
+                            st.info("Keine Änderungen vorgenommen.")
+                    else:
+                        st.error("Benutzername muss mindestens 3 Zeichen lang sein.")
+                else:
+                    st.error("Benutzername darf nicht leer sein.")
+
+    with tab3:
+        st.write("### Account löschen")
+        st.warning("⚠️ **Achtung:** Diese Aktion kann nicht rückgängig gemacht werden!")
+        st.write("Alle Ihre Götter, Chats und Nachrichten werden dauerhaft gelöscht.")
+
         if st.button("🗑️ Account dauerhaft löschen", type="secondary"):
             st.session_state["show_delete_confirmation"] = True
 
