@@ -16,8 +16,8 @@ Ermöglicht LLM-Tool-Aufrufe für:
 
 API_BASE_URL = os.getenv("API_BASE_URL", "http://theogony-backend-service:8000").rstrip("/")
 
-LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
-LOG_FILE = os.getenv("LOG_FILE", "logs/mcp.log")
+LOG_LEVEL = "INFO"
+LOG_FILE = "logs/mcp.log"
 
 WIKIPEDIA_LANGUAGE = os.getenv("WIKIPEDIA_LANGUAGE", "de")
 WIKIPEDIA_SENTENCES = int(os.getenv("WIKIPEDIA_SENTENCES", "3"))

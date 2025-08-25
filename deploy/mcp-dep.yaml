@@ -27,8 +27,16 @@ spec:
           env:
             - name: API_BASE_URL
               value: "http://theogony-backend-service:8000"
-            - name: LLM_API_URL
-              value: "{{ LLM_API_URL }}"
+            - name: HTTP_TIMEOUT
+              value: "{{ HTTP_TIMEOUT }}"
+            - name: DBPEDIA_SPARQL_ENDPOINT
+              value: "{{ DBPEDIA_SPARQL_ENDPOINT }}"
+            - name: DBPEDIA_MAX_RESULTS
+              value: "{{ DBPEDIA_MAX_RESULTS }}"
+            - name: WIKIPEDIA_LANGUAGE
+              value: "{{ WIKIPEDIA_LANGUAGE }}"
+            - name: WIKIPEDIA_SENTENCES
+              value: "{{ WIKIPEDIA_SENTENCES }}"
           resources:
             requests:
               memory: "128Mi"
