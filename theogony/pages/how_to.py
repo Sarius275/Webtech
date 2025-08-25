@@ -5,8 +5,7 @@ Warum/Wofür: Anleitung für Nutzer, getrennt von der Hauptlogik.
 """
 import streamlit as st
 
-# Diese Seite ist für ALLE zugänglich - keine Login-Prüfung!
-st.set_page_config(page_title="📚 Anleitung", page_icon="📚")
+st.set_page_config(page_title="📖 Theogony Anleitung", page_icon="📖")
 
 
 def show_how_to_use() -> None:
