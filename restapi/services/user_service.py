@@ -1,4 +1,5 @@
-from typing import Optional
+from datetime import timedelta
+from typing import Optional, Dict
 from uuid import UUID
 
 from loguru import logger
@@ -227,64 +228,51 @@ class UserService:
         """
         Authentifiziert einen Benutzer per Benutzername/Passwort.
 
-        Warum hier und nicht im Router:
-        - Trennt Transport (HTTP) von Fachlogik (Auth)
-        - Erleichtert Tests und Wiederverwendung
-
-        Args:
-            username: Benutzername
-            password: Passwort
-
         Returns:
-            Optional[UserResponseModel]: Der authentifizierte Benutzer oder None bei ungültigen Credentials
+            Optional[UserResponseModel]: Der authentifizierte Benutzer oder None
         """
         try:
-            user = self.user_repo.authenticate_user(username, password)
-            if user is None:
+            user_entity = self.user_repo.authenticate_user(username, password)
+            if not user_entity:
                 logger.debug(f"Authentifizierung fehlgeschlagen für Benutzername '{username}'")
                 return None
 
             logger.info(f"User '{username}' erfolgreich authentifiziert")
-            return UserResponseModel.from_entity(user)
+            return UserResponseModel.from_entity(user_entity)
 
-        except Exception as authentication_exception:
-            logger.warning(f"Fehler bei Authentifizierung für '{username}': {authentication_exception}")
+        except Exception as auth_exception:
+            logger.warning(f"Fehler bei Authentifizierung für '{username}': {auth_exception}")
             return None
 
-    def login_user(self, username: str, password: str, token_expire_minutes: int = 30) -> Optional[dict]:
+    def login_user(self, username: str, password: str, token_expire_minutes: int = 30) -> Optional[Dict]:
         """
-        Vollständiger Login-Prozess: Authentifizierung und JWT-Erstellung.
-
-        Args:
-            username: Benutzername
-            password: Passwort
-            token_expire_minutes: Token-Ablaufzeit in Minuten
+        Vollständiger Login-Prozess: Authentifizierung + JWT-Erstellung.
 
         Returns:
-            Optional[dict]: Login-Daten mit Token und User-Info oder None bei Fehler
+            Dict mit UserResponseModel + Token-Daten oder None bei Fehler
         """
-        try:
-            user_entity = self.user_repo.authenticate_user(username, password)
-            if user_entity is None:
-                logger.debug(f"Login fehlgeschlagen für Benutzername '{username}'")
-                return None
+        user_entity = self.user_repo.authenticate_user(username, password)
+        if not user_entity:
+            logger.debug(f"Login fehlgeschlagen für Benutzername '{username}'")
+            return None
 
-            from datetime import timedelta
+        try:
+            # Token erstellen
             access_token_expires = timedelta(minutes=token_expire_minutes)
             access_token = user_entity.create_access_token(
-                data={"sub": user_entity.id},
+                data={"sub": str(user_entity.id)},
                 expires_delta=access_token_expires
             )
 
-            user_response = UserResponseModel.from_entity(user_entity)
+            user_model = UserResponseModel.from_entity(user_entity)
 
             logger.info(f"User '{username}' erfolgreich eingeloggt")
 
             return {
+                "user": user_model,
                 "access_token": access_token,
                 "token_type": "bearer",
-                "expires_in": token_expire_minutes * 60,
-                "user": user_response
+                "expires_in": token_expire_minutes * 60
             }
 
         except Exception as login_exception:
