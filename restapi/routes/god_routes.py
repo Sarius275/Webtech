@@ -13,7 +13,7 @@ from restapi.models.god import (
     GodUpdateRequestModel,
     GodResponseModel
 )
-from restapi.models.user.user import User
+from restapi.models import User
 
 router = get_god_router()
 

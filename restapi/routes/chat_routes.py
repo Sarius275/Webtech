@@ -9,7 +9,7 @@ from restapi.models.chat import (
     ChatResponseModel,
     ChatMessageResponseModel
 )
-from restapi.models.user.user import User
+from restapi.models import User
 from restapi.routes.auth import get_current_user
 from restapi.routes.dependencies import get_chat_service
 from restapi.routes.exceptions import EntityNotFoundError, handle_repository_error

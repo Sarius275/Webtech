@@ -9,7 +9,7 @@ from restapi.routes.dependencies import get_chat_service, get_god_service, get_l
 from restapi.models.chat import ChatMessageCreateRequestModel
 from restapi.routes.exceptions import EntityNotFoundError
 from restapi.routes.auth import get_current_user, get_raw_token
-from restapi.models.user.user import User
+from restapi.models import User
 
 
 class LlmRequestModel(BaseModel):
