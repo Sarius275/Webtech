@@ -238,18 +238,12 @@ def get_chats_with_god(token: str, god_id: UUID) -> Optional[List[Dict[str, Any]
         return None
 
 
-def generate_llm_response(token: str, user_id: UUID, chat_id: UUID, user_message: str) -> Dict[str, Any]:
+def generate_llm_response(token: str, user_id: UUID, chat_id: UUID, user_message: str):
     """
-    Generiert eine LLM-Antwort über den Backend-Endpunkt.
+    Generiert eine LLM-Antwort über den Backend-Endpunkt und streamt sie direkt.
 
-    Args:
-        token: JWT-Token für Authentifizierung
-        user_id: UUID des Benutzers
-        chat_id: UUID des Chats
-        user_message: Nachricht des Benutzers
-
-    Returns:
-        Dict mit 'success' (bool) und entweder 'reply' oder 'error'
+    Yields:
+        Teilweise Antwortstrings (Chunks), sobald sie vom Server kommen.
     """
     try:
         payload = {
@@ -257,29 +251,29 @@ def generate_llm_response(token: str, user_id: UUID, chat_id: UUID, user_message
             "chat_id": chat_id,
             "user_message": user_message
         }
-        response = _post_json(
+        with requests.post(
             f"{cfg.API_BASE_URL}/api/v1/llm/chat/generate",
-            payload,
-            {"Authorization": f"Bearer {token}"},
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            data=json.dumps(payload, cls=UUIDEncoder),
+            stream=True,
             timeout=60
-        )
+        ) as response:
+            if response.status_code != 200:
+                try:
+                    error_detail = response.json().get("detail", f"HTTP {response.status_code}")
+                except:
+                    error_detail = f"HTTP {response.status_code}"
+                yield f"ERROR:{error_detail}"
+                return
 
-        if response.status_code == 200:
-            data = response.json()
-            logger.info("LLM-Chat-Antwort erfolgreich generiert")
-            return {"success": True, "reply": data.get("reply", "")}
-        else:
-            error_msg = f"HTTP {response.status_code}"
-            try:
-                error_detail = response.json().get("detail", error_msg)
-            except:
-                error_detail = error_msg
-            logger.warning(f"LLM-Chat-Anfrage fehlgeschlagen: {error_detail}")
-            return {"success": False, "error": error_detail}
+            for line in response.iter_lines(decode_unicode=True):
+                if line:
+                    yield line
 
     except Exception as exc:
         logger.exception(f"Fehler bei LLM-Chat-Anfrage: {exc}")
-        return {"success": False, "error": str(exc)}
+        yield f"ERROR:{exc}"
+
 
 
 def create_god_with_llm(token: str, basic_concept: str, mythology: str, domain: str) -> Dict[str, Any]:

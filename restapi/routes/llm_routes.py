@@ -1,4 +1,5 @@
 from fastapi import HTTPException, Depends
+from fastapi.responses import StreamingResponse
 from uuid import UUID
 from pydantic import BaseModel
 from loguru import logger
@@ -37,7 +38,7 @@ class GodEnhancementResponseModel(BaseModel):
 
 llm_router = get_llm_router()
 
-@llm_router.post("/chat/generate", response_model=LlmResponseModel)
+@llm_router.post("/chat/generate")
 async def generate_god_chat_response(
     request: LlmRequestModel,
     current_user: User = Depends(get_current_user),
@@ -62,26 +63,27 @@ async def generate_god_chat_response(
 
         chat_messages = chat_service.get_chat_messages(request.chat_id, current_user.id)
 
-        reply = await llm_service.generate_god_chat_response(
-            god_data=god.__dict__,
-            chat_messages=[msg.__dict__ for msg in chat_messages],
-            user_message=request.user_message
-        )
+        async def token_generator():
+            buffer = []
+            async for token in llm_service.generate_god_chat_response(
+                god_data=god.__dict__,
+                chat_messages=[msg.__dict__ for msg in chat_messages],
+                user_message=request.user_message
+            ):
+                buffer.append(token)
+                yield token
 
-        if not reply:
-            raise HTTPException(status_code=500, detail="LLM konnte keine Antwort generieren")
+            # Nach dem Streaming komplette Antwort speichern
+            final_reply = "".join(buffer).strip()
+            if final_reply:
+                chat_service.add_message(
+                    chat_id=request.chat_id,
+                    message_data=ChatMessageCreateRequestModel(content=final_reply, sender_type="god"),
+                    user_id=current_user.id,
+                    sender_type="god"
+                )
 
-        saved_message = chat_service.add_message(
-            chat_id=request.chat_id,
-            message_data=ChatMessageCreateRequestModel(content=reply, sender_type="god"),
-            user_id=current_user.id,
-            sender_type="god"
-        )
-
-        if not saved_message:
-            raise HTTPException(status_code=500, detail="Fehler beim Speichern der LLM-Antwort")
-
-        return LlmResponseModel(reply=saved_message.content)
+        return StreamingResponse(token_generator(), media_type="text/plain")
 
     except HTTPException as http_exc:
         raise http_exc

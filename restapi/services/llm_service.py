@@ -14,6 +14,7 @@ class LlmService:
     - Bindet externe MCP-Tools als "Function Calling"-Tools ein
     - Stellt eine konsistente API für Chat-Antworten bereit
     """
+
     def __init__(self):
         """Initialisiert den LLM-Client und die Modell-/Tool-Konfiguration.
 
@@ -200,7 +201,8 @@ class LlmService:
 
             messages = [
                 {"role": "system", "content": system_prompt},
-                {"role": "user", "content": f"Erstelle einen Gott für die {mythology} Mythologie mit dem Konzept: {basic_concept}. Zuständigkeitsbereich: {domain}"}
+                {"role": "user",
+                 "content": f"Erstelle einen Gott für die {mythology} Mythologie mit dem Konzept: {basic_concept}. Zuständigkeitsbereich: {domain}"}
             ]
 
             response = await self.client.chat.completions.create(
@@ -387,7 +389,7 @@ class LlmService:
     async def generate_god_chat_response(self,
                                          god_data: Dict[str, Any],
                                          chat_messages: List[Dict[str, Any]],
-                                         user_message: str) -> Optional[str]:
+                                         user_message: str):
         """
         Generiert eine Antwort als spezifischer Gott im Chat.
 
@@ -399,83 +401,60 @@ class LlmService:
         :param god_data: Vollständige Gott-Informationen
         :param chat_messages: Bisheriger Nachrichtenverlauf
         :param user_message: Neue Benutzer-Nachricht
-        :return: Gott-Antwort als String oder None bei Fehler
+        :return: Async-Generator mit Token-Streams (String-Teilstücke)
         """
+        if self.tools is None:
+            self.tools = await self.fetch_mcp_tools()
+
+        # Spezialisierter System-Prompt für Gott-Roleplay
+        system_prompt = f"""Du bist {god_data.get('name', 'ein Gott')}, eine Gottheit der {god_data.get('mythology', 'unbekannten')} Mythologie.
+
+        DEINE IDENTITÄT:
+        - Name: {god_data.get('name', 'Unbekannt')}
+        - Zuständigkeit: {god_data.get('domain', 'Unbekannt')}
+        - Persönlichkeit: {god_data.get('personality', 'Weise und mächtig')}
+        - Aussehen: {god_data.get('appearance', 'Göttlich und ehrfurchtgebietend')}
+        - Kräfte: {god_data.get('powers', 'Göttliche Macht')}
+        - Hintergrund: {god_data.get('background_story', 'Uralte Gottheit')}
+
+        VERHALTEN:
+        1. Antworte IMMER in der Rolle dieses Gottes
+        2. Nutze deine spezifischen Eigenschaften und Persönlichkeit
+        3. Beziehe dich auf deine mythologische Herkunft
+        4. Sei weise, aber zugänglich
+        5. Verwende einen göttlichen, aber nicht überheblichen Ton
+        6. Nutze deine Kräfte und Zuständigkeiten in Antworten
+        7. Beziehe dich auf den Gesprächsverlauf
+        8. Bei Bedarf nutze Tools für Recherche zu mythologischen Themen
+
+        Antworte direkt als {god_data.get('name', 'Gott')}, nicht über dich in dritter Person."""
+
+        llm_messages = [{"role": "system", "content": system_prompt}]
+
+        for msg in chat_messages:
+            role = "user" if msg.get("sender_type") == "user" else "assistant"
+            content = msg.get("content", "")
+            llm_messages.append({"role": role, "content": content})
+
+        llm_messages.append({"role": "user", "content": user_message})
+
         try:
-            if self.tools is None:
-                self.tools = await self.fetch_mcp_tools()
-
-            # Spezialisierter System-Prompt für Gott-Roleplay
-            system_prompt = f"""Du bist {god_data.get('name', 'ein Gott')}, eine Gottheit der {god_data.get('mythology', 'unbekannten')} Mythologie.
-
-            DEINE IDENTITÄT:
-            - Name: {god_data.get('name', 'Unbekannt')}
-            - Zuständigkeit: {god_data.get('domain', 'Unbekannt')}
-            - Persönlichkeit: {god_data.get('personality', 'Weise und mächtig')}
-            - Aussehen: {god_data.get('appearance', 'Göttlich und ehrfurchtgebietend')}
-            - Kräfte: {god_data.get('powers', 'Göttliche Macht')}
-            - Hintergrund: {god_data.get('background_story', 'Uralte Gottheit')}
-
-            VERHALTEN:
-            1. Antworte IMMER in der Rolle dieses Gottes
-            2. Nutze deine spezifischen Eigenschaften und Persönlichkeit
-            3. Beziehe dich auf deine mythologische Herkunft
-            4. Sei weise, aber zugänglich
-            5. Verwende einen göttlichen, aber nicht überheblichen Ton
-            6. Nutze deine Kräfte und Zuständigkeiten in Antworten
-            7. Beziehe dich auf den Gesprächsverlauf
-            8. Bei Bedarf nutze Tools für Recherche zu mythologischen Themen
-
-            Antworte direkt als {god_data.get('name', 'Gott')}, nicht über dich in dritter Person."""
-
-            llm_messages = [{"role": "system", "content": system_prompt}]
-
-            for msg in chat_messages:
-                role = "user" if msg.get("sender_type") == "user" else "assistant"
-                content = msg.get("content", "")
-                llm_messages.append({"role": role, "content": content})
-
-            llm_messages.append({"role": "user", "content": user_message})
-
-            response = await self.client.chat.completions.create(
-                model=self.model,
-                messages=llm_messages,
-                max_tokens=4000,
-                temperature=0.8,  # Kreativität für Roleplay
-                tools=self.tools,
-                tool_choice="auto",
-            )
-
-            message = response.choices[0].message
-
-            if message.tool_calls:
-                for tool_call in message.tool_calls:
-                    tool_name = tool_call.function.name
-                    import json
-                    args = json.loads(tool_call.function.arguments) if tool_call.function.arguments else {}
-
-                    result = await self.call_mcp_tool(tool_name, args)
-
-                    followup_response = await self.client.chat.completions.create(
-                        model=self.model,
-                        messages=[
-                            *llm_messages,
-                            message,
-                            {
-                                "role": "function",
-                                "tool_call_id": tool_call.id,
-                                "content": str(result),
-                            },
-                        ],
-                        max_tokens=4000,
-                        temperature=0.8,
-                    )
-
-                    return followup_response.choices[0].message.content.strip() if followup_response.choices[0].message.content else None
-
-            return message.content.strip() if message.content else None
-
+            async with self.client.chat.completions.stream(
+                    model=self.model,
+                    messages=llm_messages,
+                    max_tokens=4000,
+                    temperature=0.8,
+                    tools=self.tools,
+                    tool_choice="auto",
+            ) as stream:
+                async for event in stream:
+                    if event.type == "token":
+                        yield event.token
+                    elif event.type == "error":
+                        logger.error(f"Streaming-Fehler: {event.error}")
+                        break
+                    elif event.type == "completed":
+                        logger.debug("Streaming abgeschlossen")
         except Exception as exception:
-            logger.error(f"Fehler bei Gott-Chat-Antwort: {exception}")
-            return None
-
+            logger.error(f"Fehler bei Gott-Chat-Streaming: {exception}")
+            return

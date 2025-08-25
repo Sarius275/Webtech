@@ -209,34 +209,34 @@ def show_chat_page() -> None:
                     if send_button and user_message.strip():
                         sent_message = api.send_user_message(token, current_chat_id, user_message.strip())
                         if sent_message:
-                            with st.spinner(f"{current_god['name']} denkt nach..."):
-                                try:
-                                    # Benutzer-ID aus dem aktuellen Token holen
-                                    current_user = api.get_current_user(token)
-                                    if current_user:
-                                        user_id = UUID(current_user.get("id"))
+                            chat_placeholder = st.empty()
+                            full_reply = ""
+                            try:
+                                current_user = api.get_current_user(token)
+                                if current_user:
+                                    user_id = UUID(current_user.get("id"))
 
-                                        # LLM-Antwort über den Backend-Endpunkt generieren
-                                        llm_result = api.generate_llm_response(
-                                            token,
-                                            user_id,
-                                            UUID(current_chat_id),
-                                            user_message.strip()
-                                        )
+                                    with st.spinner(f"{current_god['name']} denkt nach..."):
+                                        for chunk in api.generate_llm_response(
+                                                token,
+                                                user_id,
+                                                UUID(current_chat_id),
+                                                user_message.strip()
+                                        ):
+                                            if chunk.startswith("ERROR:"):
+                                                st.error(f"Fehler bei der Antwort: {chunk[6:]}")
+                                                break
+                                            full_reply += chunk
+                                            chat_placeholder.markdown(f"**{current_god['name']}:** {full_reply}")
 
-                                        if llm_result.get("success"):
-                                            st.success(f"{current_god['name']} hat geantwortet!")
-                                            st.rerun()
-                                        else:
-                                            st.error(
-                                                f"Fehler bei der Antwort-Generierung: {llm_result.get('error', 'Unbekannter Fehler')}"
-                                            )
-                                    else:
-                                        st.error("Fehler beim Abrufen der Benutzerinformationen!")
+                                    st.success(f"{current_god['name']} hat geantwortet!")
+                                    st.rerun()
+                                else:
+                                    st.error("Fehler beim Abrufen der Benutzerinformationen!")
 
-                                except Exception as llm_error:
-                                    logger.exception(f"LLM-Fehler: {llm_error}")
-                                    st.error(f"Fehler bei der KI-Antwort: {llm_error}")
+                            except Exception as llm_error:
+                                logger.exception(f"LLM-Fehler: {llm_error}")
+                                st.error(f"Fehler bei der KI-Antwort: {llm_error}")
                         else:
                             st.error("Fehler beim Senden der Nachricht!")
         else:
