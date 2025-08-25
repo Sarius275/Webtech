@@ -22,7 +22,7 @@ logger.add(log_file, rotation=rotation, level=level, enqueue=True, backtrace=Tru
 app = FastAPI(
     title="Theogony API",
     description="Backend API für die Theogony-Anwendung zur Erstellung und Interaktion mit mythologischen Göttern",
-    version="0.1.0",
+    version="1.0.0",
     root_path="/restapi"
 )
 

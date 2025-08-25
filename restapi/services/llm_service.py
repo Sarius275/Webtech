@@ -2,8 +2,8 @@ from openai import AsyncOpenAI
 from typing import Optional, cast, Dict, Any, List
 from loguru import logger
 from restapi.settings import settings
-import aiohttp
 from openai.types.chat import ChatCompletionToolParam
+from restapi.services.mcp_client import mcp_client
 
 
 class LlmService:
@@ -35,40 +35,48 @@ class LlmService:
         Worum/Wofür: Ermöglicht dem LLM, externe Fähigkeiten (Recherche, Backend-Aktionen) strukturiert aufzurufen.
 
         :return: Liste von Tool-Definitionen im OpenAI-Format
-        :raises aiohttp.ClientResponseError: Bei HTTP-Statusfehlern des MCP-Servers
-        :raises aiohttp.ClientError: Bei Netzwerk-/Transportfehlern
-        :raises Exception: Bei unerwarteten Fehlern/Antwortformaten
+        :raises Exception: Bei Kommunikationsfehlern oder unerwarteten Antwortformaten
         """
-        async with aiohttp.ClientSession() as session:
-            async with session.get(settings.MCP_BASE_URL + "/resources/resource://theogony-info") as response:
-                response.raise_for_status()
-                info = await response.json()
+        try:
+            # MCP Client verwenden um verfügbare Tools zu holen
+            async with mcp_client:
+                tool_info = await mcp_client.get_available_tools()
 
-        tools = []
-        for category, tool_names in info["available_tools"].items():
-            for tool_name in tool_names:
-                tools.append({
-                    "type": "function",
-                    "function": {
-                        "name": tool_name,
-                        "description": f"Call MCP tool `{tool_name}` from category `{category}`.",
-                        "parameters": {
-                            "type": "object",
-                            "properties": {
-                                "args": {
-                                    "type": "object",
-                                    "description": "Arguments for the MCP tool, as key-value pairs."
-                                }
+            if not tool_info or "available_tools" not in tool_info:
+                logger.warning("Keine Tool-Informationen vom MCP-Server erhalten")
+                return []
+
+            tools = []
+            for category, tool_names in tool_info["available_tools"].items():
+                for tool_name in tool_names:
+                    tools.append({
+                        "type": "function",
+                        "function": {
+                            "name": tool_name,
+                            "description": f"Call MCP tool `{tool_name}` from category `{category}`.",
+                            "parameters": {
+                                "type": "object",
+                                "properties": {
+                                    "args": {
+                                        "type": "object",
+                                        "description": "Arguments for the MCP tool, as key-value pairs."
+                                    }
+                                },
+                                "required": ["args"],
                             },
-                            "required": ["args"],
-                        },
-                    }
-                })
-        return cast(list[ChatCompletionToolParam], tools)
+                        }
+                    })
+
+            logger.info(f"Erfolgreich {len(tools)} MCP-Tools geladen")
+            return cast(list[ChatCompletionToolParam], tools)
+
+        except Exception as exception:
+            logger.error(f"Fehler beim Laden der MCP-Tools: {exception}")
+            return []
 
     async def call_mcp_tool(self, tool_name: str, args: dict) -> dict:
         """
-        Ruft ein MCP-Tool per HTTP auf und gibt dessen Antwort zurück.
+        Ruft ein MCP-Tool per SSE auf und gibt dessen Antwort zurück.
 
         Worum/Wofür: Führt Tool-Aufrufe außerhalb des LLMs aus (Server-Seite) und liefert das Ergebnis.
 
@@ -77,17 +85,12 @@ class LlmService:
         :return: Antwort des MCP-Servers als Dict; bei Fehlern ein Dict mit Schlüssel "error"
         """
         try:
-            async with aiohttp.ClientSession() as session:
-                async with session.post(
-                    settings.MCP_BASE_URL + "/tools/" + tool_name,
-                    json=args,
-                    timeout=30,
-                ) as response:
-                    response.raise_for_status()
-                    data = await response.json()
-                    return data
+            async with mcp_client:
+                result = await mcp_client.call_tool(tool_name, args)
+                return result
+
         except Exception as exception:
-            logger.error(f"Error calling MCP tool {tool_name}: {exception}")
+            logger.error(f"Fehler beim MCP-Tool-Aufruf {tool_name}: {exception}")
             return {"error": str(exception)}
 
     async def generate_chat_completion(self, messages, max_tokens: int = 15000) -> Optional[str]:
@@ -171,17 +174,17 @@ class LlmService:
                 self.tools = await self.fetch_mcp_tools()
 
             # Spezialisierter System-Prompt für Götter-Erstellung
-            system_prompt = f"""Du bist ein Experte für Mythologie und Götter-Erschaffung. 
-            
+            system_prompt = f"""Du bist ein Experte für Mythologie und Götter-Erschaffung.
+
             AUFGABE: Erstelle einen detaillierten, authentischen Gott für die {mythology} Mythologie.
-            
+
             RICHTLINIEN:
             1. Nutze Wikipedia-Recherche um authentische mythologische Details zu finden
             2. Der Gott soll zum Zuständigkeitsbereich "{domain}" passen
             3. Erstelle eine konsistente, glaubwürdige Persönlichkeit
             4. Integriere kulturell passende Elemente der {mythology} Mythologie
             5. Erfinde einen Namen, der zur Mythologie passt
-            
+
             AUSGABEFORMAT (JSON):
             {{
                 "name": "Name des Gottes",
@@ -192,7 +195,7 @@ class LlmService:
                 "background_story": "Hintergrundgeschichte und Ursprung",
                 "mythology_context": "Wie der Gott in die {mythology} Mythologie passt"
             }}
-            
+
             Verwende Tools für Recherche, aber antworte NUR mit dem JSON-Format."""
 
             messages = [
