@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     LLM_MODEL: str = "phi-4-multimodal"
     LLM_API_KEY: str = ""
 
-    MCP_BASE_URL: str = "http://localhost:4200"
+    MCP_BASE_URL: str = "https://theogony.edu.k8s.th-luebeck.dev/mcp"
 
     @property
     def SQLALCHEMY_DATABASE_URI(self) -> str:

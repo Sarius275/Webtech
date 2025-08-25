@@ -14,7 +14,7 @@ Ermöglicht LLM-Tool-Aufrufe für:
 - Götterverwaltung und -erstellung
 """
 
-API_BASE_URL = os.getenv("API_BASE_URL", "http://theogony-backend-service:8000").rstrip("/")
+API_BASE_URL = os.getenv("API_BASE_URL", "https://theogony.edu.k8s.th-luebeck.dev/restapi")
 
 LOG_LEVEL = "INFO"
 LOG_FILE = "logs/mcp.log"

@@ -26,7 +26,7 @@ spec:
             - containerPort: 4200
           env:
             - name: API_BASE_URL
-              value: "http://theogony-backend-service:8000"
+              value: "https://theogony.edu.k8s.th-luebeck.dev/restapi"
             - name: HTTP_TIMEOUT
               value: "{{ HTTP_TIMEOUT }}"
             - name: DBPEDIA_SPARQL_ENDPOINT

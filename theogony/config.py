@@ -8,7 +8,7 @@ import os
 from typing import Dict
 
 # API-Konfiguration (Frontend -> Backend)
-API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000")
+API_BASE_URL = os.getenv("API_BASE_URL", "https://theogony.edu.k8s.th-luebeck.dev/restapi")
 
 # Session-State-Schlüssel
 SESSION_KEYS = {

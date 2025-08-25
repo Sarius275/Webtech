@@ -41,7 +41,7 @@ spec:
         - name: JWT_SECRET_KEY
           value: "{{ JWT_SECRET_KEY }}"
         - name: MCP_BASE_URL
-          value: "http://theogony-mcp-service:4200"
+          value: "https://theogony.edu.k8s.th-luebeck.dev/mcp"
         - name: LLM_URL
           value: "{{ LLM_URL }}"
         - name: LLM_MODEL
