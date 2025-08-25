@@ -1,8 +1,11 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from loguru import logger
 import os
 
+from restapi.repositories import DatabaseConnector
 from restapi.routes.user_routes import auth_router, user_router
 from restapi.routes.god_routes import router as god_router
 from restapi.routes.chat_routes import router as chat_router, god_router as god_chat_router
@@ -19,11 +22,28 @@ level = restapi_logging.get("level", "INFO")
 os.makedirs(os.path.dirname(log_file), exist_ok=True)
 logger.add(log_file, rotation=rotation, level=level, enqueue=True, backtrace=True, diagnose=False)
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # --- Startup ---
+    logger.info("Starte Theogony API...")
+    db_connector = DatabaseConnector()
+    db_connector.create_tables()
+    logger.info("Datenbanktabellen initialisiert.")
+
+    yield  # hier startet FastAPI die Request-Verarbeitung
+
+    # --- Shutdown ---
+    logger.info("Theogony API wird heruntergefahren.")
+    if db_connector._engine is not None:
+        db_connector._engine.dispose()
+        logger.info("Datenbankverbindung geschlossen.")
+
 app = FastAPI(
     title="Theogony API",
     description="Backend API für die Theogony-Anwendung zur Erstellung und Interaktion mit mythologischen Göttern",
     version="1.0.0",
-    root_path="/restapi"
+    root_path="/restapi",
+    lifespan=lifespan
 )
 
 app.add_middleware(

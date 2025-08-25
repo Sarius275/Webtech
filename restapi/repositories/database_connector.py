@@ -45,14 +45,7 @@ class DatabaseConnector:
                 logger.info(
                     f"Verbindung zur Datenbank hergestellt: {self._engine.url.drivername}"
                 )
-                if settings.DEV_MODE:
-                    logger.info(
-                        f"Läuft im Entwicklungsmodus mit SQLite: {engine_url}"
-                    )
-                    Base.metadata.create_all(self._engine)
-                    logger.info("Tabellen für SQLite erstellt.")
-                else:
-                    logger.info("Läuft im Produktionsmodus mit MariaDB.")
+                logger.info("Läuft mit MariaDB.")
 
         except Exception as exception:
             logger.error(

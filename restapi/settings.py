@@ -7,15 +7,13 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    DEV_MODE: bool = True
-
     DB_DATABASE: str = "theogony_db"
     DB_USER: str = "theogony_user"
     DB_PASSWORD: str = "password"
     DB_HOST: str = "localhost"
     DB_PORT: str = "3306"
 
-    JWT_SECRET_KEY: str = "your-secret-key-here-change-in-production"
+    JWT_SECRET_KEY: str = "-"
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
