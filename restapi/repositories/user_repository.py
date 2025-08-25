@@ -1,16 +1,16 @@
-from sqlalchemy.orm import Session
 from typing import Optional
 from uuid import UUID
+
+from sqlalchemy.orm import Session
 from loguru import logger
 
 from restapi.models.user import (
     UserCreateRequestModel,
     UserChangePasswordRequestModel,
     UserChangeUsernameRequestModel,
-    UserResponseModel
+    UserResponseModel,
 )
-from restapi.models import User
-from restapi.models.user.user import verify_password
+from restapi.models.user.user import User, verify_password
 from restapi.repositories.database_connector import DatabaseConnector
 from restapi.repositories.base import Repository
 
@@ -18,57 +18,27 @@ from restapi.repositories.base import Repository
 class UserRepository(Repository):
     """Repository zur Verwaltung von Benutzern in der Datenbank."""
 
-    _instance = None
+    def __init__(self, database: DatabaseConnector):
+        """
+        Initialisiert das Repository mit einem Datenbank-Connector.
 
-    def __new__(cls, database: DatabaseConnector):
-        """Singleton-Instanz für UserRepository."""
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-            cls._instance._database = database
-        return cls._instance
+        Args:
+            database (DatabaseConnector): Datenbank-Connector
+        """
+        self._database = database
 
     @Repository.with_session(error_message="Fehler beim Abrufen eines Benutzers anhand der ID!")
     def get_by_id(self, user_id: UUID, session: Session) -> Optional[UserResponseModel]:
-        """
-        Holt einen Benutzer anhand seiner UUID.
-
-        Args:
-            user_id (UUID): UUID des Benutzers
-            session (Session): Datenbanksitzung
-
-        Returns:
-            Optional[UserResponseModel]: Gefundener Benutzer oder None
-        """
         user = session.query(User).filter(User.id == str(user_id)).first()
         return UserResponseModel.convert(user) if user else None
 
     @Repository.with_session(error_message="Fehler beim Abrufen eines Benutzers anhand des Benutzernamens!")
     def get_by_username(self, username: str, session: Session) -> Optional[UserResponseModel]:
-        """
-        Holt einen Benutzer anhand seines Benutzernamens.
-
-        Args:
-            username (str): Benutzername
-            session (Session): Datenbanksitzung
-
-        Returns:
-            Optional[UserResponseModel]: Gefundener Benutzer oder None
-        """
         user = session.query(User).filter(User.username == username).first()
         return UserResponseModel.convert(user) if user else None
 
     @Repository.with_session(error_message="Fehler beim Erstellen eines neuen Benutzers!")
     def create_user(self, request_model: UserCreateRequestModel, session: Session) -> Optional[UserResponseModel]:
-        """
-        Erstellt einen neuen Benutzer.
-
-        Args:
-            request_model (UserCreateRequestModel): Daten für den neuen Benutzer
-            session (Session): Datenbanksitzung
-
-        Returns:
-            Optional[UserResponseModel]: Erstellter Benutzer oder None bei Fehler
-        """
         logger.info(f"Erstelle Benutzer mit Benutzername '{request_model.username}'")
 
         existing_user = session.query(User).filter(User.username == request_model.username).first()
@@ -86,18 +56,7 @@ class UserRepository(Repository):
 
     @Repository.with_session(error_message="Fehler beim Ändern des Passworts", exception_return_value=False)
     def change_password(self, request_model: UserChangePasswordRequestModel, session: Session) -> bool:
-        """
-        Ändert das Passwort eines Benutzers.
-
-        Args:
-            request_model (UserChangePasswordRequestModel): Alte und neue Passwörter sowie User-ID
-            session (Session): Datenbanksitzung
-
-        Returns:
-            bool: True bei erfolgreicher Änderung, sonst False
-        """
         logger.info(f"Passwortänderungsanfrage für Benutzer-ID {request_model.user_id}")
-
         user = session.query(User).filter(User.id == str(request_model.user_id)).first()
         if not user:
             logger.warning(f"Benutzer mit ID {request_model.user_id} nicht gefunden")
@@ -114,24 +73,12 @@ class UserRepository(Repository):
         user.password = request_model.new_password
         session.add(user)
         session.commit()
-
         logger.info(f"Passwort für Benutzer-ID {request_model.user_id} erfolgreich geändert")
         return True
 
     @Repository.with_session(error_message="Fehler beim Ändern des Benutzernamens", exception_return_value=False)
     def change_username(self, request_model: UserChangeUsernameRequestModel, session: Session) -> bool:
-        """
-        Ändert den Benutzernamen eines Benutzers.
-
-        Args:
-            request_model (UserChangeUsernameRequestModel): Neue Username-Daten und User-ID
-            session (Session): Datenbanksitzung
-
-        Returns:
-            bool: True bei erfolgreicher Änderung, sonst False
-        """
         logger.info(f"Benutzernamensänderungsanfrage für Benutzer-ID {request_model.user_id}")
-
         user = session.query(User).filter(User.id == str(request_model.user_id)).first()
         if not user:
             logger.warning(f"Benutzer mit ID {request_model.user_id} nicht gefunden")
@@ -145,6 +92,5 @@ class UserRepository(Repository):
         user.username = request_model.new_username
         session.add(user)
         session.commit()
-
         logger.info(f"Benutzername für Benutzer-ID {request_model.user_id} erfolgreich geändert zu '{request_model.new_username}'")
         return True

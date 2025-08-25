@@ -59,10 +59,9 @@ class DatabaseConnector:
         Erstellt alle Tabellen in der Datenbank, falls sie noch nicht existieren.
         """
         try:
-            if self._engine is None:
-                logger.info("Stelle Verbindung zur Datenbank her...")
-                Base.metadata.create_all(self.engine)
-                logger.info("Tabellen erfolgreich erstellt.")
+            logger.info("Erstelle Tabellen in der Datenbank...")
+            Base.metadata.create_all(self.engine)
+            logger.info("Tabellen erfolgreich erstellt.")
         except Exception as exception:
             logger.error(
                 f"Fehler beim Erstellen der Tabellen! {exception} "

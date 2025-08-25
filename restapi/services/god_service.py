@@ -3,7 +3,7 @@ from uuid import UUID
 
 from loguru import logger
 
-from restapi.repositories.god_repository import GodRepository
+from restapi.repositories import god_repo
 from restapi.models.god import GodCreateRequestModel, GodUpdateRequestModel, GodResponseModel
 from restapi.routes.exceptions import EntityNotFoundError, EntityAlreadyExistsError, handle_repository_error
 
@@ -17,13 +17,13 @@ class GodService:
     - Erleichtert Tests und Wiederverwendung
     """
 
-    def __init__(self, god_repository: GodRepository):
+    def __init__(self):
         """Initialisiert den Service mit einem GodRepository.
 
         :param god_repository: Repository für Datenzugriffe auf Götter
         :return: None
         """
-        self.god_repo = god_repository
+        self.god_repo = god_repo()
 
     def create_god(self, god_data: GodCreateRequestModel, user_id: UUID) -> GodResponseModel | None:
         """
@@ -40,14 +40,9 @@ class GodService:
             god_response = self.god_repo.create_god(god_data, user_id)
             if god_response is None:
                 raise EntityAlreadyExistsError("Gott", f"Name '{god_data.name}'")
-
             logger.info(f"Gott '{god_data.name}' erfolgreich erstellt für User {user_id}")
             return god_response
-
         except Exception as creation_exception:
-            # Mapping von Repo-Fehlern auf konsistente API-Fehler
-            if "bereits existiert" in str(creation_exception):
-                raise EntityAlreadyExistsError("Gott", f"Name '{god_data.name}'")
             handle_repository_error("Erstellung", "Gott", creation_exception)
 
     def get_user_gods(self, user_id: UUID) -> List[GodResponseModel] | None:
