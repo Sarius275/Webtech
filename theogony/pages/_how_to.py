@@ -92,8 +92,3 @@ def show_how_to_use() -> None:
         st.write("- **Chat-Historie:** Alle Nachrichten werden gespeichert")
         st.write("- **KI-Integration:** Intelligente, kontextuelle Antworten")
         st.write("- **Echtzeit:** Sofortige Antworten des Gottes")
-        with st.expander("🔮 Geplante Features"):
-            st.write("- **Erweiterte Götter-Editierung**")
-            st.write("- **Götter-zu-Götter Gespräche**")
-            st.write("- **Export von Chat-Historien**")
-            st.write("- **Erweiterte Mythologie-Integration**")

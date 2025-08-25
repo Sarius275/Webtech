@@ -38,11 +38,6 @@ def run_app() -> None:
     if "current_page" not in st.session_state:
         st.session_state.current_page = "Startseite"
 
-    query_params = st.query_params
-    if query_params.get("page") == "how-to":
-        show_how_to_use()
-        return
-
     token = st.session_state.get(KEY_USER_TOKEN)
 
     if not token:
@@ -54,7 +49,7 @@ def run_app() -> None:
             st.markdown("### 💡 Benötigen Sie Hilfe?")
             st.write("Lernen Sie, wie Theogony funktioniert:")
             if st.button("📚 Anleitung öffnen", type="secondary", use_container_width=True):
-                st.query_params["page"] = "how-to"
+                st.session_state.current_page = "Anleitung"
                 st.rerun()
         return
 
@@ -105,8 +100,6 @@ def run_app() -> None:
                 del st.session_state[key]
         if KEY_USER_TOKEN in st.session_state:
             del st.session_state[KEY_USER_TOKEN]
-        if "page" in st.query_params:
-            del st.query_params["page"]
         st.rerun()
 
     # Routing basierend auf Session State
