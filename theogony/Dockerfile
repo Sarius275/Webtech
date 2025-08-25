@@ -33,4 +33,4 @@ ENV PYTHONPATH="/app:$PYTHONPATH"
 
 EXPOSE 8501
 
-CMD ["uv", "run", "streamlit", "run", "theogony/app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+CMD ["uv", "run", "streamlit", "run", "theogony/home.py", "--server.address=0.0.0.0", "--server.port=8501"]
