@@ -16,9 +16,18 @@ KEY_SELECTED_GOD = SESSION_KEYS["SELECTED_GOD"]
 
 def show_chat_page() -> None:
     """Rendern der Chat-Seite."""
-    st.title("💬 Chat mit Göttern")
-
+    # Prüfe Login-Status
     token = st.session_state.get(KEY_USER_TOKEN)
+    if not token:
+        st.warning("🔐 **Anmeldung erforderlich**")
+        st.write("Sie müssen sich anmelden, um mit Ihren Göttern zu chatten.")
+        st.info("💡 Gehen Sie zur Hauptseite, um sich anzumelden oder zu registrieren.")
+
+        if st.button("🏠 Zur Hauptseite", type="primary"):
+            st.switch_page("app.py")
+        return
+
+    st.title("💬 Chat mit Göttern")
 
     gods = api.get_user_gods(token)
     if not gods:

@@ -11,8 +11,30 @@ from theogony.services import api
 KEY_USER_TOKEN = SESSION_KEYS["USER_TOKEN"]
 
 
-def show_account_page(user_info: Dict[str, Any]) -> None:
+def show_account_page(user_info: Dict[str, Any] = None) -> None:
     """Rendern der Account-Seite."""
+    # Prüfe Login-Status
+    token = st.session_state.get(KEY_USER_TOKEN)
+    if not token:
+        st.warning("🔐 **Anmeldung erforderlich**")
+        st.write("Sie müssen sich anmelden, um Ihre Account-Informationen zu sehen.")
+        st.info("💡 Gehen Sie zur Hauptseite, um sich anzumelden oder zu registrieren.")
+
+        if st.button("🏠 Zur Hauptseite", type="primary"):
+            st.switch_page("app.py")
+        return
+
+    # Wenn user_info nicht übergeben wurde, lade es
+    if not user_info:
+        from theogony.services import api
+        user_info = api.get_current_user(token)
+        if not user_info:
+            st.error("❌ Fehler beim Laden der Benutzerinformationen.")
+            st.info("Bitte melden Sie sich erneut an.")
+            if st.button("🏠 Zur Hauptseite", type="primary"):
+                st.switch_page("app.py")
+            return
+
     st.title("👤 Account-Verwaltung")
 
     st.write(f"**Benutzername:** {user_info['username']}")
@@ -37,7 +59,6 @@ def show_account_page(user_info: Dict[str, Any]) -> None:
     st.write("---")
     st.subheader("⚙️ Account-Aktionen")
 
-    # Tabs für verschiedene Account-Aktionen
     tab1, tab2, tab3 = st.tabs(["🔐 Passwort ändern", "✏️ Profil bearbeiten", "🗑️ Account löschen"])
 
     with tab1:

@@ -17,6 +17,17 @@ KEY_CREATION_STEP = SESSION_KEYS["CREATION_STEP"]
 
 def show_gods_page() -> None:
     """Rendern der Götter-Übersicht oder des Erstellungsflusses."""
+    # Prüfe Login-Status
+    token = st.session_state.get(KEY_USER_TOKEN)
+    if not token:
+        st.warning("🔐 **Anmeldung erforderlich**")
+        st.write("Sie müssen sich anmelden, um Ihre Götter zu verwalten.")
+        st.info("💡 Gehen Sie zur Hauptseite, um sich anzumelden oder zu registrieren.")
+
+        if st.button("🏠 Zur Hauptseite", type="primary"):
+            st.switch_page("app.py")
+        return
+
     st.title("⚡ Meine Götter")
 
     if st.session_state.get(KEY_CREATION_MODE, False):
