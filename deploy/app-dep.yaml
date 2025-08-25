@@ -27,10 +27,6 @@ spec:
         env:
         - name: API_BASE_URL
           value: "http://theogony-backend-service:8000"
-        - name: STREAMLIT_SERVER_PORT
-          value: "8501"
-        - name: STREAMLIT_SERVER_ADDRESS
-          value: "0.0.0.0"
         resources:
           requests:
             memory: "256Mi"

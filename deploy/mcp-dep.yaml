@@ -29,11 +29,6 @@ spec:
               value: "http://theogony-backend-service:8000"
             - name: LLM_API_URL
               value: "{{ LLM_API_URL }}"
-            - name: LLM_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: theogony-llm-credentials
-                  key: api-key
           resources:
             requests:
               memory: "128Mi"

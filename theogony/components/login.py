@@ -1,5 +1,5 @@
 """
-Login- und Registrierungsseite.
+Login- und Registrierungskomponente.
 
 Warum/Wofür: Trennt Auth-UI vom restlichen Anwendungs-Layout.
 """
@@ -17,13 +17,11 @@ def show_login_page() -> None:
     token = st.session_state.get(KEY_USER_TOKEN)
     if token:
         st.success("✅ Sie sind bereits angemeldet!")
-        st.info("🏠 Nutzen Sie die Navigation links, um die Anwendung zu verwenden.")
+        st.info("🏠 Nutzen Sie die Navigation, um die Anwendung zu verwenden.")
         return
 
-    st.title("Theogony - Willkommen")
+    st.title("🏛️ Theogony - Willkommen")
     st.write("Erstellen Sie mythologische Götter und chatten Sie mit ihnen!")
-
-    st.write("---")
 
     tab1, tab2 = st.tabs(["Anmelden", "Registrieren"])
 
@@ -32,7 +30,7 @@ def show_login_page() -> None:
         with st.form("login_form"):
             username = st.text_input("Benutzername")
             password = st.text_input("Passwort", type="password")
-            submit_button = st.form_submit_button("Anmelden")
+            submit_button = st.form_submit_button("Anmelden", type="primary")
 
             if submit_button:
                 if username and password:
@@ -52,7 +50,7 @@ def show_login_page() -> None:
             reg_username = st.text_input("Neuer Benutzername")
             reg_password = st.text_input("Neues Passwort", type="password")
             reg_password_confirm = st.text_input("Passwort bestätigen", type="password")
-            register_button = st.form_submit_button("Registrieren")
+            register_button = st.form_submit_button("Registrieren", type="primary")
 
             if register_button:
                 if reg_username and reg_password and reg_password_confirm:
@@ -60,6 +58,7 @@ def show_login_page() -> None:
                         if len(reg_username) >= 3 and len(reg_password) >= 8:
                             if register_user(reg_username, reg_password):
                                 st.success("Registrierung erfolgreich! Sie können sich jetzt anmelden.")
+                                st.balloons()
                             else:
                                 st.error("Registrierung fehlgeschlagen. Benutzername möglicherweise bereits vergeben.")
                         else:

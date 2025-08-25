@@ -42,6 +42,15 @@ spec:
           value: "{{ JWT_SECRET_KEY }}"
         - name: MCP_BASE_URL
           value: "http://theogony-mcp-service:4200"
+        - name: LLM_URL
+          value: "{{ LLM_URL }}"
+        - name: LLM_MODEL
+          value: "{{ LLM_MODEL }}"
+        - name: LLM_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: theogony-llm-credentials
+              key: api-key
         resources:
           requests:
             memory: "256Mi"
