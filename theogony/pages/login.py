@@ -13,23 +13,17 @@ KEY_USER_TOKEN = SESSION_KEYS["USER_TOKEN"]
 
 def show_login_page() -> None:
     """Rendern der Login-/Registrierungsansicht."""
+    # Prüfe ob bereits eingeloggt
     token = st.session_state.get(KEY_USER_TOKEN)
     if token:
         st.success("✅ Sie sind bereits angemeldet!")
-        st.info("🏠 Gehen Sie zur Startseite, um die Anwendung zu nutzen.")
-        if st.button("🏠 Zur Startseite", type="primary"):
-            st.switch_page("app.py")
+        st.info("🏠 Nutzen Sie die Navigation links, um die Anwendung zu verwenden.")
         return
 
-    st.info("🔄 **Hinweis:** Die Login-Funktionalität ist auf der Hauptseite verfügbar.")
-    st.write("Um sich anzumelden oder zu registrieren, gehen Sie bitte zur Hauptseite der Anwendung.")
-
-    if st.button("🏠 Zur Hauptseite", type="primary"):
-        st.switch_page("app.py")
+    st.title("🏛️ Theogony - Willkommen")
+    st.write("Erstellen Sie mythologische Götter und chatten Sie mit ihnen!")
 
     st.write("---")
-    st.write("### Alternative: Hier anmelden")
-    st.write("Sie können sich auch direkt hier anmelden:")
 
     tab1, tab2 = st.tabs(["Anmelden", "Registrieren"])
 
