@@ -5,12 +5,12 @@ from loguru import logger
 from theogony import config as cfg
 from theogony.config import SESSION_KEYS, LOGGING_CONFIG
 from theogony.services import api
-from theogony.pages.login import show_login_page
-from theogony.pages.home import show_home_page
-from theogony.pages.gods import show_gods_page
-from theogony.pages.chat import show_chat_page
-from theogony.pages.how_to import show_how_to_use
-from theogony.pages.account import show_account_page
+from theogony.pages._login import show_login_page
+from theogony.pages._home import show_home_page
+from theogony.pages._gods import show_gods_page
+from theogony.pages._chat import show_chat_page
+from theogony.pages._how_to import show_how_to_use
+from theogony.pages._account import show_account_page
 
 # Sicherstellen, dass das Log-Verzeichnis existiert
 logs_dir = os.path.dirname(LOGGING_CONFIG["theogony"]["log_file"])
