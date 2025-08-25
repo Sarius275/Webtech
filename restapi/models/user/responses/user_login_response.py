@@ -1,5 +1,5 @@
 from pydantic import Field
-from restapi.models.user import UserResponseModel, TokenResponseModel
+from restapi.models import UserResponseModel, TokenResponseModel
 from restapi.models.user.responses import ResponseModel
 
 class UserLoginResponseModel(ResponseModel):

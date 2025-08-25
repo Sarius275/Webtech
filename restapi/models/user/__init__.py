@@ -7,6 +7,7 @@ from restapi.models.user.requests.user_delete import UserDeleteRequestModel
 
 from restapi.models.user.responses.user_response import UserResponseModel
 from restapi.models.user.responses.token_response import TokenResponseModel
+from restapi.models.user.responses.user_login_response import UserLoginResponseModel
 
 __all__ = [
     "UserCreateRequestModel",
@@ -15,7 +16,7 @@ __all__ = [
     "UserChangePasswordRequestModel",
     "UserChangeUsernameRequestModel",
     "UserDeleteRequestModel",
-
+    "UserLoginResponseModel",
     "UserResponseModel",
     "TokenResponseModel",
 ]
