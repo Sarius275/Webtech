@@ -5,7 +5,7 @@ import os
 from theogony import config as cfg
 from theogony.config import SESSION_KEYS, LOGGING_CONFIG
 from theogony.services import api
-from theogony.pages.login import show_login_page
+from theogony.components.login import show_login_page
 
 # Sicherstellen, dass das Log-Verzeichnis existiert
 logs_dir = os.path.dirname(LOGGING_CONFIG["theogony"]["log_file"])
@@ -23,8 +23,10 @@ logger.add(
 )
 logger.info(f"API-Base-URL: {cfg.API_BASE_URL}")
 
-# Session Key
+# Session Keys
 KEY_USER_TOKEN = SESSION_KEYS["USER_TOKEN"]
+KEY_CREATION_MODE = SESSION_KEYS["CREATION_MODE"]
+KEY_CREATION_STEP = SESSION_KEYS["CREATION_STEP"]
 
 # Konfiguriere Streamlit
 st.set_page_config(
@@ -33,6 +35,46 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+def show_home_page() -> None:
+    """Rendern der Startseite für angemeldete Benutzer."""
+    st.title("🏛️ Willkommen bei Theogony")
+    st.write("Erstellen Sie Ihre eigenen mythologischen Götter und interagieren Sie mit ihnen!")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.subheader("⚡ Götter erstellen")
+        st.write("Erschaffen Sie einzigartige Gottheiten aus verschiedenen Mythologien.")
+        if st.button("Neuen Gott erstellen", key="home_create_god", type="primary"):
+            st.switch_page("pages/gods.py")
+
+    with col2:
+        st.subheader("💬 Chat")
+        st.write("Sprechen Sie mit Ihren erschaffenen Göttern.")
+        if st.button("Chat öffnen", key="home_open_chat", type="primary"):
+            st.switch_page("pages/chat.py")
+
+    # Schnelle Statistiken anzeigen
+    token = st.session_state.get(KEY_USER_TOKEN)
+    if token:
+        gods = api.get_user_gods(token) or []
+        chats = api.get_user_chats(token) or []
+
+        st.markdown("---")
+        st.subheader("📊 Ihre Aktivität")
+
+        col1, col2, col3 = st.columns(3)
+        with col1:
+            st.metric("Erstellte Götter", len(gods))
+        with col2:
+            st.metric("Aktive Chats", len(chats))
+        with col3:
+            total_messages = 0
+            for chat in chats:
+                messages = api.get_chat_messages(token, chat['id']) or []
+                total_messages += len(messages)
+            st.metric("Gesendete Nachrichten", total_messages)
 
 def main():
     """Hauptseite der Anwendung."""
@@ -60,7 +102,6 @@ def main():
         return
 
     # Zeige Startseite für angemeldete Benutzer
-    from theogony.pages.home import show_home_page
     show_home_page()
 
 if __name__ == "__main__":
