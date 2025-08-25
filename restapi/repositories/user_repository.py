@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from typing import Optional, List
+from typing import Optional
 from uuid import UUID
 from loguru import logger
 
@@ -9,7 +9,8 @@ from restapi.models.user import (
     UserChangeUsernameRequestModel,
     UserResponseModel
 )
-from restapi.models.user.user import User, verify_password
+from restapi.models import User
+from restapi.models.user.user import verify_password
 from restapi.repositories.database_connector import DatabaseConnector
 from restapi.repositories.base import Repository
 
