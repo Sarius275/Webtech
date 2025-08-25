@@ -9,8 +9,6 @@ spec:
   replicas: 1
   strategy:
     type: RollingUpdate
-    maxUnavailable: 0
-    maxSurge: 1
   selector:
     matchLabels:
       app: theogony-frontend
