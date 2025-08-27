@@ -14,7 +14,7 @@ from restapi.routes.exceptions import EntityNotFoundError
 
 llm_router = get_llm_router()
 
-@llm_router.post("/chat/generate")
+@llm_router.post("/chats/{chat_id}/generate")
 async def generate_god_chat_response(
     chat_message: ChatMessageCreateRequestModel,
     chat_id: UUID,

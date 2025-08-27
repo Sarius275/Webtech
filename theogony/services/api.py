@@ -461,7 +461,7 @@ def generate_llm_response(token: str, chat_id: UUID, user_message: str) -> Optio
         logger.info(f"Generiere LLM-Antwort für Chat {chat_id}")
         payload = {"content": user_message}
         response = _post_json(
-            f"{cfg.API_BASE_URL}/api/v1/chats/{chat_id}/ai-response",
+            f"{cfg.API_BASE_URL}/api/v1/llm/chats/{chat_id}/generate",
             payload,
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -488,7 +488,7 @@ def create_god_with_llm(token: str, god_data: dict) -> Optional[Dict[str, Any]]:
     try:
         logger.info(f"Erstelle neuen LLM-Gott für Benutzer {token}")
         response = _post_json(
-            f"{cfg.API_BASE_URL}/api/v1/gods/llm",
+            f"{cfg.API_BASE_URL}/api/v1/llm/gods/create",
             god_data,
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -516,7 +516,7 @@ def enhance_god_with_llm(token: str, god_id: UUID, enhancement_data: dict) -> bo
     try:
         logger.info(f"Enhance Gott {god_id} für Benutzer {token} mit LLM")
         response = _post_json(
-            f"{cfg.API_BASE_URL}/api/v1/gods/{god_id}/enhance",
+            f"{cfg.API_BASE_URL}/api/v1/llm/gods/enhance",
             enhancement_data,
             headers={"Authorization": f"Bearer {token}"},
         )
