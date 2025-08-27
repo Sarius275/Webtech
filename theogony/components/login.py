@@ -4,7 +4,7 @@ Login- und Registrierungskomponente.
 Warum/Wofür: Trennt Auth-UI vom restlichen Anwendungs-Layout.
 """
 import streamlit as st
-
+from loguru import logger
 from theogony.config import SESSION_KEYS
 from theogony.services.api import login_user, register_user
 
@@ -38,9 +38,11 @@ def show_login_page() -> None:
                     if token:
                         st.session_state[KEY_USER_TOKEN] = token
                         st.success("Erfolgreich angemeldet!")
+                        logger.info(f"Benutzer '{username}' erfolgreich angemeldet mit Token {token}")
                         st.rerun()
                     else:
                         st.error("Ungültiger Benutzername oder Passwort")
+                        logger.info(f"Anmeldeversuch fehlgeschlagen für Benutzername '{username}'")
                 else:
                     st.error("Bitte geben Sie Benutzername und Passwort ein")
 
@@ -61,8 +63,10 @@ def show_login_page() -> None:
                                 st.balloons()
                             else:
                                 st.error("Registrierung fehlgeschlagen. Benutzername möglicherweise bereits vergeben.")
+                                logger.info(f"Registrierungsversuch fehlgeschlagen für Benutzername '{reg_username}'")
                         else:
                             st.error("Benutzername muss mindestens 3 und Passwort mindestens 8 Zeichen lang sein.")
+                            logger.info("Registrierungsversuch mit ungültigen Eingaben")
                     else:
                         st.error("Passwörter stimmen nicht überein")
                 else:
