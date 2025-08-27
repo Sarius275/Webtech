@@ -39,8 +39,16 @@ class DatabaseConnector:
         Stellt eine Verbindung zur Datenbank her, basierend auf den Einstellungen.
         """
         try:
-            engine_url = settings.SQLALCHEMY_DATABASE_URI
-            self._engine = alc.create_engine(engine_url)
+            tmp_engine_url = settings.SQLALCHEMY_DATABASE_URI
+            tmp_engine = alc.create_engine(tmp_engine_url)
+            db_name = settings.DB_DATABASE
+
+            with tmp_engine.connect() as connection:
+                connection.execute(alc.text(f"CREATE DATABASE IF NOT EXISTS {db_name}"))
+                logger.info(f"Datenbank '{db_name}' existiert oder wurde erstellt.")
+                connection.commit()
+
+            self._engine = alc.create_engine(settings.SQLALCHEMY_DATABASE_URI)
             with self._engine.connect():
                 logger.info(
                     f"Verbindung zur Datenbank hergestellt: {self._engine.url.drivername}"
