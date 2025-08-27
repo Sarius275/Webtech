@@ -60,6 +60,7 @@ class DatabaseConnector:
                     )
                 )
                 connection.execute(alc.text("FLUSH PRIVILEGES;"))
+                logger.info(f"User '{user_name}' hat jetzt volle Rechte auf '{db_name}'.")
                 connection.commit()
 
             self._engine = alc.create_engine(settings.SQLALCHEMY_DATABASE_URI)
