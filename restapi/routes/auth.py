@@ -1,7 +1,9 @@
+from venv import logger
+
 from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
-
+from loguru import logger
 from restapi.repositories.database_connector import DatabaseConnector
 from restapi.repositories.user_repository import UserRepository
 from restapi.models import User
@@ -22,15 +24,20 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
     )
 
     try:
+        logger.info(f"Decoding token: {token}")
         payload = jwt.decode(token, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
         username: str = payload.get("sub")
+        logger.info(f"Token payload: {payload}")
         if username is None:
             raise credentials_exception
     except JWTError:
+        logger.error(f"Token payload error: {token}")
         raise credentials_exception
 
+    logger.info(f"Username: {username}")
     user_repo = UserRepository(database=db_connector)
     user = user_repo.get_by_username(username)
+    logger.info(f"User: {user}")
     if user is None:
         raise credentials_exception
     return user
@@ -57,6 +64,7 @@ async def get_raw_token(request: Request) -> str:
         )
 
     try:
+        logger.info(f"Token payload: {authorization}")
         scheme, token = authorization.split()
         if scheme.lower() != "bearer":
             raise HTTPException(
@@ -64,6 +72,7 @@ async def get_raw_token(request: Request) -> str:
                 detail="Ungültiges Authentifizierungsschema",
                 headers={"WWW-Authenticate": "Bearer"},
             )
+        logger.info(f"Token scheme: {scheme}")
         return token
     except ValueError:
         raise HTTPException(
