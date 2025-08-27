@@ -8,7 +8,10 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 0
   selector:
     matchLabels:
       app: theogony-mariadb
@@ -43,11 +46,11 @@ spec:
           mountPath: /var/lib/mysql
         resources:
           requests:
-            memory: "256Mi"
+            memory: "300Mi"
             cpu: "200m"
           limits:
             memory: "512Mi"
-            cpu: "500m"
+            cpu: "600m"
       volumes:
       - name: mariadb-storage
         persistentVolumeClaim:

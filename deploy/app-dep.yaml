@@ -8,7 +8,10 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app: theogony-frontend
@@ -29,11 +32,11 @@ spec:
           value: "https://theogony.edu.k8s.th-luebeck.dev/restapi"
         resources:
           requests:
-            memory: "256Mi"
-            cpu: "300m"
+            memory: "200Mi"
+            cpu: "150m"
           limits:
-            memory: "768Mi"
-            cpu: "600m"
+            memory: "512Mi"
+            cpu: "400m"
         livenessProbe:
           httpGet:
             path: /_stcore/health
