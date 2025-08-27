@@ -114,12 +114,14 @@ def get_current_user(token: str) -> Optional[Dict[str, Any]]:
         Optional[Dict[str, Any]]: Benutzerinformationen oder None bei Fehler.
     """
     try:
+        logger.info(f"Aktuellen Benutzer {token} suchen")
         response = requests.get(
             f"{cfg.API_BASE_URL}/api/v1/users/me",
             headers={"Authorization": f"Bearer {token}"},
             timeout=30,
         )
         if response.status_code == 200:
+            logger.info(f"Benutzer {token} gefunden")
             return response.json()
         return None
     except Exception as exc:
@@ -140,12 +142,14 @@ def change_password(token: str, current_password: str, new_password: str) -> boo
         bool: True bei Erfolg, sonst False.
     """
     try:
+        logger.info(f"Passwort ändern für: {token}")
         response = requests.put(
             f"{cfg.API_BASE_URL}/api/v1/users/me/password",
             headers={"Authorization": f"Bearer {token}"},
             json={"current_password": current_password, "new_password": new_password},
             timeout=30,
         )
+        logger.info(f"Passwort für {token} erfolgreich geändert")
         return response.status_code == 200
     except Exception as exc:
         logger.exception(f"Fehler beim Ändern des Passworts: {exc}")
@@ -164,12 +168,14 @@ def change_username(token: str, new_username: str) -> bool:
         bool: True bei Erfolg, sonst False.
     """
     try:
+        logger.info(f"Benutzername ändern für: {token}")
         response = requests.put(
             f"{cfg.API_BASE_URL}/api/v1/users/me/username",
             headers={"Authorization": f"Bearer {token}"},
             json={"username": new_username},
             timeout=30,
         )
+        logger.info(f"Benutzername für {token} erfolgreich geändert zu {new_username}")
         return response.status_code == 200
     except Exception as exc:
         logger.exception(f"Fehler beim Ändern des Benutzernamens: {exc}")
@@ -187,11 +193,13 @@ def delete_user_account(token: str) -> bool:
         bool: True bei erfolgreicher Löschung, sonst False.
     """
     try:
+        logger.info(f"Benutzeraccount löschen für: {token}")
         response = requests.delete(
             f"{cfg.API_BASE_URL}/api/v1/users/me",
             headers={"Authorization": f"Bearer {token}"},
             timeout=30,
         )
+        logger.info(f"Benutzeraccount für {token} erfolgreich gelöscht")
         return response.status_code == 204
     except Exception as exc:
         logger.exception(f"Fehler beim Löschen des Accounts: {exc}")
@@ -209,12 +217,14 @@ def get_user_gods(token: str) -> Optional[List[Dict[str, Any]]]:
         Optional[List[Dict[str, Any]]]: Liste der Götter oder None bei Fehler.
     """
     try:
+        logger.info(f"Götter für Benutzer {token} abrufen")
         response = requests.get(
             f"{cfg.API_BASE_URL}/api/v1/gods",
             headers={"Authorization": f"Bearer {token}"},
             timeout=30,
         )
         if response.status_code == 200:
+            logger.info(f"Götter für Benutzer {token} gefunden")
             return response.json()
         return None
     except Exception as exc:
@@ -234,12 +244,14 @@ def create_god(token: str, god_data: dict) -> Optional[Dict[str, Any]]:
         Optional[Dict[str, Any]]: Daten des erstellten Gottes oder None bei Fehler.
     """
     try:
+        logger.info(f"Erstelle neuen Gott für Benutzer {token}")
         response = _post_json(
             f"{cfg.API_BASE_URL}/api/v1/gods",
             god_data,
             headers={"Authorization": f"Bearer {token}"},
         )
         if response.status_code == 201:
+            logger.info(f"Neuer Gott für Benutzer {token} erfolgreich erstellt")
             return response.json()
         return None
     except Exception as exc:
@@ -260,12 +272,14 @@ def update_god(token: str, god_id: UUID, god_data: dict) -> bool:
         bool: True bei Erfolg, sonst False.
     """
     try:
+        logger.info(f"Aktualisiere Gott {god_id} für Benutzer {token}")
         response = requests.put(
             f"{cfg.API_BASE_URL}/api/v1/gods/{god_id}",
             headers={"Authorization": f"Bearer {token}"},
             data=json.dumps(god_data, cls=UUIDEncoder),
             timeout=30,
         )
+        logger.info(f"Gott {god_id} für Benutzer {token} erfolgreich aktualisiert")
         return response.status_code == 200
     except Exception as exc:
         logger.exception(f"Fehler beim Aktualisieren des Gottes: {exc}")
@@ -284,11 +298,13 @@ def delete_god(token: str, god_id: UUID) -> bool:
         bool: True bei Erfolg, sonst False.
     """
     try:
+        logger.info(f"Lösche Gott {god_id} für Benutzer {token}")
         response = requests.delete(
             f"{cfg.API_BASE_URL}/api/v1/gods/{god_id}",
             headers={"Authorization": f"Bearer {token}"},
             timeout=30,
         )
+        logger.info(f"Gott {god_id} für Benutzer {token} erfolgreich gelöscht")
         return response.status_code == 204
     except Exception as exc:
         logger.exception(f"Fehler beim Löschen des Gottes: {exc}")
@@ -306,12 +322,14 @@ def get_user_chats(token: str) -> Optional[List[Dict[str, Any]]]:
         Optional[List[Dict[str, Any]]]: Liste der Chats oder None bei Fehler.
     """
     try:
+        logger.info(f"Chats für Benutzer abrufen: {token}")
         response = requests.get(
             f"{cfg.API_BASE_URL}/api/v1/chats",
             headers={"Authorization": f"Bearer {token}"},
             timeout=30,
         )
         if response.status_code == 200:
+            logger.info(f"Chats für Benutzer {token} gefunden")
             return response.json()
         return None
     except Exception as exc:
@@ -332,6 +350,7 @@ def create_chat(token: str, god_id: UUID, title: str) -> Optional[Dict[str, Any]
         Optional[Dict[str, Any]]: Chat-Daten bei Erfolg, sonst None.
     """
     try:
+        logger.info(f"Erstelle neuen Chat für Benutzer {token} mit Gott {god_id}")
         payload = {"god_id": god_id, "title": title}
         response = _post_json(
             f"{cfg.API_BASE_URL}/api/v1/chats",
@@ -339,6 +358,7 @@ def create_chat(token: str, god_id: UUID, title: str) -> Optional[Dict[str, Any]
             headers={"Authorization": f"Bearer {token}"},
         )
         if response.status_code == 201:
+            logger.info(f"Neuer Chat für Benutzer {token} erfolgreich erstellt")
             return response.json()
         return None
     except Exception as exc:
@@ -358,11 +378,13 @@ def delete_chat(token: str, chat_id: UUID) -> bool:
         bool: True bei Erfolg, sonst False.
     """
     try:
+        logger.info(f"Lösche Chat {chat_id} für Benutzer {token}")
         response = requests.delete(
             f"{cfg.API_BASE_URL}/api/v1/chats/{chat_id}",
             headers={"Authorization": f"Bearer {token}"},
             timeout=30,
         )
+        logger.info(f"Chat {chat_id} für Benutzer {token} erfolgreich gelöscht")
         return response.status_code == 204
     except Exception as exc:
         logger.exception(f"Fehler beim Löschen des Chats: {exc}")
@@ -381,12 +403,14 @@ def get_chat_messages(token: str, chat_id: UUID) -> Optional[List[Dict[str, Any]
         Optional[List[Dict[str, Any]]]: Liste der Nachrichten oder None bei Fehler.
     """
     try:
+        logger.info(f"Chat-Nachrichten für Chat {chat_id} abrufen")
         response = requests.get(
             f"{cfg.API_BASE_URL}/api/v1/chats/{chat_id}/messages",
             headers={"Authorization": f"Bearer {token}"},
             timeout=30,
         )
         if response.status_code == 200:
+            logger.info(f"Nachrichten für Chat {chat_id} gefunden")
             return response.json()
         return None
     except Exception as exc:
@@ -407,12 +431,14 @@ def send_user_message(token: str, chat_id: UUID, message: str) -> bool:
         bool: True bei Erfolg, sonst False.
     """
     try:
+        logger.info(f"Sende Nachricht an Chat {chat_id} für Benutzer {token}")
         payload = {"content": message}
         response = _post_json(
             f"{cfg.API_BASE_URL}/api/v1/chats/{chat_id}/messages",
             payload,
             headers={"Authorization": f"Bearer {token}"},
         )
+        logger.info(f"Nachricht an Chat {chat_id} für Benutzer {token} erfolgreich gesendet")
         return response.status_code == 201
     except Exception as exc:
         logger.exception(f"Fehler beim Senden der Nachricht: {exc}")
@@ -432,6 +458,7 @@ def generate_llm_response(token: str, chat_id: UUID, user_message: str) -> Optio
         Optional[str]: KI-Antwort oder None bei Fehler.
     """
     try:
+        logger.info(f"Generiere LLM-Antwort für Chat {chat_id}")
         payload = {"content": user_message}
         response = _post_json(
             f"{cfg.API_BASE_URL}/api/v1/chats/{chat_id}/ai-response",
@@ -439,6 +466,7 @@ def generate_llm_response(token: str, chat_id: UUID, user_message: str) -> Optio
             headers={"Authorization": f"Bearer {token}"},
         )
         if response.status_code == 200:
+            logger.info(f"LLM-Antwort für Chat {chat_id} erfolgreich generiert")
             return response.json().get("content")
         return None
     except Exception as exc:
@@ -458,12 +486,14 @@ def create_god_with_llm(token: str, god_data: dict) -> Optional[Dict[str, Any]]:
         Optional[Dict[str, Any]]: Daten des erstellten Gottes oder None bei Fehler.
     """
     try:
+        logger.info(f"Erstelle neuen LLM-Gott für Benutzer {token}")
         response = _post_json(
             f"{cfg.API_BASE_URL}/api/v1/gods/llm",
             god_data,
             headers={"Authorization": f"Bearer {token}"},
         )
         if response.status_code == 201:
+            logger.info(f"Neuer LLM-Gott für Benutzer {token} erfolgreich erstellt")
             return response.json()
         return None
     except Exception as exc:
@@ -484,11 +514,13 @@ def enhance_god_with_llm(token: str, god_id: UUID, enhancement_data: dict) -> bo
         bool: True bei Erfolg, sonst False.
     """
     try:
+        logger.info(f"Enhance Gott {god_id} für Benutzer {token} mit LLM")
         response = _post_json(
             f"{cfg.API_BASE_URL}/api/v1/gods/{god_id}/enhance",
             enhancement_data,
             headers={"Authorization": f"Bearer {token}"},
         )
+        logger.info(f"Gott {god_id} für Benutzer {token} erfolgreich mit LLM verbessert")
         return response.status_code == 200
     except Exception as exc:
         logger.exception(f"Fehler beim LLM-Enhancement des Gottes: {exc}")
