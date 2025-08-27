@@ -24,9 +24,11 @@ KEY_CREATION_STEP = SESSION_KEYS["CREATION_STEP"]
 
 st.set_page_config(page_title="⚡ Meine Götter", page_icon="⚡")
 
+
 @st.cache_data(ttl=300)
 def cached_get_user_gods(token: str) -> Optional[List[Dict]]:
     return get_user_gods(token)
+
 
 @st.cache_data(ttl=300)
 def cached_get_current_user(token: str) -> Optional[Dict]:
@@ -45,6 +47,7 @@ def check_authentication() -> bool:
             st.switch_page("home.py")
         return False
     return True
+
 
 # ---------------------- Götter-Seite ---------------------- #
 
@@ -77,12 +80,17 @@ def show_gods_page() -> None:
                         col1, col2 = st.columns(2)
                         with col1:
                             edit_name = st.text_input("Name:", value=god['name'], key=f"edit_name_{god_id_str}")
-                            edit_domain = st.text_input("Zuständigkeitsbereich:", value=god['domain'], key=f"edit_domain_{god_id_str}")
-                            edit_description = st.text_area("Beschreibung:", value=god.get('description', ''), key=f"edit_description_{god_id_str}", height=100)
+                            edit_domain = st.text_input("Zuständigkeitsbereich:", value=god['domain'],
+                                                        key=f"edit_domain_{god_id_str}")
+                            edit_description = st.text_area("Beschreibung:", value=god.get('description', ''),
+                                                            key=f"edit_description_{god_id_str}", height=100)
                         with col2:
-                            edit_personality = st.text_area("Persönlichkeit:", value=god.get('personality', ''), key=f"edit_personality_{god_id_str}", height=80)
-                            edit_powers = st.text_area("Kräfte:", value=god.get('powers', ''), key=f"edit_powers_{god_id_str}", height=80)
-                            edit_appearance = st.text_area("Erscheinung:", value=god.get('appearance', ''), key=f"edit_appearance_{god_id_str}", height=80)
+                            edit_personality = st.text_area("Persönlichkeit:", value=god.get('personality', ''),
+                                                            key=f"edit_personality_{god_id_str}", height=80)
+                            edit_powers = st.text_area("Kräfte:", value=god.get('powers', ''),
+                                                       key=f"edit_powers_{god_id_str}", height=80)
+                            edit_appearance = st.text_area("Erscheinung:", value=god.get('appearance', ''),
+                                                           key=f"edit_appearance_{god_id_str}", height=80)
 
                         col_save, col_cancel = st.columns(2)
                         with col_cancel:
@@ -125,7 +133,9 @@ def show_gods_page() -> None:
                         # KI-Verbesserung
                         with st.form(f"enhance_god_{god_id_str}"):
                             st.write("**🤖 KI-Verbesserung:**")
-                            enhancement_request = st.text_area("Was soll verbessert werden?", placeholder="z.B. 'Füge mehr Details hinzu'", key=f"enhancement_{god_id_str}")
+                            enhancement_request = st.text_area("Was soll verbessert werden?",
+                                                               placeholder="z.B. 'Füge mehr Details hinzu'",
+                                                               key=f"enhancement_{god_id_str}")
                             if st.form_submit_button("✨ Mit KI verbessern", type="secondary"):
                                 if enhancement_request.strip():
                                     with st.spinner("KI verbessert den Gott..."):
@@ -151,7 +161,8 @@ def show_gods_page() -> None:
                             with st.spinner("KI erstellt den Gott neu..."):
                                 # alter Gott löschen
                                 if delete_god(token, UUID(god_id_str)):
-                                    basic_concept = god.get('description', f"Ein Gott des Bereichs {god['domain']}")[:200]
+                                    basic_concept = god.get('description', f"Ein Gott des Bereichs {god['domain']}")[
+                                        :200]
                                     god_payload = {
                                         "domain": god['domain'],
                                         "mythology": god['mythology'],
@@ -194,7 +205,7 @@ def show_gods_page() -> None:
 
 
 def show_llm_god_creation() -> None:
-    """LLM-gestützte Götter-Erstellung."""
+    """LLM-gestützte Götter-Erstellung mit allen Feldern."""
     st.subheader("🤖 Neuen Gott mit KI erstellen")
     st.info("Die KI erstellt den Gott basierend auf Ihren Eingaben mit authentischen mythologischen Details.")
 
@@ -202,19 +213,29 @@ def show_llm_god_creation() -> None:
 
     if step == 1:
         st.write("### Schritt 1: Grundkonzept")
+
+        # -------------------- Mythologie Auswahl + Info --------------------
         mythology = st.selectbox(
             "Mythologie:",
             list(MYTHOLOGIES.keys()),
             format_func=lambda x: f"{MYTHOLOGIES[x]['flag']} {MYTHOLOGIES[x]['name']}",
-            key="llm_mythology_select",
+            key="llm_mythology_select"
         )
         myth_info = MYTHOLOGIES.get(mythology)
         if myth_info:
             st.info(f"**{myth_info['name']}:** {myth_info['description']}")
+
+        # -------------------- Formular für Götterdaten --------------------
         with st.form("llm_god_creation"):
             god_name = st.text_input("Name Ihres Gottes")
             basic_concept = st.text_area("Grundkonzept/Idee", placeholder="z.B. 'Ein Gott des Sturms'")
             domain = st.text_input("Zuständigkeitsbereich")
+
+            # Optionale Felder
+            personality = st.text_area("Persönlichkeit", height=80)
+            appearance = st.text_area("Erscheinung", height=80)
+            powers = st.text_area("Kräfte", height=80)
+            background_story = st.text_area("Hintergrundgeschichte", height=150)
 
             col1, col2 = st.columns(2)
             with col1:
@@ -223,16 +244,25 @@ def show_llm_god_creation() -> None:
                     st.session_state[KEY_CREATION_STEP] = 1
                     st.rerun()
             with col2:
-                if st.form_submit_button("🤖 KI-Gott erstellen", type="primary"):  # Kein 'disabled'
-                    if mythology.strip() and basic_concept.strip() and domain.strip() and god_name.strip():
+                if st.form_submit_button("🤖 KI-Gott erstellen", type="primary"):
+                    # -------------------- Payload erstellen --------------------
+                    god_payload = {
+                        "name": god_name.strip() or None,
+                        "mythology": mythology.strip() or None,
+                        "domain": domain.strip() or None,
+                        "description": basic_concept.strip() or None,
+                        "personality": personality.strip() or None,
+                        "appearance": appearance.strip() or None,
+                        "powers": powers.strip() or None,
+                        "background_story": background_story.strip() or None
+                    }
+
+                    # -------------------- Pflichtfelder prüfen --------------------
+                    if not god_payload["name"] or not god_payload["mythology"] or not god_payload["domain"]:
+                        st.warning("Bitte füllen Sie alle Pflichtfelder (Name, Mythologie, Domain) aus.")
+                    else:
                         token = st.session_state.get(KEY_USER_TOKEN)
-                        payload = {
-                            "name": god_name.strip(),
-                            "domain": domain.strip(),
-                            "mythology": mythology,
-                            "description": basic_concept.strip()
-                        }
-                        result = create_god_with_llm(token, payload)
+                        result = create_god_with_llm(token, god_payload)
                         if result:
                             st.success("🎉 Ihr Gott wurde erfolgreich von der KI erstellt!")
                             st.cache_data.clear()
@@ -241,8 +271,6 @@ def show_llm_god_creation() -> None:
                             st.rerun()
                         else:
                             st.error("❌ Fehler bei der KI-Erstellung")
-                    else:
-                        st.warning("Bitte füllen Sie alle Felder aus.")
 
 
 if not check_authentication():
