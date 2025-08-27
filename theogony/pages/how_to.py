@@ -4,99 +4,96 @@ How-to-Use Seite.
 Warum/Wofür: Anleitung für Nutzer, getrennt von der Hauptlogik.
 """
 import streamlit as st
+from theogony.config import MYTHOLOGIES
 
 st.set_page_config(page_title="📖 Theogony Anleitung", page_icon="📖")
 
-
 def show_how_to_use() -> None:
     """Rendern der How-to-Use Anleitung."""
-    st.title("❓ How-to-Use - Theogony Anleitung")
-    st.write("Willkommen bei Theogony! Diese Anleitung hilft Ihnen dabei, das Beste aus der Anwendung herauszuholen.")
+    st.title("❓ Theogony Anleitung")
+    st.write("Willkommen bei Theogony! Diese Anleitung hilft Ihnen, das Beste aus der Anwendung herauszuholen.")
 
-    tab1, tab2, tab3, tab4 = st.tabs(["🏛️ Götter erstellen", "💬 Chat", "🎯 Tipps", "🔧 Funktionen"])
+    tab_gods, tab_chat, tab_tips, tab_features = st.tabs(
+        ["🏛️ Götter erstellen", "💬 Chat", "🎯 Tipps", "🔧 Funktionen"]
+    )
 
-    with tab1:
+    # ---------- Götter erstellen ----------
+    with tab_gods:
         st.subheader("⚡ Götter erstellen")
-        st.write("### Schritt-für-Schritt Anleitung:")
-        st.write("**1. Mythologie wählen**")
-        st.write("- Wählen Sie aus 6 verschiedenen Mythologien")
-        st.write("- Jede Mythologie hat ihre eigenen Charakteristika")
-        st.write("- Beispiele werden zur Inspiration angezeigt")
-        st.write("**2. Grundinformationen**")
-        st.write("- **Name:** Wählen Sie einen einprägsamen Namen")
-        st.write("- **Domäne:** Wofür ist Ihr Gott zuständig?")
-        st.write("- **Beschreibung:** Optional, aber empfohlen")
-        st.write("**3. Detaillierte Eigenschaften**")
-        st.write("- **Persönlichkeit:** Wie verhält sich Ihr Gott?")
-        st.write("- **Aussehen:** Besondere Merkmale oder Attribute")
-        st.write("- **Kräfte:** Welche besonderen Fähigkeiten?")
-        st.write("- **Hintergrundgeschichte:** Die Herkunft Ihres Gottes")
-        with st.expander("💡 Kreativitäts-Tipps für Götter"):
-            st.write(
-                "- **Einzigartige Domänen:** Nicht nur 'Krieg' oder 'Liebe' - wie wäre es mit 'Vergessene Träume' oder 'Digitale Verbindungen'?")
-            st.write(
-                "- **Komplexe Persönlichkeiten:** Götter können Widersprüche haben - weise aber ungeduldig, gütig aber streng")
-            st.write("- **Moderne Elemente:** Auch antike Götter können moderne Probleme verstehen")
-            st.write("- **Schwächen:** Auch Götter haben Grenzen - das macht sie interessanter")
+        st.write("Schritt-für-Schritt Anleitung:")
+        st.markdown(
+            """
+            1. **Mythologie wählen**  
+               - Wählen Sie eine aus 6 verschiedenen Mythologien  
+               - Jede Mythologie hat eigene Charakteristika und Beispiele  
+            2. **Grundinformationen eingeben**  
+               - **Name**: Einprägsamer Name  
+               - **Domäne**: Wofür ist Ihr Gott zuständig?  
+               - **Beschreibung**: Optional, aber empfohlen  
+            3. **Detaillierte Eigenschaften**  
+               - **Persönlichkeit**: Verhalten und Charakter  
+               - **Aussehen**: Besondere Merkmale  
+               - **Kräfte**: Besondere Fähigkeiten  
+               - **Hintergrundgeschichte**: Herkunft Ihres Gottes  
+            """
+        )
+        with st.expander("💡 Kreativitäts-Tipps"):
+            st.write("- Einzigartige Domänen wählen")
+            st.write("- Komplexe Persönlichkeiten mit Widersprüchen")
+            st.write("- Moderne Elemente einbauen")
+            st.write("- Schwächen und Grenzen berücksichtigen")
 
-    with tab2:
+    # ---------- Chat ----------
+    with tab_chat:
         st.subheader("💬 Chat mit Göttern")
-        st.write("### So funktioniert der Chat:")
-        st.write("**1. Gott auswählen**")
-        st.write("- Wählen Sie einen Ihrer erstellten Götter aus")
-        st.write("- Sehen Sie dessen Eigenschaften in der Seitenleiste")
-        st.write("**2. Chat erstellen oder auswählen**")
-        st.write("- Erstellen Sie einen neuen Chat oder wählen Sie einen bestehenden")
-        st.write("- Jeder Chat hat eine eigene Historie")
-        st.write("**3. Unterhaltung führen**")
-        st.write("- Schreiben Sie Ihre Nachricht in das Textfeld")
-        st.write("- Der Gott antwortet basierend auf seiner Persönlichkeit")
-        st.write("- Die KI berücksichtigt die Chat-Historie")
+        st.markdown(
+            """
+            1. **Gott auswählen**: Sehen Sie Eigenschaften in der Seitenleiste  
+            2. **Chat erstellen oder auswählen**: Eigene Historie pro Chat  
+            3. **Unterhaltung führen**: KI antwortet basierend auf Persönlichkeit  
+            """
+        )
         with st.expander("🗣️ Chat-Tipps"):
-            st.write("- **Direkte Ansprache:** Sprechen Sie den Gott direkt an")
-            st.write("- **Offene Fragen:** Fragen Sie nach Meinungen, Geschichten oder Ratschlägen")
-            st.write("- **Rollenspiel:** Versetzen Sie sich in die mythologische Welt")
-            st.write("- **Geduld:** Komplexe Antworten brauchen etwas Zeit")
+            st.write("- Direkte Ansprache des Gottes")
+            st.write("- Offene Fragen stellen")
+            st.write("- Rollenspiel nutzen")
+            st.write("- Geduld bei komplexen Antworten")
 
-    with tab3:
+    # ---------- Tipps ----------
+    with tab_tips:
         st.subheader("🎯 Tipps für beste Ergebnisse")
         col1, col2 = st.columns(2)
         with col1:
             st.write("**✅ Do's:**")
             st.write("- Detaillierte Götterbeschreibungen erstellen")
-            st.write("- Klare, spezifische Fragen stellen")
-            st.write("- Den mythologischen Kontext respektieren")
+            st.write("- Spezifische Fragen stellen")
+            st.write("- Mythologischen Kontext respektieren")
             st.write("- Geduldig auf Antworten warten")
-            st.write("- Verschiedene Gesprächsthemen ausprobieren")
         with col2:
             st.write("**❌ Don'ts:**")
             st.write("- Zu kurze oder unspezifische Beschreibungen")
-            st.write("- Unhöfliche oder unangemessene Nachrichten")
-            st.write("- Zu viele Chats gleichzeitig führen")
-            st.write("- Erwarten, dass Götter alles wissen")
-            st.write("- Die Persönlichkeit des Gottes ignorieren")
+            st.write("- Unhöfliche Nachrichten")
+            st.write("- Viele Chats gleichzeitig führen")
+            st.write("- Persönlichkeit des Gottes ignorieren")
 
-    with tab4:
+    # ---------- Funktionen ----------
+    with tab_features:
         st.subheader("🔧 Verfügbare Funktionen")
         st.write("### Navigation:")
-        st.write("- **🏠 Startseite:** Überblick und Schnellzugriff")
-        st.write("- **⚡ Meine Götter:** Götter verwalten und erstellen")
-        st.write("- **💬 Chat:** Mit Göttern kommunizieren")
-        st.write("- **❓ How-to-Use:** Diese Anleitung")
-        st.write("- **👤 Account:** Kontoverwaltung")
+        st.write("- 🏠 Startseite: Überblick und Schnellzugriff")
+        st.write("- ⚡ Meine Götter: Götter erstellen und verwalten")
+        st.write("- 💬 Chat: Kommunikation mit Göttern")
+        st.write("- ❓ How-to-Use: Diese Anleitung")
+        st.write("- 👤 Account: Kontoverwaltung")
         st.write("### Götter-Management:")
-        st.write("- **Erstellen:** 3-Schritt-Prozess mit Anleitung")
-        st.write("- **Anzeigen:** Übersicht aller Ihrer Götter")
-        st.write("- **Löschen:** Götter dauerhaft entfernen")
-        st.write("- **Chat-Zugriff:** Direkt aus der Götter-Liste")
+        st.write("- Erstellen, Anzeigen, Bearbeiten, Löschen")
+        st.write("- KI-Verbesserung möglich")
         st.write("### Chat-Features:")
-        st.write("- **Multiple Chats:** Verschiedene Gespräche pro Gott")
-        st.write("- **Chat-Historie:** Alle Nachrichten werden gespeichert")
-        st.write("- **KI-Integration:** Intelligente, kontextuelle Antworten")
-        st.write("- **Echtzeit:** Sofortige Antworten des Gottes")
+        st.write("- Multiple Chats pro Gott")
+        st.write("- Historie wird gespeichert")
+        st.write("- KI-generierte Antworten in Echtzeit")
 
-
-# Hauptfunktion für diese Seite
+# Hauptfunktion
 if __name__ == "__main__":
     show_how_to_use()
 else:
