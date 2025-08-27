@@ -14,8 +14,7 @@ API_BASE_URL = os.getenv("API_BASE_URL", "https://theogony.edu.k8s.th-luebeck.de
 SESSION_KEYS = {
     "USER_TOKEN": "user_token",
     "SELECTED_GOD": "selected_god",
-    "CREATION_MODE": "creation_mode",
-    "CREATION_STEP": "creation_step"
+    "CREATION_MODE": "creation_mode"
 }
 
 # Mythologien für das Frontend
