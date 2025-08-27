@@ -13,8 +13,8 @@ def show_how_to_use() -> None:
     st.title("❓ Theogony Anleitung")
     st.write("Willkommen bei Theogony! Diese Anleitung hilft Ihnen, das Beste aus der Anwendung herauszuholen.")
 
-    tab_gods, tab_chat, tab_tips, tab_features = st.tabs(
-        ["🏛️ Götter erstellen", "💬 Chat", "🎯 Tipps", "🔧 Funktionen"]
+    tab_gods, tab_chat, tab_tips, tab_features, tab_mythologies = st.tabs(
+        ["🏛️ Götter erstellen", "💬 Chat", "🎯 Tipps", "🔧 Funktionen", "🌍 Mythologien"]
     )
 
     # ---------- Götter erstellen ----------
@@ -92,6 +92,15 @@ def show_how_to_use() -> None:
         st.write("- Multiple Chats pro Gott")
         st.write("- Historie wird gespeichert")
         st.write("- KI-generierte Antworten in Echtzeit")
+
+    with tab_mythologies:
+        st.subheader("🌍 Verfügbare Mythologien")
+        st.write("Jede Mythologie bietet einzigartige Götter und Charakteristika:")
+
+        for mythology_key, details in MYTHOLOGIES.items():
+            with st.expander(f"{details['flag']} {details['name']}"):
+                st.write(f"**Beschreibung:** {details['description']}")
+
 
 # Hauptfunktion
 if __name__ == "__main__":
