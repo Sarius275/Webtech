@@ -202,17 +202,16 @@ def show_llm_god_creation() -> None:
 
     if step == 1:
         st.write("### Schritt 1: Grundkonzept")
+        mythology = st.selectbox(
+            "Mythologie:",
+            list(MYTHOLOGIES.keys()),
+            format_func=lambda x: f"{MYTHOLOGIES[x]['flag']} {MYTHOLOGIES[x]['name']}",
+            key="llm_mythology_select",
+        )
+        myth_info = MYTHOLOGIES.get(mythology)
+        if myth_info:
+            st.info(f"**{myth_info['name']}:** {myth_info['description']}")
         with st.form("llm_god_creation"):
-            mythology = st.selectbox(
-                "Mythologie:",
-                list(MYTHOLOGIES.keys()),
-                format_func=lambda x: f"{MYTHOLOGIES[x]['flag']} {MYTHOLOGIES[x]['name']}",
-                key="llm_mythology_select",
-            )
-            myth_info = MYTHOLOGIES.get(mythology)
-            if myth_info:
-                st.info(f"**{myth_info['name']}:** {myth_info['description']}")
-
             god_name = st.text_input("Name Ihres Gottes")
             basic_concept = st.text_area("Grundkonzept/Idee", placeholder="z.B. 'Ein Gott des Sturms'")
             domain = st.text_input("Zuständigkeitsbereich")
