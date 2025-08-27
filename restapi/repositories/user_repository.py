@@ -40,19 +40,6 @@ class UserRepository(Repository):
         """
         return session.query(User).filter(User.id == str(user_id)).first()
 
-    @Repository.with_session(error_message="Fehler beim Abrufen eines Benutzers anhand des Benutzernamens!")
-    def get_by_username(self, username: str, session: Session) -> Optional[User]:
-        """
-        Holt einen Benutzer anhand des Benutzernamens.
-
-        Args:
-            username: Benutzername
-
-        Returns:
-            Optional[User]: Gefundener Benutzer oder None
-        """
-        return session.query(User).filter(User.username == username).first()
-
     @Repository.with_session(error_message="Fehler beim Erstellen eines neuen Benutzers!")
     def create_user(self, request_model: UserCreateRequestModel, session: Session) -> Optional[UserResponseModel]:
         """
