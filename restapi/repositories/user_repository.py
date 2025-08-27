@@ -78,7 +78,7 @@ class UserRepository(Repository):
         session.refresh(user)
 
         logger.info(f"Benutzer '{request_model.username}' erfolgreich erstellt mit ID {user.id}")
-        return UserResponseModel.from_entity(user)
+        return UserResponseModel.convert(user)
 
     @Repository.with_session(error_message="Fehler beim Ändern des Passworts!")
     def change_password(
@@ -120,7 +120,7 @@ class UserRepository(Repository):
         session.refresh(user)
 
         logger.info(f"Passwort für Benutzer-ID {user_id} erfolgreich geändert")
-        return UserResponseModel.from_entity(user)
+        return UserResponseModel.convert(user)
 
     @Repository.with_session(error_message="Fehler beim Ändern des Benutzernamens!")
     def change_username(
@@ -158,7 +158,7 @@ class UserRepository(Repository):
         logger.info(
             f"Benutzername für Benutzer-ID {user_id} erfolgreich geändert zu '{request_model.new_username}'"
         )
-        return UserResponseModel.from_entity(user)
+        return UserResponseModel.convert(user)
 
     @Repository.with_session(error_message="Fehler beim Löschen eines Benutzers!", exception_return_value=False)
     def delete_user(self, user_id: UUID, session: Session) -> bool:
