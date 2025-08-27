@@ -26,17 +26,17 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
     try:
         logger.info(f"Decoding token: {token}")
         payload = jwt.decode(token, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
-        username: str = payload.get("sub")
-        logger.info(f"Token payload: {payload}")
-        if username is None:
+        user_id: str = payload.get("user_id")
+        logger.info(f"Token payload: {payload}, user_id: {user_id}")
+        if user_id is None:
             raise credentials_exception
     except JWTError:
         logger.error(f"Token payload error: {token}")
         raise credentials_exception
 
-    logger.info(f"Username: {username}")
+    logger.info(f"User_id: {user_id}")
     user_repo = UserRepository(database=db_connector)
-    user = user_repo.get_by_username(username)
+    user = user_repo.get_by_id(user_id)
     logger.info(f"User: {user}")
     if user is None:
         raise credentials_exception
