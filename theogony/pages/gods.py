@@ -24,8 +24,6 @@ KEY_CREATION_STEP = SESSION_KEYS["CREATION_STEP"]
 
 st.set_page_config(page_title="⚡ Meine Götter", page_icon="⚡")
 
-# ---------------------- Caching-Funktionen ---------------------- #
-
 @st.cache_data(ttl=300)
 def cached_get_user_gods(token: str) -> Optional[List[Dict]]:
     return get_user_gods(token)
@@ -34,7 +32,6 @@ def cached_get_user_gods(token: str) -> Optional[List[Dict]]:
 def cached_get_current_user(token: str) -> Optional[Dict]:
     return get_current_user(token)
 
-# ---------------------- Authentifizierung ---------------------- #
 
 def check_authentication() -> bool:
     """Prüft, ob der Benutzer angemeldet ist und zeigt ggf. Hinweise."""
@@ -227,23 +224,26 @@ def show_llm_god_creation() -> None:
                     st.session_state[KEY_CREATION_STEP] = 1
                     st.rerun()
             with col2:
-                if st.form_submit_button("🤖 KI-Gott erstellen", type="primary", disabled=not (mythology and basic_concept and domain and god_name)):
-                    token = st.session_state.get(KEY_USER_TOKEN)
-                    payload = {
-                        "name": god_name,
-                        "domain": domain,
-                        "mythology": mythology,
-                        "description": basic_concept
-                    }
-                    result = create_god_with_llm(token, payload)
-                    if result:
-                        st.success("🎉 Ihr Gott wurde erfolgreich von der KI erstellt!")
-                        st.cache_data.clear()
-                        st.session_state[KEY_CREATION_MODE] = False
-                        st.session_state[KEY_CREATION_STEP] = 1
-                        st.rerun()
+                if st.form_submit_button("🤖 KI-Gott erstellen", type="primary"):  # Kein 'disabled'
+                    if mythology.strip() and basic_concept.strip() and domain.strip() and god_name.strip():
+                        token = st.session_state.get(KEY_USER_TOKEN)
+                        payload = {
+                            "name": god_name.strip(),
+                            "domain": domain.strip(),
+                            "mythology": mythology,
+                            "description": basic_concept.strip()
+                        }
+                        result = create_god_with_llm(token, payload)
+                        if result:
+                            st.success("🎉 Ihr Gott wurde erfolgreich von der KI erstellt!")
+                            st.cache_data.clear()
+                            st.session_state[KEY_CREATION_MODE] = False
+                            st.session_state[KEY_CREATION_STEP] = 1
+                            st.rerun()
+                        else:
+                            st.error("❌ Fehler bei der KI-Erstellung")
                     else:
-                        st.error("❌ Fehler bei der KI-Erstellung")
+                        st.warning("Bitte füllen Sie alle Felder aus.")
 
 
 if not check_authentication():
