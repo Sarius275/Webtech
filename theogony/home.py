@@ -1,18 +1,17 @@
 import streamlit as st
 from loguru import logger
 import os
+from uuid import UUID
 
 from theogony import config as cfg
 from theogony.config import SESSION_KEYS, LOGGING_CONFIG
 from theogony.services import api
 from theogony.components.login import show_login_page
 
-# Sicherstellen, dass das Log-Verzeichnis existiert
 logs_dir = os.path.dirname(LOGGING_CONFIG["theogony"]["log_file"])
 if logs_dir and not os.path.exists(logs_dir):
     os.makedirs(logs_dir, exist_ok=True)
 
-# Zentrale Log-Konfiguration
 logger.add(
     LOGGING_CONFIG["theogony"]["log_file"],
     rotation=LOGGING_CONFIG["theogony"]["rotation"],
@@ -23,12 +22,12 @@ logger.add(
 )
 logger.info(f"API-Base-URL: {cfg.API_BASE_URL}")
 
-# Session Keys
+
 KEY_USER_TOKEN = SESSION_KEYS["USER_TOKEN"]
 KEY_CREATION_MODE = SESSION_KEYS["CREATION_MODE"]
 KEY_CREATION_STEP = SESSION_KEYS["CREATION_STEP"]
 
-# Konfiguriere Streamlit
+
 st.set_page_config(
     page_title="🏛️ Theogony",
     page_icon="🏛️",
@@ -36,8 +35,23 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+@st.cache_data(ttl=300)
+def cached_get_current_user(token: str):
+    return api.get_current_user(token)
+
+@st.cache_data(ttl=300)
+def cached_get_user_gods(token: str):
+    return api.get_user_gods(token)
+
+@st.cache_data(ttl=30)
+def cached_get_user_chats(token: str):
+    return api.get_user_chats(token)
+
+@st.cache_data(ttl=10)
+def cached_get_chat_messages(token: str, chat_id: UUID):
+    return api.get_chat_messages(token, chat_id)
+
 def show_home_page() -> None:
-    """Rendern der Startseite für angemeldete Benutzer."""
     st.title("🏛️ Willkommen bei Theogony")
     st.write("Erstellen Sie Ihre eigenen mythologischen Götter und interagieren Sie mit ihnen!")
 
@@ -55,11 +69,10 @@ def show_home_page() -> None:
         if st.button("Chat öffnen", key="home_open_chat", type="primary"):
             st.switch_page("pages/chat.py")
 
-    # Schnelle Statistiken anzeigen
     token = st.session_state.get(KEY_USER_TOKEN)
     if token:
-        gods = api.get_user_gods(token) or []
-        chats = api.get_user_chats(token) or []
+        gods = cached_get_user_gods(token) or []
+        chats = cached_get_user_chats(token) or []
 
         st.markdown("---")
         st.subheader("📊 Ihre Aktivität")
@@ -72,16 +85,14 @@ def show_home_page() -> None:
         with col3:
             total_messages = 0
             for chat in chats:
-                messages = api.get_chat_messages(token, chat['id']) or []
+                messages = cached_get_chat_messages(token, chat['id']) or []
                 total_messages += len(messages)
             st.metric("Gesendete Nachrichten", total_messages)
 
 def main():
-    """Hauptseite der Anwendung."""
     token = st.session_state.get(KEY_USER_TOKEN)
 
     if not token:
-        # Zeige Login für nicht-angemeldete Benutzer
         col1, col2 = st.columns([2, 1])
         with col1:
             show_login_page()
@@ -93,15 +104,14 @@ def main():
                 st.switch_page("pages/how_to.py")
         return
 
-    # Prüfe ob der Benutzer gültig ist
-    user_info = api.get_current_user(token)
+    # Prüfe gültigen Benutzer aus Cache
+    user_info = cached_get_current_user(token)
     if not user_info:
         if KEY_USER_TOKEN in st.session_state:
             del st.session_state[KEY_USER_TOKEN]
         st.rerun()
         return
 
-    # Zeige Startseite für angemeldete Benutzer
     show_home_page()
 
 if __name__ == "__main__":

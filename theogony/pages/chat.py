@@ -1,7 +1,8 @@
 """
 Chat-Seite mit LLM-Integration via MCP-Server.
 
-Warum/Wofür: Kapselt den kompletten Chat-Flow (Auswahl, Anzeige, Versand, LLM-Antwort).
+Warum/Wofür: Kapselt den kompletten Chat-Flow (Auswahl, Anzeige, Versand, LLM-Antwort) und nutzt
+Streamlit-Caching für performantere Backend-Aufrufe.
 """
 import streamlit as st
 from loguru import logger
@@ -17,8 +18,32 @@ KEY_SELECTED_GOD = SESSION_KEYS["SELECTED_GOD"]
 st.set_page_config(page_title="💬 Chat", page_icon="💬")
 
 
+@st.cache_data(ttl=300)
+def cached_get_user_gods(token: str):
+    """Cache für Götter-Liste (5 Minuten)."""
+    return api.get_user_gods(token)
+
+
+@st.cache_data(ttl=300)
+def cached_get_current_user(token: str):
+    """Cache für Benutzerinfo (5 Minuten)."""
+    return api.get_current_user(token)
+
+
+@st.cache_data(ttl=30)
+def cached_get_user_chats(token: str):
+    """Cache für Chats des Benutzers (30 Sekunden)."""
+    return api.get_user_chats(token)
+
+
+@st.cache_data(ttl=10)
+def cached_get_chat_messages(token: str, chat_id: UUID):
+    """Cache für Nachrichten eines Chats (10 Sekunden)."""
+    return api.get_chat_messages(token, chat_id)
+
+
 def check_authentication():
-    """Prüft ob der Benutzer angemeldet ist."""
+    """Prüft, ob der Benutzer angemeldet ist."""
     token = st.session_state.get(KEY_USER_TOKEN)
     if not token:
         st.warning("🔐 **Anmeldung erforderlich**")
@@ -32,8 +57,7 @@ def check_authentication():
 
 
 def show_chat_page() -> None:
-    """Rendern der Chat-Seite."""
-    # Prüfe Login-Status
+    """Rendern der Chat-Seite inkl. Chat-Flow und LLM-Integration."""
     token = st.session_state.get(KEY_USER_TOKEN)
     if not token:
         st.warning("🔐 **Anmeldung erforderlich**")
@@ -46,9 +70,9 @@ def show_chat_page() -> None:
 
     st.title("💬 Chat mit Göttern")
 
-    gods = api.get_user_gods(token)
+    gods = cached_get_user_gods(token)
     if not gods:
-        st.info("Sie haben noch keine Götter erstellt. Erstellen Sie zuerst einen Gott, um mit ihm zu chatten.")
+        st.info("Sie haben noch keine Götter erstellt. Erstellen Sie zuerst einen Gott, um zu chatten.")
         if st.button("➕ Neuen Gott erstellen"):
             st.session_state[SESSION_KEYS["CREATION_MODE"]] = True
             st.session_state[SESSION_KEYS["CREATION_STEP"]] = 1
@@ -57,6 +81,7 @@ def show_chat_page() -> None:
 
     col1, col2 = st.columns([1, 3])
 
+    # Linke Spalte: Gott & Chat Auswahl
     with col1:
         st.subheader("🏛️ Götter auswählen")
         selected_god_name = st.selectbox(
@@ -75,7 +100,7 @@ def show_chat_page() -> None:
             if selected_god.get("personality"):
                 st.write(f"**Persönlichkeit:** {selected_god['personality']}")
 
-            god_chats = api.get_user_chats(token) or []
+            god_chats = cached_get_user_chats(token) or []
             god_specific_chats = [c for c in god_chats if c.get("god_id") == selected_god["id"]]
 
             st.write("---")
@@ -92,7 +117,6 @@ def show_chat_page() -> None:
                     st.session_state["current_chat_id"] = selected_chat["id"]
                     st.session_state["current_god_id"] = selected_god["id"]
 
-                    # Chat-Verwaltungsoptionen
                     st.write("**Chat-Verwaltung:**")
                     col_rename, col_delete = st.columns(2)
 
@@ -106,7 +130,7 @@ def show_chat_page() -> None:
                             if st.session_state.get(f"confirm_delete_chat_{selected_chat['id']}", False):
                                 if api.delete_chat(token, UUID(selected_chat['id'])):
                                     st.success("Chat gelöscht!")
-                                    # Chat-Auswahl zurücksetzen
+                                    st.cache_data.clear()
                                     if "current_chat_id" in st.session_state:
                                         del st.session_state["current_chat_id"]
                                     if f"confirm_delete_chat_{selected_chat['id']}" in st.session_state:
@@ -119,6 +143,7 @@ def show_chat_page() -> None:
                                 st.warning("⚠️ Chat wirklich löschen? Klicken Sie erneut zum Bestätigen.")
                                 st.rerun()
             else:
+                # Ersten Chat erstellen
                 with st.form("create_first_chat"):
                     st.write("Erstellen Sie Ihren ersten Chat mit diesem Gott:")
                     new_chat_title = st.text_input(
@@ -130,6 +155,7 @@ def show_chat_page() -> None:
                         if new_chat_title:
                             new_chat = api.create_chat(token, selected_god["id"], new_chat_title)
                             if new_chat:
+                                st.cache_data.clear()  # Cache nach Erstellung leeren
                                 st.session_state["current_chat_id"] = new_chat["id"]
                                 st.session_state["current_god_id"] = selected_god["id"]
                                 st.success("Chat erstellt!")
@@ -137,14 +163,14 @@ def show_chat_page() -> None:
                             else:
                                 st.error("Fehler beim Erstellen des Chats!")
 
+    # Rechte Spalte: Chat Verlauf & LLM
     with col2:
         st.subheader("💭 Chat-Unterhaltung")
-
         current_chat_id = st.session_state.get("current_chat_id")
         current_god_id = st.session_state.get("current_god_id")
 
         if current_chat_id and current_god_id:
-            messages = api.get_chat_messages(token, current_chat_id)
+            messages = cached_get_chat_messages(token, current_chat_id)
             current_god = next((g for g in gods if g["id"] == current_god_id), None)
 
             if current_god:
@@ -181,31 +207,23 @@ def show_chat_page() -> None:
                     if send_button and user_message.strip():
                         sent_message = api.send_user_message(token, current_chat_id, user_message.strip())
                         if sent_message:
+                            st.cache_data.clear()
                             chat_placeholder = st.empty()
                             full_reply = ""
                             try:
-                                current_user = api.get_current_user(token)
+                                current_user = cached_get_current_user(token)
                                 if current_user:
-                                    user_id = UUID(current_user.get("id"))
-
                                     with st.spinner(f"{current_god['name']} denkt nach..."):
-                                        for chunk in api.generate_llm_response(
-                                                token,
-                                                user_id,
-                                                UUID(current_chat_id),
-                                                user_message.strip()
-                                        ):
-                                            if chunk.startswith("ERROR:"):
-                                                st.error(f"Fehler bei der Antwort: {chunk[6:]}")
-                                                break
-                                            full_reply += chunk
-                                            chat_placeholder.markdown(f"**{current_god['name']}:** {full_reply}")
-
-                                    st.success(f"{current_god['name']} hat geantwortet!")
+                                        # LLM-Antwort direkt abrufen
+                                        llm_reply = api.generate_llm_response(token, UUID(current_chat_id), user_message.strip())
+                                        if llm_reply and not llm_reply.startswith("ERROR:"):
+                                            chat_placeholder.markdown(f"**{current_god['name']}:** {llm_reply}")
+                                            st.success(f"{current_god['name']} hat geantwortet!")
+                                        else:
+                                            st.error(f"Fehler bei der KI-Antwort: {llm_reply}")
                                     st.rerun()
                                 else:
                                     st.error("Fehler beim Abrufen der Benutzerinformationen!")
-
                             except Exception as llm_error:
                                 logger.exception(f"LLM-Fehler: {llm_error}")
                                 st.error(f"Fehler bei der KI-Antwort: {llm_error}")
@@ -215,7 +233,6 @@ def show_chat_page() -> None:
             st.info("Wählen Sie einen Gott und erstellen Sie einen Chat, um zu beginnen.")
 
 
-# Hauptfunktion für diese Seite
 if not check_authentication():
     st.stop()
 else:

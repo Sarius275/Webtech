@@ -7,15 +7,17 @@ vom UI-Code und einheitliches Logging/Fehlerhandling.
 from typing import Dict, Optional, Any, List
 from uuid import UUID
 import json
-
 import requests
 from loguru import logger
-
 from theogony import config as cfg
 
 
 class UUIDEncoder(json.JSONEncoder):
-    """Custom JSON Encoder der UUIDs automatisch zu Strings konvertiert."""
+    """
+    JSON-Encoder, der UUID-Objekte automatisch in Strings konvertiert.
+
+    Verwendet für POST/PUT-Requests, um Backend-Kompatibilität sicherzustellen.
+    """
 
     def default(self, obj):
         if isinstance(obj, UUID):
@@ -24,7 +26,18 @@ class UUIDEncoder(json.JSONEncoder):
 
 
 def _post_json(url: str, payload: dict, headers: dict, timeout: int = 30) -> requests.Response:
-    """Helper-Funktion für POST-Requests mit automatischer UUID-Serialisierung."""
+    """
+    Führt einen POST-Request mit JSON-Payload aus.
+
+    Args:
+        url (str): Ziel-URL.
+        payload (dict): Dictionary, das als JSON gesendet wird.
+        headers (dict): HTTP-Header.
+        timeout (int, optional): Timeout in Sekunden. Standard ist 30.
+
+    Returns:
+        requests.Response: Response-Objekt.
+    """
     return requests.post(
         url,
         data=json.dumps(payload, cls=UUIDEncoder),
@@ -34,7 +47,16 @@ def _post_json(url: str, payload: dict, headers: dict, timeout: int = 30) -> req
 
 
 def login_user(username: str, password: str) -> Optional[str]:
-    """Loggt Benutzer ein und liefert ein JWT-Token zurück."""
+    """
+    Authentifiziert einen Benutzer und liefert ein JWT-Token zurück.
+
+    Args:
+        username (str): Benutzername.
+        password (str): Passwort.
+
+    Returns:
+        Optional[str]: JWT-Token bei Erfolg, sonst None.
+    """
     try:
         response = requests.post(
             f"{cfg.API_BASE_URL}/api/v1/auth/login",
@@ -44,10 +66,9 @@ def login_user(username: str, password: str) -> Optional[str]:
         )
         if response.status_code == 200:
             token_data = response.json()
+            token = token_data["token"]["access_token"]
             logger.info(f"Benutzer {username} erfolgreich authentifiziert")
-            if "data" in token_data:
-                return token_data["data"].get("access_token")
-            return token_data.get("access_token")
+            return token
         logger.warning(f"Authentifizierung fehlgeschlagen: {response.status_code}")
         return None
     except Exception as exc:
@@ -56,7 +77,16 @@ def login_user(username: str, password: str) -> Optional[str]:
 
 
 def register_user(username: str, password: str) -> bool:
-    """Registriert einen neuen Benutzer."""
+    """
+    Registriert einen neuen Benutzer.
+
+    Args:
+        username (str): Gewünschter Benutzername.
+        password (str): Gewünschtes Passwort.
+
+    Returns:
+        bool: True bei Erfolg, sonst False.
+    """
     try:
         response = requests.post(
             f"{cfg.API_BASE_URL}/api/v1/auth/register",
@@ -74,7 +104,15 @@ def register_user(username: str, password: str) -> bool:
 
 
 def get_current_user(token: str) -> Optional[Dict[str, Any]]:
-    """Holt Benutzerinformationen für das aktuelle Token."""
+    """
+    Holt Informationen des aktuell angemeldeten Benutzers.
+
+    Args:
+        token (str): JWT-Token.
+
+    Returns:
+        Optional[Dict[str, Any]]: Benutzerinformationen oder None bei Fehler.
+    """
     try:
         response = requests.get(
             f"{cfg.API_BASE_URL}/api/v1/users/me",
@@ -82,16 +120,72 @@ def get_current_user(token: str) -> Optional[Dict[str, Any]]:
             timeout=30,
         )
         if response.status_code == 200:
-            data = response.json()
-            return data.get("data") if "data" in data else data
+            return response.json()
         return None
     except Exception as exc:
-        logger.exception(f"Fehler beim Laden des Nutzers: {exc}")
+        logger.exception(f"Fehler beim Laden des Benutzers: {exc}")
         return None
+
+
+def change_password(token: str, current_password: str, new_password: str) -> bool:
+    """
+    Ändert das Passwort des aktuell angemeldeten Benutzers.
+
+    Args:
+        token (str): JWT-Token.
+        current_password (str): Aktuelles Passwort.
+        new_password (str): Neues Passwort.
+
+    Returns:
+        bool: True bei Erfolg, sonst False.
+    """
+    try:
+        response = requests.put(
+            f"{cfg.API_BASE_URL}/api/v1/users/me/password",
+            headers={"Authorization": f"Bearer {token}"},
+            json={"current_password": current_password, "new_password": new_password},
+            timeout=30,
+        )
+        return response.status_code == 200
+    except Exception as exc:
+        logger.exception(f"Fehler beim Ändern des Passworts: {exc}")
+        return False
+
+
+def change_username(token: str, new_username: str) -> bool:
+    """
+    Ändert den Benutzernamen des aktuell angemeldeten Benutzers.
+
+    Args:
+        token (str): JWT-Token.
+        new_username (str): Neuer Benutzername.
+
+    Returns:
+        bool: True bei Erfolg, sonst False.
+    """
+    try:
+        response = requests.put(
+            f"{cfg.API_BASE_URL}/api/v1/users/me/username",
+            headers={"Authorization": f"Bearer {token}"},
+            json={"username": new_username},
+            timeout=30,
+        )
+        return response.status_code == 200
+    except Exception as exc:
+        logger.exception(f"Fehler beim Ändern des Benutzernamens: {exc}")
+        return False
 
 
 def delete_user_account(token: str) -> bool:
-    """Löscht den aktuellen Benutzeraccount."""
+    """
+    Löscht den aktuellen Benutzeraccount.
+
+    Args:
+        token (str): JWT-Token.
+
+    Returns:
+        bool: True bei erfolgreicher Löschung, sonst False.
+    """
     try:
         response = requests.delete(
             f"{cfg.API_BASE_URL}/api/v1/users/me",
@@ -105,7 +199,15 @@ def delete_user_account(token: str) -> bool:
 
 
 def get_user_gods(token: str) -> Optional[List[Dict[str, Any]]]:
-    """Holt alle Götter des Benutzers."""
+    """
+    Holt alle Götter, die einem Benutzer zugeordnet sind.
+
+    Args:
+        token (str): JWT-Token.
+
+    Returns:
+        Optional[List[Dict[str, Any]]]: Liste der Götter oder None bei Fehler.
+    """
     try:
         response = requests.get(
             f"{cfg.API_BASE_URL}/api/v1/gods",
@@ -113,16 +215,74 @@ def get_user_gods(token: str) -> Optional[List[Dict[str, Any]]]:
             timeout=30,
         )
         if response.status_code == 200:
-            data = response.json()
-            return data.get("data") if "data" in data else data
+            return response.json()
         return None
     except Exception as exc:
         logger.exception(f"Fehler beim Abrufen der Götter: {exc}")
         return None
 
 
+def create_god(token: str, god_data: dict) -> Optional[Dict[str, Any]]:
+    """
+    Erstellt einen neuen Gott.
+
+    Args:
+        token (str): JWT-Token.
+        god_data (dict): Daten des neuen Gottes.
+
+    Returns:
+        Optional[Dict[str, Any]]: Daten des erstellten Gottes oder None bei Fehler.
+    """
+    try:
+        response = _post_json(
+            f"{cfg.API_BASE_URL}/api/v1/gods",
+            god_data,
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        if response.status_code == 201:
+            return response.json()
+        return None
+    except Exception as exc:
+        logger.exception(f"Fehler beim Erstellen eines Gottes: {exc}")
+        return None
+
+
+def update_god(token: str, god_id: UUID, god_data: dict) -> bool:
+    """
+    Aktualisiert einen existierenden Gott.
+
+    Args:
+        token (str): JWT-Token.
+        god_id (UUID): ID des Gottes.
+        god_data (dict): Neue Daten des Gottes.
+
+    Returns:
+        bool: True bei Erfolg, sonst False.
+    """
+    try:
+        response = requests.put(
+            f"{cfg.API_BASE_URL}/api/v1/gods/{god_id}",
+            headers={"Authorization": f"Bearer {token}"},
+            data=json.dumps(god_data, cls=UUIDEncoder),
+            timeout=30,
+        )
+        return response.status_code == 200
+    except Exception as exc:
+        logger.exception(f"Fehler beim Aktualisieren des Gottes: {exc}")
+        return False
+
+
 def delete_god(token: str, god_id: UUID) -> bool:
-    """Löscht einen Gott."""
+    """
+    Löscht einen Gott.
+
+    Args:
+        token (str): JWT-Token.
+        god_id (UUID): ID des zu löschenden Gottes.
+
+    Returns:
+        bool: True bei Erfolg, sonst False.
+    """
     try:
         response = requests.delete(
             f"{cfg.API_BASE_URL}/api/v1/gods/{god_id}",
@@ -136,7 +296,15 @@ def delete_god(token: str, god_id: UUID) -> bool:
 
 
 def get_user_chats(token: str) -> Optional[List[Dict[str, Any]]]:
-    """Holt alle Chats des Benutzers."""
+    """
+    Holt alle Chats des aktuellen Benutzers.
+
+    Args:
+        token (str): JWT-Token.
+
+    Returns:
+        Optional[List[Dict[str, Any]]]: Liste der Chats oder None bei Fehler.
+    """
     try:
         response = requests.get(
             f"{cfg.API_BASE_URL}/api/v1/chats",
@@ -144,8 +312,7 @@ def get_user_chats(token: str) -> Optional[List[Dict[str, Any]]]:
             timeout=30,
         )
         if response.status_code == 200:
-            data = response.json()
-            return data.get("data") if "data" in data else data
+            return response.json()
         return None
     except Exception as exc:
         logger.exception(f"Fehler beim Abrufen der Chats: {exc}")
@@ -153,18 +320,26 @@ def get_user_chats(token: str) -> Optional[List[Dict[str, Any]]]:
 
 
 def create_chat(token: str, god_id: UUID, title: str) -> Optional[Dict[str, Any]]:
-    """Erstellt einen neuen Chat."""
+    """
+    Erstellt einen neuen Chat zwischen Benutzer und Gott.
+
+    Args:
+        token (str): JWT-Token.
+        god_id (UUID): ID des Gottes.
+        title (str): Titel des Chats.
+
+    Returns:
+        Optional[Dict[str, Any]]: Chat-Daten bei Erfolg, sonst None.
+    """
     try:
         payload = {"god_id": god_id, "title": title}
         response = _post_json(
             f"{cfg.API_BASE_URL}/api/v1/chats",
             payload,
-            {"Authorization": f"Bearer {token}"},
-            timeout=30
+            headers={"Authorization": f"Bearer {token}"},
         )
         if response.status_code == 201:
-            data = response.json()
-            return data.get("data") if "data" in data else data
+            return response.json()
         return None
     except Exception as exc:
         logger.exception(f"Fehler beim Erstellen des Chats: {exc}")
@@ -172,7 +347,16 @@ def create_chat(token: str, god_id: UUID, title: str) -> Optional[Dict[str, Any]
 
 
 def delete_chat(token: str, chat_id: UUID) -> bool:
-    """Löscht einen Chat."""
+    """
+    Löscht einen Chat samt aller Nachrichten.
+
+    Args:
+        token (str): JWT-Token.
+        chat_id (UUID): ID des zu löschenden Chats.
+
+    Returns:
+        bool: True bei Erfolg, sonst False.
+    """
     try:
         response = requests.delete(
             f"{cfg.API_BASE_URL}/api/v1/chats/{chat_id}",
@@ -186,7 +370,16 @@ def delete_chat(token: str, chat_id: UUID) -> bool:
 
 
 def get_chat_messages(token: str, chat_id: UUID) -> Optional[List[Dict[str, Any]]]:
-    """Holt Nachrichten eines Chats."""
+    """
+    Holt alle Nachrichten eines Chats.
+
+    Args:
+        token (str): JWT-Token.
+        chat_id (UUID): ID des Chats.
+
+    Returns:
+        Optional[List[Dict[str, Any]]]: Liste der Nachrichten oder None bei Fehler.
+    """
     try:
         response = requests.get(
             f"{cfg.API_BASE_URL}/api/v1/chats/{chat_id}/messages",
@@ -194,233 +387,109 @@ def get_chat_messages(token: str, chat_id: UUID) -> Optional[List[Dict[str, Any]
             timeout=30,
         )
         if response.status_code == 200:
-            data = response.json()
-            return data.get("data") if "data" in data else data
+            return response.json()
         return None
     except Exception as exc:
         logger.exception(f"Fehler beim Abrufen der Chat-Nachrichten: {exc}")
         return None
 
 
-def send_user_message(token: str, chat_id: UUID, message: str) -> Optional[Dict[str, Any]]:
-    """Sendet eine Benutzer-Nachricht in den Chat."""
+def send_user_message(token: str, chat_id: UUID, message: str) -> bool:
+    """
+    Sendet eine Nachricht des Benutzers an einen Chat.
+
+    Args:
+        token (str): JWT-Token.
+        chat_id (UUID): ID des Chats.
+        message (str): Textnachricht.
+
+    Returns:
+        bool: True bei Erfolg, sonst False.
+    """
     try:
-        payload = {"content": message, "sender_type": "user"}
+        payload = {"content": message}
         response = _post_json(
             f"{cfg.API_BASE_URL}/api/v1/chats/{chat_id}/messages",
             payload,
-            {"Authorization": f"Bearer {token}"},
-            timeout=30
+            headers={"Authorization": f"Bearer {token}"},
         )
-        if response.status_code == 201:
-            data = response.json()
-            return data.get("data") if "data" in data else data
-        return None
+        return response.status_code == 201
     except Exception as exc:
         logger.exception(f"Fehler beim Senden der Nachricht: {exc}")
+        return False
+
+
+def generate_llm_response(token: str, chat_id: UUID, user_message: str) -> Optional[str]:
+    """
+    Generiert eine Antwort der KI für einen Chat.
+
+    Args:
+        token (str): JWT-Token.
+        chat_id (UUID): ID des Chats.
+        user_message (str): Nachricht des Benutzers.
+
+    Returns:
+        Optional[str]: KI-Antwort oder None bei Fehler.
+    """
+    try:
+        payload = {"content": user_message}
+        response = _post_json(
+            f"{cfg.API_BASE_URL}/api/v1/chats/{chat_id}/ai-response",
+            payload,
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        if response.status_code == 200:
+            return response.json().get("content")
+        return None
+    except Exception as exc:
+        logger.exception(f"Fehler beim Generieren der LLM-Antwort: {exc}")
         return None
 
-def generate_llm_response(token: str, user_id: UUID, chat_id: UUID, user_message: str):
+
+def create_god_with_llm(token: str, god_data: dict) -> Optional[Dict[str, Any]]:
     """
-    Generiert eine LLM-Antwort über den Backend-Endpunkt und streamt sie direkt.
-
-    Yields:
-        Teilweise Antwortstrings (Chunks), sobald sie vom Server kommen.
-    """
-    try:
-        payload = {
-            "user_id": user_id,
-            "content": user_message,
-            "chat_id": chat_id
-        }
-        with requests.post(
-            f"{cfg.API_BASE_URL}/api/v1/llm/chat/generate",
-            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-            data=json.dumps(payload, cls=UUIDEncoder),
-            stream=True,
-            timeout=60
-        ) as response:
-            if response.status_code != 200:
-                try:
-                    error_detail = response.json().get("detail", f"HTTP {response.status_code}")
-                except:
-                    error_detail = f"HTTP {response.status_code}"
-                yield f"ERROR:{error_detail}"
-                return
-
-            for line in response.iter_lines(decode_unicode=True):
-                if line:
-                    yield line
-
-    except Exception as exc:
-        logger.exception(f"Fehler bei LLM-Chat-Anfrage: {exc}")
-        yield f"ERROR:{exc}"
-
-
-
-def create_god_with_llm(token: str, basic_concept: str, mythology: str, domain: str) -> Dict[str, Any]:
-    """
-    Erstellt einen neuen Gott mit LLM-Unterstützung.
+    Erstellt einen neuen Gott unter Nutzung der LLM-basierten Generierung.
 
     Args:
-        token: JWT-Token für Authentifizierung
-        basic_concept: Grundkonzept/Idee für den Gott
-        mythology: Gewählte Mythologie
-        domain: Zuständigkeitsbereich
+        token (str): JWT-Token.
+        god_data (dict): Daten des neuen Gottes.
 
     Returns:
-        Dict mit 'success' (bool) und entweder 'god_data' oder 'error'
+        Optional[Dict[str, Any]]: Daten des erstellten Gottes oder None bei Fehler.
     """
     try:
-        payload = {
-            "basic_concept": basic_concept,
-            "mythology": mythology,
-            "domain": domain
-        }
         response = _post_json(
-            f"{cfg.API_BASE_URL}/api/v1/llm/gods/create",
-            payload,
-            {"Authorization": f"Bearer {token}"},
-            timeout=120
+            f"{cfg.API_BASE_URL}/api/v1/gods/llm",
+            god_data,
+            headers={"Authorization": f"Bearer {token}"},
         )
-
-        if response.status_code == 200:
-            data = response.json()
-            logger.info("LLM-Gott erfolgreich erstellt")
-            return {"success": True, "god_data": data.get("god_data", {})}
-        else:
-            error_msg = f"HTTP {response.status_code}"
-            try:
-                error_detail = response.json().get("detail", error_msg)
-            except:
-                error_detail = error_msg
-            logger.warning(f"LLM-Gott-Erstellung fehlgeschlagen: {error_detail}")
-            return {"success": False, "error": error_detail}
-
+        if response.status_code == 201:
+            return response.json()
+        return None
     except Exception as exc:
-        logger.exception(f"Fehler bei LLM-Gott-Erstellung: {exc}")
-        return {"success": False, "error": str(exc)}
+        logger.exception(f"Fehler beim Erstellen eines LLM-Gottes: {exc}")
+        return None
 
 
-def enhance_god_with_llm(token: str, god_id: UUID, enhancement_request: str) -> Dict[str, Any]:
+def enhance_god_with_llm(token: str, god_id: UUID, enhancement_data: dict) -> bool:
     """
-    Verbessert einen bestehenden Gott mit LLM-Unterstützung.
+    Verbessert einen bestehenden Gott durch LLM-Generierung.
 
     Args:
-        token: JWT-Token für Authentifizierung
-        god_id: UUID des zu verbessernden Gottes
-        enhancement_request: Beschreibung der gewünschten Verbesserung
+        token (str): JWT-Token.
+        god_id (UUID): ID des Gottes.
+        enhancement_data (dict): Daten für die Verbesserung.
 
     Returns:
-        Dict mit 'success' (bool) und entweder 'enhanced_god_data' oder 'error'
+        bool: True bei Erfolg, sonst False.
     """
     try:
-        payload = {
-            "god_id": god_id,
-            "enhancement_request": enhancement_request
-        }
         response = _post_json(
-            f"{cfg.API_BASE_URL}/api/v1/llm/gods/enhance",
-            payload,
-            {"Authorization": f"Bearer {token}"},
-            timeout=120
-        )
-
-        if response.status_code == 200:
-            data = response.json()
-            logger.info("LLM-Gott-Verbesserung erfolgreich")
-            return {"success": True, "enhanced_god_data": data.get("enhanced_god_data", {})}
-        else:
-            error_msg = f"HTTP {response.status_code}"
-            try:
-                error_detail = response.json().get("detail", error_msg)
-            except:
-                error_detail = error_msg
-            logger.warning(f"LLM-Gott-Verbesserung fehlgeschlagen: {error_detail}")
-            return {"success": False, "error": error_detail}
-
-    except Exception as exc:
-        logger.exception(f"Fehler bei LLM-Gott-Verbesserung: {exc}")
-        return {"success": False, "error": str(exc)}
-
-
-def update_god(token: str, god_id: UUID, name: str, domain: str, description: str = None,
-               personality: str = None, powers: str = None, appearance: str = None) -> bool:
-    """Aktualisiert einen bestehenden Gott."""
-    try:
-        payload = {
-            "name": name,
-            "domain": domain
-        }
-        if description:
-            payload["description"] = description
-        if personality:
-            payload["personality"] = personality
-        if powers:
-            payload["powers"] = powers
-        if appearance:
-            payload["appearance"] = appearance
-
-        response = requests.put(
-            f"{cfg.API_BASE_URL}/api/v1/gods/{god_id}",
-            json=payload,
+            f"{cfg.API_BASE_URL}/api/v1/gods/{god_id}/enhance",
+            enhancement_data,
             headers={"Authorization": f"Bearer {token}"},
-            timeout=30,
         )
-        if response.status_code == 200:
-            logger.info(f"Gott {god_id} erfolgreich aktualisiert")
-            return True
-        logger.warning(f"Gott-Update fehlgeschlagen: {response.status_code}")
-        return False
+        return response.status_code == 200
     except Exception as exc:
-        logger.exception(f"Fehler beim Aktualisieren des Gottes: {exc}")
+        logger.exception(f"Fehler beim LLM-Enhancement des Gottes: {exc}")
         return False
-
-def change_password(token: str, current_password: str, new_password: str) -> bool:
-    """Ändert das Passwort des aktuellen Benutzers."""
-    try:
-        payload = {
-            "current_password": current_password,
-            "new_password": new_password
-        }
-        response = requests.put(
-            f"{cfg.API_BASE_URL}/api/v1/users/me/password",
-            json=payload,
-            headers={"Authorization": f"Bearer {token}"},
-            timeout=30,
-        )
-        if response.status_code == 200:
-            logger.info("Passwort erfolgreich geändert")
-            return True
-        logger.warning(f"Passwort-Änderung fehlgeschlagen: {response.status_code}")
-        return False
-    except Exception as exc:
-        logger.exception(f"Fehler beim Ändern des Passworts: {exc}")
-        return False
-
-
-def change_username(token: str, username: str = None) -> bool:
-    """Aktualisiert das Benutzerprofil."""
-    try:
-        payload = {}
-        if username:
-            payload["username"] = username
-
-        if not payload:
-            return True
-
-        response = requests.put(
-            f"{cfg.API_BASE_URL}/api/v1/users/me",
-            json=payload,
-            headers={"Authorization": f"Bearer {token}"},
-            timeout=30,
-        )
-        if response.status_code == 200:
-            logger.info("Benutzername erfolgreich aktualisiert")
-            return True
-        logger.warning(f"Änderung des Benutzernamens fehlgeschlagen: {response.status_code}")
-        return False
-    except Exception as exc:
-        logger.exception(f"Fehler beim Aktualisieren des Benutzernamens: {exc}")
-        return False
-

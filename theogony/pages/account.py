@@ -7,6 +7,7 @@ from typing import Any, Dict
 import streamlit as st
 from theogony.config import SESSION_KEYS
 from theogony.services import api
+from uuid import UUID
 
 KEY_USER_TOKEN = SESSION_KEYS["USER_TOKEN"]
 
@@ -14,8 +15,32 @@ KEY_USER_TOKEN = SESSION_KEYS["USER_TOKEN"]
 st.set_page_config(page_title="👤 Account", page_icon="👤")
 
 
+@st.cache_data(ttl=300)
+def cached_get_current_user(token: str):
+    """Cache für Benutzerinfo (5 Minuten)."""
+    return api.get_current_user(token)
+
+
+@st.cache_data(ttl=300)
+def cached_get_user_gods(token: str):
+    """Cache für Götter-Liste (5 Minuten)."""
+    return api.get_user_gods(token)
+
+
+@st.cache_data(ttl=30)
+def cached_get_user_chats(token: str):
+    """Cache für Chats des Benutzers (30 Sekunden)."""
+    return api.get_user_chats(token)
+
+
+@st.cache_data(ttl=10)
+def cached_get_chat_messages(token: str, chat_id: UUID):
+    """Cache für Nachrichten eines Chats (10 Sekunden)."""
+    return api.get_chat_messages(token, chat_id)
+
+
 def check_authentication():
-    """Prüft ob der Benutzer angemeldet ist."""
+    """Prüft, ob der Benutzer angemeldet ist."""
     token = st.session_state.get(KEY_USER_TOKEN)
     if not token:
         st.warning("🔐 **Anmeldung erforderlich**")
@@ -26,8 +51,8 @@ def check_authentication():
             st.switch_page("home.py")
         return False, None
 
-    # Lade Benutzerinformationen
-    user_info = api.get_current_user(token)
+    # Lade Benutzerinformationen aus Cache
+    user_info = cached_get_current_user(token)
     if not user_info:
         st.error("❌ Fehler beim Laden der Benutzerinformationen.")
         st.info("Bitte melden Sie sich erneut an.")
@@ -40,26 +65,16 @@ def check_authentication():
 
 def show_account_page(user_info: Dict[str, Any] = None) -> None:
     """Rendern der Account-Seite."""
-    # Prüfe Login-Status
     token = st.session_state.get(KEY_USER_TOKEN)
     if not token:
         st.warning("🔐 **Anmeldung erforderlich**")
-        st.write("Sie müssen sich anmelden, um Ihre Account-Informationen zu sehen.")
-        st.info("💡 Gehen Sie zur Hauptseite, um sich anzumelden oder zu registrieren.")
-
-        if st.button("🏠 Zur Hauptseite", type="primary"):
-            st.switch_page("home.py")
         return
 
     # Wenn user_info nicht übergeben wurde, lade es
     if not user_info:
-        from theogony.services import api
-        user_info = api.get_current_user(token)
+        user_info = cached_get_current_user(token)
         if not user_info:
             st.error("❌ Fehler beim Laden der Benutzerinformationen.")
-            st.info("Bitte melden Sie sich erneut an.")
-            if st.button("🏠 Zur Hauptseite", type="primary"):
-                st.switch_page("home.py")
             return
 
     st.title("👤 Account-Verwaltung")
@@ -67,9 +82,9 @@ def show_account_page(user_info: Dict[str, Any] = None) -> None:
     st.write(f"**Benutzername:** {user_info['username']}")
     st.write(f"**Account erstellt:** {user_info.get('created_at', 'Unbekannt')}")
 
-    token = st.session_state.get(KEY_USER_TOKEN)
-    gods = api.get_user_gods(token) or []
-    chats = api.get_user_chats(token) or []
+    # Götter & Chats aus Cache laden
+    gods = cached_get_user_gods(token) or []
+    chats = cached_get_user_chats(token) or []
 
     col1, col2, col3 = st.columns(3)
     with col1:
@@ -79,7 +94,7 @@ def show_account_page(user_info: Dict[str, Any] = None) -> None:
     with col3:
         total_messages = 0
         for chat in chats:
-            messages = api.get_chat_messages(token, chat['id']) or []
+            messages = cached_get_chat_messages(token, chat['id']) or []
             total_messages += len(messages)
         st.metric("Gesendete Nachrichten", total_messages)
 
@@ -101,6 +116,7 @@ def show_account_page(user_info: Dict[str, Any] = None) -> None:
                         if len(new_password) >= 8:
                             if api.change_password(token, current_password, new_password):
                                 st.success("✅ Passwort erfolgreich geändert!")
+                                st.cache_data.clear()  # Cache nach Änderung leeren
                             else:
                                 st.error("❌ Fehler beim Ändern des Passworts. Prüfen Sie Ihr aktuelles Passwort.")
                         else:
@@ -118,16 +134,13 @@ def show_account_page(user_info: Dict[str, Any] = None) -> None:
             if st.form_submit_button("💾 Benutzername speichern", type="primary"):
                 if new_username.strip():
                     if len(new_username.strip()) >= 3:
-                        # Nur aktualisieren wenn sich etwas geändert hat
                         username_changed = new_username.strip() != user_info['username']
 
                         if username_changed:
-                            if api.change_username(
-                                token,
-                                new_username.strip() if username_changed else None,
-                            ):
+                            if api.change_username(token, new_username.strip()):
                                 st.success("✅ Benutzername erfolgreich aktualisiert!")
                                 st.info("Laden Sie die Seite neu, um die Änderungen zu sehen.")
+                                st.cache_data.clear()  # Cache leeren
                             else:
                                 st.error("❌ Fehler beim Aktualisieren des Benutzernamens. Benutzername möglicherweise bereits vergeben.")
                         else:
@@ -147,8 +160,7 @@ def show_account_page(user_info: Dict[str, Any] = None) -> None:
 
     if st.session_state.get("show_delete_confirmation", False):
         st.error("⚠️ **Warnung: Account-Löschung**")
-        st.write("Diese Aktion kann **nicht rückgängig** gemacht werden!")
-        st.write("Alle Ihre Götter, Chats und Nachrichten werden **dauerhaft gelöscht**.")
+        st.write("Diese Aktion kann **nicht rückgängig** gemacht werden! Alle Ihre Daten werden **dauerhaft gelöscht**.")
 
         col1, col2, col3 = st.columns(3)
         with col1:
@@ -159,6 +171,7 @@ def show_account_page(user_info: Dict[str, Any] = None) -> None:
             if st.button("🗑️ Endgültig löschen", type="primary"):
                 if api.delete_user_account(token):
                     st.success("Account wurde gelöscht. Auf Wiedersehen!")
+                    st.cache_data.clear()  # Cache leeren
                     for key in list(st.session_state.keys()):
                         del st.session_state[key]
                     st.rerun()
@@ -166,7 +179,6 @@ def show_account_page(user_info: Dict[str, Any] = None) -> None:
                     st.error("Fehler beim Löschen des Accounts!")
 
 
-# Hauptfunktion für diese Seite
 authenticated, user_info = check_authentication()
 if not authenticated:
     st.stop()
