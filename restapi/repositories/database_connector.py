@@ -42,10 +42,24 @@ class DatabaseConnector:
             tmp_engine_url = settings.SQLALCHEMY_DATABASE_URI
             tmp_engine = alc.create_engine(tmp_engine_url)
             db_name = settings.DB_DATABASE
+            user_name = settings.DB_USER
+            user_password = settings.DB_PASSWORD
 
             with tmp_engine.connect() as connection:
                 connection.execute(alc.text(f"CREATE DATABASE IF NOT EXISTS {db_name}"))
                 logger.info(f"Datenbank '{db_name}' existiert oder wurde erstellt.")
+
+                connection.execute(
+                    alc.text(
+                        f"CREATE USER IF NOT EXISTS '{user_name}'@'%' IDENTIFIED BY '{user_password}'"
+                    )
+                )
+                connection.execute(
+                    alc.text(
+                        f"GRANT ALL PRIVILEGES ON {db_name}.* TO '{user_name}'@'%'"
+                    )
+                )
+                connection.execute(alc.text("FLUSH PRIVILEGES;"))
                 connection.commit()
 
             self._engine = alc.create_engine(settings.SQLALCHEMY_DATABASE_URI)
