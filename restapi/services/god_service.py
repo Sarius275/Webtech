@@ -18,11 +18,7 @@ class GodService:
     """
 
     def __init__(self):
-        """Initialisiert den Service mit einem GodRepository.
-
-        :param god_repository: Repository für Datenzugriffe auf Götter
-        :return: None
-        """
+        """Initialisiert den Service mit einem GodRepository."""
         self.god_repo = god_repo()
 
     def create_god(self, god_data: GodCreateRequestModel, user_id: UUID) -> GodResponseModel | None:

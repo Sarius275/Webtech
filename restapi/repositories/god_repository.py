@@ -21,7 +21,7 @@ class GodRepository(Repository):
         Args:
             database (DatabaseConnector): Datenbank-Connector
         """
-        self._database = database
+        super().__init__(database)
 
     @Repository.with_session(error_message="Fehler beim Abrufen eines Gottes anhand der ID!")
     def get_by_id(self, god_id: UUID, session: Session) -> Optional[GodResponseModel]:

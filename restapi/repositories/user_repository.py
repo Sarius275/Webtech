@@ -25,7 +25,7 @@ class UserRepository(Repository):
         Args:
             database (DatabaseConnector): Datenbank-Connector
         """
-        self._database = database
+        super().__init__(database)
 
     @Repository.with_session(error_message="Fehler beim Abrufen eines Benutzers anhand der ID!")
     def get_by_id(self, user_id: UUID, session: Session) -> Optional[UserResponseModel]:

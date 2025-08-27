@@ -26,7 +26,7 @@ class ChatRepository(Repository):
         Args:
             database (DatabaseConnector): Datenbank-Connector
         """
-        self._database = database
+        super().__init__(database)
 
     @Repository.with_session(error_message="Fehler beim Abrufen eines Chats anhand der ID!")
     def get_by_id(self, chat_id: UUID, session: Session) -> Optional[ChatResponseModel]:
@@ -44,8 +44,8 @@ class ChatRepository(Repository):
 
         chat = Chat(
             title=request_model.title,
-            user_id=str(user_id),
-            god_id=str(request_model.god_id)
+            user_id=user_id,
+            god_id=request_model.god_id
         )
         session.add(chat)
         session.commit()
@@ -67,7 +67,7 @@ class ChatRepository(Repository):
         next_sequence = (last_message.sequence_number + 1) if last_message else 1
 
         message = ChatMessage(
-            chat_id=str(chat_id),
+            chat_id=chat_id,
             content=request_model.content,
             sender_type=sender_type,
             sequence_number=next_sequence
