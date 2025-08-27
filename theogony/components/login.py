@@ -6,7 +6,7 @@ Warum/Wofür: Trennt Auth-UI vom restlichen Anwendungs-Layout.
 import streamlit as st
 
 from theogony.config import SESSION_KEYS
-from theogony.services.api import authenticate_user, register_user
+from theogony.services.api import login_user, register_user
 
 KEY_USER_TOKEN = SESSION_KEYS["USER_TOKEN"]
 
@@ -34,7 +34,7 @@ def show_login_page() -> None:
 
             if submit_button:
                 if username and password:
-                    token = authenticate_user(username, password)
+                    token = login_user(username, password)
                     if token:
                         st.session_state[KEY_USER_TOKEN] = token
                         st.success("Erfolgreich angemeldet!")

@@ -33,8 +33,8 @@ def _post_json(url: str, payload: dict, headers: dict, timeout: int = 30) -> req
     )
 
 
-def authenticate_user(username: str, password: str) -> Optional[str]:
-    """Authentifiziert Benutzer und liefert ein JWT-Token zurück."""
+def login_user(username: str, password: str) -> Optional[str]:
+    """Loggt Benutzer ein und liefert ein JWT-Token zurück."""
     try:
         response = requests.post(
             f"{cfg.API_BASE_URL}/api/v1/auth/login",

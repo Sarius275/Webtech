@@ -1,3 +1,5 @@
+from typing import Optional
+
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from loguru import logger
@@ -84,3 +86,48 @@ async def delete_current_user(
         logger.info(f"Benutzer {current_user.username} erfolgreich gelöscht")
     except EntityNotFoundError as deletion_not_found_exception:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(deletion_not_found_exception))
+
+@user_router.put("/me/password", status_code=status.HTTP_200_OK)
+async def update_password(
+    current_password: str,
+    new_password: str,
+    current_user: User = Depends(get_current_user),
+    user_service = Depends(get_user_service)
+):
+    try:
+        success = user_service.change_password(current_user.id, current_password, new_password)
+        if not success:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Passwortänderung fehlgeschlagen"
+            )
+        logger.info(f"Benutzer {current_user.username} hat das Passwort geändert")
+        return success_response({}, "Passwort erfolgreich geändert")
+    except EntityNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+    except ValidationError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+
+@user_router.put("/me", status_code=status.HTTP_200_OK)
+async def update_username(
+    username: Optional[str] = None,
+    current_user: User = Depends(get_current_user),
+    user_service = Depends(get_user_service)
+):
+    if username is None:
+        return success_response({}, "Keine Änderungen vorgenommen")
+
+    try:
+        success = user_service.change_username(current_user.id, username)
+        if not success:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Benutzername konnte nicht geändert werden"
+            )
+        logger.info(f"Benutzer {current_user.username} hat den Benutzernamen geändert zu {username}")
+        return success_response({}, "Benutzername erfolgreich geändert")
+    except EntityNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+    except ValidationError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))

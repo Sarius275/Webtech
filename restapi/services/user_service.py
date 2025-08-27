@@ -50,31 +50,10 @@ class UserService:
                 raise EntityNotFoundError("User", user_id)
 
             logger.debug(f"User {user_id} erfolgreich abgerufen")
-            return UserResponseModel.from_entity(user)
+            return UserResponseModel.convert(user)
 
         except Exception as retrieval_exception:
             handle_repository_error("Abrufen", "User", retrieval_exception)
-
-    def get_user_by_username(self, username: str) -> Optional[UserResponseModel]:
-        """
-        Holt einen Benutzer anhand des Benutzernamens.
-
-        Args:
-            username: Benutzername
-
-        Returns:
-            Optional[UserResponseModel]: Der gefundene Benutzer oder None
-        """
-        try:
-            user = self.user_repo.get_by_username(username)
-            if user is None:
-                return None
-
-            logger.debug(f"User '{username}' erfolgreich abgerufen")
-            return UserResponseModel.from_entity(user)
-
-        except Exception as username_retrieval_exception:
-            handle_repository_error("Abrufen", "User", username_retrieval_exception)
 
     def create_user(self, user_data: UserCreateRequestModel) -> UserResponseModel | None:
         """
@@ -204,25 +183,6 @@ class UserService:
         except Exception as deletion_exception:
             handle_repository_error("Löschen", "User", deletion_exception)
 
-    def authenticate_user(self, username: str, password: str) -> Optional[UserResponseModel]:
-        """
-        Authentifiziert einen Benutzer per Benutzername/Passwort.
-
-        Returns:
-            Optional[UserResponseModel]: Der authentifizierte Benutzer oder None
-        """
-        try:
-            user_entity = self.user_repo.authenticate_user(username, password)
-            if not user_entity:
-                logger.debug(f"Authentifizierung fehlgeschlagen für Benutzername '{username}'")
-                return None
-
-            logger.info(f"User '{username}' erfolgreich authentifiziert")
-            return UserResponseModel.from_entity(user_entity)
-
-        except Exception as auth_exception:
-            logger.warning(f"Fehler bei Authentifizierung für '{username}': {auth_exception}")
-            return None
 
     def login_user(self, username: str, password: str, token_expire_minutes: int = 30) -> Optional[Dict]:
         """
@@ -243,7 +203,7 @@ class UserService:
                 expires_delta=access_token_expires
             )
 
-            user_model = UserResponseModel.from_entity(user_entity)
+            user_model = UserResponseModel.convert(user_entity)
 
             logger.info(f"User '{username}' erfolgreich eingeloggt")
 
@@ -257,31 +217,3 @@ class UserService:
         except Exception as login_exception:
             logger.error(f"Login-Fehler für '{username}': {login_exception}")
             return None
-
-    def validate_user_access(self, user_id: UUID, resource_user_id: str) -> bool:
-        """
-        Validiert, ob ein Benutzer auf eine Ressource zugreifen darf.
-
-        Begründung: Der einfache Vergleich verhindert Querzugriffe zwischen Benutzern, ohne
-        bereits die Datenbank unnötig zu belasten.
-
-        Args:
-            user_id: ID des anfragenden Benutzers
-            resource_user_id: Benutzer-ID der zu prüfenden Ressource
-
-        Returns:
-            bool: True, wenn Zugriff erlaubt, sonst Fehler
-
-        Raises:
-            EntityNotFoundError: Wenn der Benutzer nicht existiert
-            ValidationError: Wenn Zugriff verweigert wird
-        """
-        if user_id != resource_user_id:
-            logger.warning(f"User {user_id} versuchte Zugriff auf Ressource von User {resource_user_id}")
-            raise ValidationError("Zugriff verweigert: Sie können nur auf Ihre eigenen Ressourcen zugreifen")
-
-        user = self.user_repo.get_by_id(user_id)
-        if user is None:
-            raise EntityNotFoundError("User", user_id)
-
-        return True
