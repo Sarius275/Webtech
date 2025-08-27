@@ -111,32 +111,25 @@ def show_account_page(user_info: Dict[str, Any] = None) -> None:
                     st.error("Bitte füllen Sie alle Felder aus.")
 
     with tab2:
-        st.write("### Profil bearbeiten")
+        st.write("### Benutzername ändern")
         with st.form("edit_profile_form"):
             new_username = st.text_input("Benutzername:", value=user_info['username'])
-            new_email = st.text_input(
-                "E-Mail (optional):",
-                value=user_info.get('email', ''),
-                placeholder="ihre.email@beispiel.de"
-            )
 
-            if st.form_submit_button("💾 Profil speichern", type="primary"):
+            if st.form_submit_button("💾 Benutzername speichern", type="primary"):
                 if new_username.strip():
                     if len(new_username.strip()) >= 3:
                         # Nur aktualisieren wenn sich etwas geändert hat
                         username_changed = new_username.strip() != user_info['username']
-                        email_changed = new_email.strip() != user_info.get('email', '')
 
-                        if username_changed or email_changed:
-                            if api.update_user_profile(
+                        if username_changed:
+                            if api.change_username(
                                 token,
                                 new_username.strip() if username_changed else None,
-                                new_email.strip() if email_changed and new_email.strip() else None
                             ):
-                                st.success("✅ Profil erfolgreich aktualisiert!")
+                                st.success("✅ Benutzername erfolgreich aktualisiert!")
                                 st.info("Laden Sie die Seite neu, um die Änderungen zu sehen.")
                             else:
-                                st.error("❌ Fehler beim Aktualisieren des Profils. Benutzername möglicherweise bereits vergeben.")
+                                st.error("❌ Fehler beim Aktualisieren des Benutzernamens. Benutzername möglicherweise bereits vergeben.")
                         else:
                             st.info("Keine Änderungen vorgenommen.")
                     else:

@@ -116,18 +116,3 @@ class GodService:
             raise
         except Exception as deletion_exception:
             handle_repository_error("Löschung", "Gott", deletion_exception)
-
-    def get_gods_by_mythology(self, mythology: str, user_id: UUID) -> List[GodResponseModel] | None:
-        """Filtert Götter eines Benutzers nach Mythologie (z. B. griechisch, nordisch).
-
-        Worum/Wofür: UI-Filterung ohne zusätzliche Client-Logik.
-
-        :param mythology: Name der Mythologie
-        :param user_id: ID des Benutzers
-        :return: Liste der passenden Götter als GodResponseModel
-        """
-        try:
-            gods = self.god_repo.get_by_mythology(mythology, user_id)
-            return [GodResponseModel.convert(god) for god in gods]
-        except Exception as mythology_retrieval_exception:
-            handle_repository_error("Abrufen", f"Götter der Mythologie {mythology}", mythology_retrieval_exception)

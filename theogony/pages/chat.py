@@ -118,34 +118,6 @@ def show_chat_page() -> None:
                                 st.session_state[f"confirm_delete_chat_{selected_chat['id']}"] = True
                                 st.warning("⚠️ Chat wirklich löschen? Klicken Sie erneut zum Bestätigen.")
                                 st.rerun()
-
-                    # Umbenennen-Dialog
-                    if st.session_state.get(f"renaming_chat_{selected_chat['id']}", False):
-                        with st.form(f"rename_chat_form_{selected_chat['id']}"):
-                            st.write("**Chat umbenennen:**")
-                            new_title = st.text_input(
-                                "Neuer Titel:",
-                                value=selected_chat['title'],
-                                key=f"new_title_{selected_chat['id']}"
-                            )
-
-                            col_save, col_cancel = st.columns(2)
-                            with col_cancel:
-                                if st.form_submit_button("❌ Abbrechen"):
-                                    st.session_state[f"renaming_chat_{selected_chat['id']}"] = False
-                                    st.rerun()
-
-                            with col_save:
-                                if st.form_submit_button("💾 Speichern"):
-                                    if new_title.strip():
-                                        if api.update_chat_title(token, UUID(selected_chat['id']), new_title.strip()):
-                                            st.success("Chat umbenannt!")
-                                            st.session_state[f"renaming_chat_{selected_chat['id']}"] = False
-                                            st.rerun()
-                                        else:
-                                            st.error("Fehler beim Umbenennen!")
-                                    else:
-                                        st.error("Titel darf nicht leer sein!")
             else:
                 with st.form("create_first_chat"):
                     st.write("Erstellen Sie Ihren ersten Chat mit diesem Gott:")

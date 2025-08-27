@@ -51,7 +51,6 @@ def show_gods_page() -> None:
         show_god_creation()
         return
 
-    token = st.session_state.get(KEY_USER_TOKEN)
     gods = get_user_gods(token)
 
     if gods:
@@ -185,41 +184,36 @@ def show_gods_page() -> None:
                             if st.session_state.get(f"confirm_regenerate_{god['id']}", False):
                                 # Bestätigung erhalten, führe Regenerierung aus
                                 with st.spinner("KI erstellt den Gott neu... Dies kann einen Moment dauern."):
+                                    token = st.session_state.get(KEY_USER_TOKEN)
                                     current_user = get_current_user(token)
                                     if current_user:
-                                        # Erstelle Grundkonzept aus bestehenden Daten
-                                        basic_concept = f"Ein Gott/eine Göttin des Bereichs {god['domain']}"
-                                        if god.get('description'):
-                                            basic_concept = god['description'][:200] + "..." if len(
-                                                god['description']) > 200 else god['description']
+                                        # Zuerst den alten Gott löschen
+                                        if delete_god(token, UUID(god['id'])):
+                                            # Erstelle Grundkonzept aus bestehenden Daten
+                                            basic_concept = f"Ein Gott/eine Göttin des Bereichs {god['domain']}"
+                                            if god.get('description'):
+                                                basic_concept = god['description'][:200] + "..." if len(god['description']) > 200 else god['description']
 
-                                        # Rufe create_god_with_llm auf
-                                        result = create_god_with_llm(
-                                            token,
-                                            basic_concept,
-                                            god['mythology'],
-                                            god['domain']
-                                        )
+                                            # Rufe create_god_with_llm auf
+                                            result = create_god_with_llm(
+                                                token,
+                                                basic_concept,
+                                                god['mythology'],
+                                                god['domain']
+                                            )
 
-                                        if result.get("success"):
-                                            # Lösche den alten Gott nach erfolgreicher Erstellung
-                                            if delete_god(token, UUID(god['id'])):
+                                            if result.get("success"):
                                                 st.success("🎉 Gott wurde erfolgreich neu generiert!")
                                                 st.balloons()
                                             else:
-                                                st.success(
-                                                    "🎉 Neuer Gott erstellt! (Alter Gott konnte nicht gelöscht werden)")
-
-                                            # Bestätigungsstatus zurücksetzen
-                                            if f"confirm_regenerate_{god['id']}" in st.session_state:
-                                                del st.session_state[f"confirm_regenerate_{god['id']}"]
-                                            st.rerun()
+                                                st.error(f"❌ Fehler bei der Neu-Generierung: {result.get('error', 'Unbekannter Fehler')}")
                                         else:
-                                            st.error(
-                                                f"❌ Fehler bei der Neu-Generierung: {result.get('error', 'Unbekannter Fehler')}")
-                                            # Bestätigungsstatus zurücksetzen
-                                            if f"confirm_regenerate_{god['id']}" in st.session_state:
-                                                del st.session_state[f"confirm_regenerate_{god['id']}"]
+                                            st.error("❌ Fehler beim Löschen des alten Gottes. Neu-Generierung abgebrochen.")
+
+                                # Bestätigungsstatus zurücksetzen
+                                if f"confirm_regenerate_{god['id']}" in st.session_state:
+                                    del st.session_state[f"confirm_regenerate_{god['id']}"]
+                                st.rerun()
                             else:
                                 # Bestätigung anfordern
                                 st.session_state[f"confirm_regenerate_{god['id']}"] = True

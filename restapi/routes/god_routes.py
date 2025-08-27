@@ -3,17 +3,17 @@ from typing import List
 from uuid import UUID
 from loguru import logger
 
-from restapi.routes.auth import get_current_user
-from restapi.routes.dependencies import get_god_service
-from restapi.routes.exceptions import EntityNotFoundError, EntityAlreadyExistsError, handle_repository_error
-from restapi.routes.response_handlers import success_response, created_response, list_response
-from restapi.routes.versioning import get_god_router
 from restapi.models.god import (
     GodCreateRequestModel,
     GodUpdateRequestModel,
     GodResponseModel
 )
 from restapi.models import User
+from restapi.routes.auth import get_current_user
+from restapi.routes.dependencies import get_god_service
+from restapi.routes.exceptions import EntityNotFoundError, EntityAlreadyExistsError, handle_repository_error
+from restapi.routes.response_handlers import success_response, created_response, list_response
+from restapi.routes.versioning import get_god_router
 
 router = get_god_router()
 
@@ -27,10 +27,19 @@ async def create_god(
     """
     Erstellt einen neuen Gott für den angemeldeten Benutzer.
 
-    Warum: Validierte Erstellung und konsistente Fehler bei Duplikaten/Berechtigung.
+    Ownership-Check wird serverseitig durchgeführt, um Duplikate zu vermeiden.
+
+    Args:
+        god_data (GodCreateRequestModel): Name, Mythologie, Domäne etc.
+        current_user (User): Angemeldeter Benutzer
+        god_service: Abhängigkeit zum Gott-Service
+
+    Returns:
+        GodResponseModel: Erstellter Gott
     """
     try:
         god_response = god_service.create_god(god_data, current_user.id)
+        logger.info(f"Gott erstellt: {god_data.name} für Benutzer {current_user.username}")
         return created_response(god_response, "Gott", god_data.name)
     except (EntityAlreadyExistsError, EntityNotFoundError):
         raise
@@ -46,7 +55,8 @@ async def get_user_gods(
     """
     Holt alle Götter des angemeldeten Benutzers.
 
-    Warum: Schnelle Listenansicht ohne zusätzliche Client-Filter.
+    Returns:
+        List[GodResponseModel]: Alle Götter des Benutzers
     """
     try:
         gods = god_service.get_user_gods(current_user.id)
@@ -64,7 +74,13 @@ async def get_god(
     """
     Holt einen spezifischen Gott des angemeldeten Benutzers.
 
-    Warum: Ownership-Prüfung schützt vor Zugriff auf fremde Daten.
+    Args:
+        god_id (UUID): ID des Gottes
+        current_user (User): Angemeldeter Benutzer
+        god_service: Abhängigkeit zum Gott-Service
+
+    Returns:
+        GodResponseModel: Angefragter Gott
     """
     try:
         god = god_service.get_god_by_id(god_id, current_user.id)
@@ -85,10 +101,18 @@ async def update_god(
     """
     Aktualisiert einen Gott des angemeldeten Benutzers.
 
-    Warum: Änderungen mit nachvollziehbarer Fehlerkommunikation.
+    Args:
+        god_id (UUID): ID des Gottes
+        god_data (GodUpdateRequestModel): Zu ändernde Felder
+        current_user (User): Angemeldeter Benutzer
+        god_service: Abhängigkeit zum Gott-Service
+
+    Returns:
+        GodResponseModel: Aktualisierte Gott-Daten
     """
     try:
         god_response = god_service.update_god(god_id, god_data, current_user.id)
+        logger.info(f"Gott aktualisiert: {god_response.name} für Benutzer {current_user.username}")
         return success_response(god_response, f"Gott {god_response.name} aktualisiert")
     except EntityNotFoundError:
         raise
@@ -105,30 +129,15 @@ async def delete_god(
     """
     Löscht einen Gott des angemeldeten Benutzers.
 
-    Warum: Endgültige Entfernung nur für Besitzer; Logging für Nachvollziehbarkeit.
+    Args:
+        god_id (UUID): ID des zu löschenden Gottes
+        current_user (User): Angemeldeter Benutzer
+        god_service: Abhängigkeit zum Gott-Service
     """
     try:
         god_service.delete_god(god_id, current_user.id)
-        logger.info(f"Gott {god_id} für Benutzer {current_user.username} gelöscht")
+        logger.info(f"Gott gelöscht: {god_id} für Benutzer {current_user.username}")
     except EntityNotFoundError:
         raise
     except Exception as god_deletion_exception:
         handle_repository_error("Gott-Löschung", "Gott", god_deletion_exception)
-
-
-@router.get("/mythology/{mythology}", response_model=List[GodResponseModel])
-async def get_gods_by_mythology(
-    mythology: str,
-    current_user: User = Depends(get_current_user),
-    god_service = Depends(get_god_service)
-):
-    """
-    Holt alle Götter einer bestimmten Mythologie für den angemeldeten Benutzer.
-
-    Warum: Server-seitige Filterung vermeidet unnötigen Datenverkehr.
-    """
-    try:
-        gods = god_service.get_gods_by_mythology(mythology, current_user.id)
-        return list_response(gods, f"Götter der Mythologie {mythology}")
-    except Exception as mythology_gods_retrieval_exception:
-        handle_repository_error("Abrufen der Götter", f"Götter der Mythologie {mythology}", mythology_gods_retrieval_exception)

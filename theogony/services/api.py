@@ -220,24 +220,6 @@ def send_user_message(token: str, chat_id: UUID, message: str) -> Optional[Dict[
         logger.exception(f"Fehler beim Senden der Nachricht: {exc}")
         return None
 
-
-def get_chats_with_god(token: str, god_id: UUID) -> Optional[List[Dict[str, Any]]]:
-    """Holt alle Chats mit einem spezifischen Gott."""
-    try:
-        response = requests.get(
-            f"{cfg.API_BASE_URL}/api/v1/gods/{god_id}/chats",
-            headers={"Authorization": f"Bearer {token}"},
-            timeout=30,
-        )
-        if response.status_code == 200:
-            data = response.json()
-            return data.get("data") if "data" in data else data
-        return None
-    except Exception as exc:
-        logger.exception(f"Fehler beim Abrufen der Gott-Chats: {exc}")
-        return None
-
-
 def generate_llm_response(token: str, user_id: UUID, chat_id: UUID, user_message: str):
     """
     Generiert eine LLM-Antwort über den Backend-Endpunkt und streamt sie direkt.
@@ -248,8 +230,8 @@ def generate_llm_response(token: str, user_id: UUID, chat_id: UUID, user_message
     try:
         payload = {
             "user_id": user_id,
-            "chat_id": chat_id,
-            "user_message": user_message
+            "content": user_message,
+            "chat_id": chat_id
         }
         with requests.post(
             f"{cfg.API_BASE_URL}/api/v1/llm/chat/generate",
@@ -394,27 +376,6 @@ def update_god(token: str, god_id: UUID, name: str, domain: str, description: st
         logger.exception(f"Fehler beim Aktualisieren des Gottes: {exc}")
         return False
 
-
-def update_chat_title(token: str, chat_id: UUID, new_title: str) -> bool:
-    """Aktualisiert den Titel eines Chats."""
-    try:
-        payload = {"title": new_title}
-        response = requests.put(
-            f"{cfg.API_BASE_URL}/api/v1/chats/{chat_id}",
-            json=payload,
-            headers={"Authorization": f"Bearer {token}"},
-            timeout=30,
-        )
-        if response.status_code == 200:
-            logger.info(f"Chat {chat_id} erfolgreich umbenannt")
-            return True
-        logger.warning(f"Chat-Umbenennung fehlgeschlagen: {response.status_code}")
-        return False
-    except Exception as exc:
-        logger.exception(f"Fehler beim Umbenennen des Chats: {exc}")
-        return False
-
-
 def change_password(token: str, current_password: str, new_password: str) -> bool:
     """Ändert das Passwort des aktuellen Benutzers."""
     try:
@@ -438,17 +399,15 @@ def change_password(token: str, current_password: str, new_password: str) -> boo
         return False
 
 
-def update_user_profile(token: str, username: str = None, email: str = None) -> bool:
+def change_username(token: str, username: str = None) -> bool:
     """Aktualisiert das Benutzerprofil."""
     try:
         payload = {}
         if username:
             payload["username"] = username
-        if email:
-            payload["email"] = email
 
         if not payload:
-            return True  # Nichts zu ändern
+            return True
 
         response = requests.put(
             f"{cfg.API_BASE_URL}/api/v1/users/me",
@@ -457,11 +416,11 @@ def update_user_profile(token: str, username: str = None, email: str = None) -> 
             timeout=30,
         )
         if response.status_code == 200:
-            logger.info("Profil erfolgreich aktualisiert")
+            logger.info("Benutzername erfolgreich aktualisiert")
             return True
-        logger.warning(f"Profil-Update fehlgeschlagen: {response.status_code}")
+        logger.warning(f"Änderung des Benutzernamens fehlgeschlagen: {response.status_code}")
         return False
     except Exception as exc:
-        logger.exception(f"Fehler beim Aktualisieren des Profils: {exc}")
+        logger.exception(f"Fehler beim Aktualisieren des Benutzernamens: {exc}")
         return False
 

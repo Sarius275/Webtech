@@ -134,7 +134,7 @@ def get_chats_with_god(self, god_id: UUID, user_id: UUID) -> List[ChatResponseMo
 
 async def generate_god_reply(self, user_id: UUID, chat_id: UUID) -> ChatMessageResponseModel:
     """Generiert eine Gott-Antwort aus dem bestehenden Verlauf und speichert sie.
-
+    :param self: Instanz des ChatService
     :param user_id: ID des Benutzers (Ownership-Check)
     :param chat_id: ID des Chats
     :return: Die gespeicherte Antwortnachricht als ChatMessageResponseModel

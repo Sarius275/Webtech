@@ -53,7 +53,6 @@ class UserService:
             return UserResponseModel.from_entity(user)
 
         except Exception as retrieval_exception:
-            # Fehler an zentrale Handler-Funktion übergeben, um konsistente API-Fehler zu erzeugen
             handle_repository_error("Abrufen", "User", retrieval_exception)
 
     def get_user_by_username(self, username: str) -> Optional[UserResponseModel]:
@@ -93,11 +92,9 @@ class UserService:
         """
         try:
             if not user_data.username or len(user_data.username.strip()) < 3:
-                # Begründung: zu kurze Namen erschweren Eindeutigkeit/Lesbarkeit
                 raise ValidationError("Benutzername muss mindestens 3 Zeichen lang sein")
 
             if not user_data.password or len(user_data.password) < 6:
-                # Begründung: Mindestlänge als einfaches Basiskriterium für Passwortstärke
                 raise ValidationError("Passwort muss mindestens 6 Zeichen lang sein")
 
             user_response = self.user_repo.create_user(user_data)
@@ -114,184 +111,177 @@ class UserService:
         except Exception as creation_exception:
             handle_repository_error("Erstellen", "User", creation_exception)
 
-def change_password(self, user_id: UUID, password_data: UserChangePasswordRequestModel) -> UserResponseModel | None:
-    """
-    Ändert das Passwort eines Benutzers nach Validierung.
+    def change_password(self, user_id: UUID, password_data: UserChangePasswordRequestModel) -> UserResponseModel | None:
+        """
+        Ändert das Passwort eines Benutzers nach Validierung.
 
-    Args:
-        user_id: ID des Benutzers
-        password_data: Neue Passwort-Daten
+        Args:
+            user_id: ID des Benutzers
+            password_data: Neue Passwort-Daten
 
-    Returns:
-        UserResponseModel: Der aktualisierte Benutzer
+        Returns:
+            UserResponseModel: Der aktualisierte Benutzer
 
-    Raises:
-        EntityNotFoundError: Wenn der Benutzer nicht existiert
-        ValidationError: Bei ungültigem alten Passwort oder schwachem neuen Passwort
-    """
-    try:
-        if not password_data.new_password or len(password_data.new_password) < 6:
-            raise ValidationError("Neues Passwort muss mindestens 6 Zeichen lang sein")
+        Raises:
+            EntityNotFoundError: Wenn der Benutzer nicht existiert
+            ValidationError: Bei ungültigem alten Passwort oder schwachem neuen Passwort
+        """
+        try:
+            if not password_data.new_password or len(password_data.new_password) < 6:
+                raise ValidationError("Neues Passwort muss mindestens 6 Zeichen lang sein")
 
-        user_response = self.user_repo.change_password(user_id, password_data)
-        if user_response is None:
-            raise EntityNotFoundError("User", user_id)
+            user_response = self.user_repo.change_password(user_id, password_data)
+            if user_response is None:
+                raise EntityNotFoundError("User", user_id)
 
-        logger.info(f"Passwort für User {user_id} erfolgreich geändert")
-        return user_response
+            logger.info(f"Passwort für User {user_id} erfolgreich geändert")
+            return user_response
 
-    except ValidationError:
-        raise
-    except EntityNotFoundError:
-        raise
-    except Exception as password_change_exception:
-        handle_repository_error("Passwort ändern", "User", password_change_exception)
+        except ValidationError:
+            raise
+        except EntityNotFoundError:
+            raise
+        except Exception as password_change_exception:
+            handle_repository_error("Passwort ändern", "User", password_change_exception)
 
+    def change_username(self, user_id: UUID, username_data: UserChangeUsernameRequestModel) -> UserResponseModel | None:
+        """
+        Ändert den Benutzernamen eines Benutzers.
 
-def change_username(self, user_id: UUID, username_data: UserChangeUsernameRequestModel) -> UserResponseModel | None:
-    """
-    Ändert den Benutzernamen eines Benutzers.
+        Args:
+            user_id: ID des Benutzers
+            username_data: Neue Benutzername-Daten
 
-    Args:
-        user_id: ID des Benutzers
-        username_data: Neue Benutzername-Daten
+        Returns:
+            UserResponseModel: Der aktualisierte Benutzer
 
-    Returns:
-        UserResponseModel: Der aktualisierte Benutzer
+        Raises:
+            EntityNotFoundError: Wenn der Benutzer nicht existiert
+            EntityAlreadyExistsError: Wenn der neue Benutzername bereits vergeben ist
+            ValidationError: Bei ungültigem Benutzernamen-Format
+        """
+        try:
+            if not username_data.new_username or len(username_data.new_username.strip()) < 3:
+                raise ValidationError("Neuer Benutzername muss mindestens 3 Zeichen lang sein")
 
-    Raises:
-        EntityNotFoundError: Wenn der Benutzer nicht existiert
-        EntityAlreadyExistsError: Wenn der neue Benutzername bereits vergeben ist
-        ValidationError: Bei ungültigem Benutzernamen-Format
-    """
-    try:
-        # Validierung: Username-Format
-        if not username_data.new_username or len(username_data.new_username.strip()) < 3:
-            raise ValidationError("Neuer Benutzername muss mindestens 3 Zeichen lang sein")
+            user_response = self.user_repo.change_username(user_id, username_data)
+            if user_response is None:
+                raise EntityNotFoundError("User", user_id)
 
-        user_response = self.user_repo.change_username(user_id, username_data)
-        if user_response is None:
-            raise EntityNotFoundError("User", user_id)
+            logger.info(f"Benutzername für User {user_id} erfolgreich zu '{username_data.new_username}' geändert")
+            return user_response
 
-        logger.info(f"Benutzername für User {user_id} erfolgreich zu '{username_data.new_username}' geändert")
-        return user_response
+        except ValidationError:
+            raise
+        except EntityNotFoundError:
+            raise
+        except Exception as username_change_exception:
+            handle_repository_error("Benutzername ändern", "User", username_change_exception)
 
-    except ValidationError:
-        raise
-    except EntityNotFoundError:
-        raise
-    except Exception as username_change_exception:
-        handle_repository_error("Benutzername ändern", "User", username_change_exception)
+    def delete_user(self, user_id: UUID) -> bool | None:
+        """
+        Löscht einen Benutzer endgültig.
 
+        Args:
+            user_id: ID des zu löschenden Benutzers
 
-def delete_user(self, user_id: UUID) -> bool | None:
-    """
-    Löscht einen Benutzer endgültig.
+        Returns:
+            bool: True, wenn erfolgreich gelöscht
 
-    Args:
-        user_id: ID des zu löschenden Benutzers
+        Raises:
+            EntityNotFoundError: Wenn der Benutzer nicht existiert
+        """
+        try:
+            success = self.user_repo.delete_user(user_id)
+            if not success:
+                raise EntityNotFoundError("User", user_id)
 
-    Returns:
-        bool: True, wenn erfolgreich gelöscht
+            logger.info(f"User {user_id} erfolgreich gelöscht")
+            return True
 
-    Raises:
-        EntityNotFoundError: Wenn der Benutzer nicht existiert
-    """
-    try:
-        success = self.user_repo.delete_user(user_id)
-        if not success:
-            raise EntityNotFoundError("User", user_id)
+        except EntityNotFoundError:
+            raise
+        except Exception as deletion_exception:
+            handle_repository_error("Löschen", "User", deletion_exception)
 
-        logger.info(f"User {user_id} erfolgreich gelöscht")
-        return True
+    def authenticate_user(self, username: str, password: str) -> Optional[UserResponseModel]:
+        """
+        Authentifiziert einen Benutzer per Benutzername/Passwort.
 
-    except EntityNotFoundError:
-        raise
-    except Exception as deletion_exception:
-        handle_repository_error("Löschen", "User", deletion_exception)
+        Returns:
+            Optional[UserResponseModel]: Der authentifizierte Benutzer oder None
+        """
+        try:
+            user_entity = self.user_repo.authenticate_user(username, password)
+            if not user_entity:
+                logger.debug(f"Authentifizierung fehlgeschlagen für Benutzername '{username}'")
+                return None
 
+            logger.info(f"User '{username}' erfolgreich authentifiziert")
+            return UserResponseModel.from_entity(user_entity)
 
-def authenticate_user(self, username: str, password: str) -> Optional[UserResponseModel]:
-    """
-    Authentifiziert einen Benutzer per Benutzername/Passwort.
-
-    Returns:
-        Optional[UserResponseModel]: Der authentifizierte Benutzer oder None
-    """
-    try:
-        user_entity = self.user_repo.authenticate_user(username, password)
-        if not user_entity:
-            logger.debug(f"Authentifizierung fehlgeschlagen für Benutzername '{username}'")
+        except Exception as auth_exception:
+            logger.warning(f"Fehler bei Authentifizierung für '{username}': {auth_exception}")
             return None
 
-        logger.info(f"User '{username}' erfolgreich authentifiziert")
-        return UserResponseModel.from_entity(user_entity)
+    def login_user(self, username: str, password: str, token_expire_minutes: int = 30) -> Optional[Dict]:
+        """
+        Vollständiger Login-Prozess: Authentifizierung + JWT-Erstellung.
 
-    except Exception as auth_exception:
-        logger.warning(f"Fehler bei Authentifizierung für '{username}': {auth_exception}")
-        return None
+        Returns:
+            Dict mit UserResponseModel + Token-Daten oder None bei Fehler
+        """
+        user_entity = self.user_repo.authenticate_user(username, password)
+        if not user_entity:
+            logger.debug(f"Login fehlgeschlagen für Benutzername '{username}'")
+            return None
 
+        try:
+            access_token_expires = timedelta(minutes=token_expire_minutes)
+            access_token = user_entity.create_access_token(
+                data={"sub": str(user_entity.id)},
+                expires_delta=access_token_expires
+            )
 
-def login_user(self, username: str, password: str, token_expire_minutes: int = 30) -> Optional[Dict]:
-    """
-    Vollständiger Login-Prozess: Authentifizierung + JWT-Erstellung.
+            user_model = UserResponseModel.from_entity(user_entity)
 
-    Returns:
-        Dict mit UserResponseModel + Token-Daten oder None bei Fehler
-    """
-    user_entity = self.user_repo.authenticate_user(username, password)
-    if not user_entity:
-        logger.debug(f"Login fehlgeschlagen für Benutzername '{username}'")
-        return None
+            logger.info(f"User '{username}' erfolgreich eingeloggt")
 
-    try:
-        # Token erstellen
-        access_token_expires = timedelta(minutes=token_expire_minutes)
-        access_token = user_entity.create_access_token(
-            data={"sub": str(user_entity.id)},
-            expires_delta=access_token_expires
-        )
+            return {
+                "user": user_model,
+                "access_token": access_token,
+                "token_type": "bearer",
+                "expires_in": token_expire_minutes * 60
+            }
 
-        user_model = UserResponseModel.from_entity(user_entity)
+        except Exception as login_exception:
+            logger.error(f"Login-Fehler für '{username}': {login_exception}")
+            return None
 
-        logger.info(f"User '{username}' erfolgreich eingeloggt")
+    def validate_user_access(self, user_id: UUID, resource_user_id: str) -> bool:
+        """
+        Validiert, ob ein Benutzer auf eine Ressource zugreifen darf.
 
-        return {
-            "user": user_model,
-            "access_token": access_token,
-            "token_type": "bearer",
-            "expires_in": token_expire_minutes * 60
-        }
+        Begründung: Der einfache Vergleich verhindert Querzugriffe zwischen Benutzern, ohne
+        bereits die Datenbank unnötig zu belasten.
 
-    except Exception as login_exception:
-        logger.error(f"Login-Fehler für '{username}': {login_exception}")
-        return None
+        Args:
+            user_id: ID des anfragenden Benutzers
+            resource_user_id: Benutzer-ID der zu prüfenden Ressource
 
+        Returns:
+            bool: True, wenn Zugriff erlaubt, sonst Fehler
 
-def validate_user_access(self, user_id: UUID, resource_user_id: str) -> bool:
-    """
-    Validiert, ob ein Benutzer auf eine Ressource zugreifen darf.
+        Raises:
+            EntityNotFoundError: Wenn der Benutzer nicht existiert
+            ValidationError: Wenn Zugriff verweigert wird
+        """
+        if user_id != resource_user_id:
+            logger.warning(f"User {user_id} versuchte Zugriff auf Ressource von User {resource_user_id}")
+            raise ValidationError("Zugriff verweigert: Sie können nur auf Ihre eigenen Ressourcen zugreifen")
 
-    Begründung: Der einfache Vergleich verhindert Querzugriffe zwischen Benutzern, ohne
-    bereits die Datenbank unnötig zu belasten.
+        user = self.user_repo.get_by_id(user_id)
+        if user is None:
+            raise EntityNotFoundError("User", user_id)
 
-    Args:
-        user_id: ID des anfragenden Benutzers
-        resource_user_id: Benutzer-ID der zu prüfenden Ressource
-
-    Returns:
-        bool: True, wenn Zugriff erlaubt, sonst Fehler
-
-    Raises:
-        EntityNotFoundError: Wenn der Benutzer nicht existiert
-        ValidationError: Wenn Zugriff verweigert wird
-    """
-    if user_id != resource_user_id:
-        logger.warning(f"User {user_id} versuchte Zugriff auf Ressource von User {resource_user_id}")
-        raise ValidationError("Zugriff verweigert: Sie können nur auf Ihre eigenen Ressourcen zugreifen")
-
-    user = self.user_repo.get_by_id(user_id)
-    if user is None:
-        raise EntityNotFoundError("User", user_id)
-
-    return True
+        return True
