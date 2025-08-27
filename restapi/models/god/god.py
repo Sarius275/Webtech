@@ -13,8 +13,8 @@ class God(Base):
 
     id: UUID = Column(String(36), primary_key=True, default=lambda: uuid.uuid4())
     name = Column(String(100), nullable=False, index=True)
-    mythology = Column(String(50), nullable=False)
-    domain = Column(String(200), nullable=False)
+    mythology = Column(String(100), nullable=False)
+    domain = Column(Text, nullable=False)
     description = Column(Text, nullable=True)
     personality = Column(Text, nullable=True)
     appearance = Column(Text, nullable=True)

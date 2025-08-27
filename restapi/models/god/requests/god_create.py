@@ -8,11 +8,11 @@ class GodCreateRequestModel(BaseModel):
     name: str = Field(..., min_length=1, max_length=100, description="Name des Gottes")
     mythology: str = Field(..., min_length=1, max_length=50, description="Mythologie (griechisch, nordisch, etc.)")
     domain: str = Field(..., min_length=1, max_length=200, description="Zuständigkeitsbereich des Gottes")
-    description: Optional[str] = Field(None, max_length=2000, description="Beschreibung des Gottes")
-    personality: Optional[str] = Field(None, max_length=2000, description="Persönlichkeit und Eigenschaften")
-    appearance: Optional[str] = Field(None, max_length=2000, description="Aussehen und Attribute")
-    powers: Optional[str] = Field(None, max_length=2000, description="Kräfte und Fähigkeiten")
-    background_story: Optional[str] = Field(None, max_length=5000, description="Hintergrundgeschichte")
+    description: Optional[str] = Field(None, description="Beschreibung des Gottes")
+    personality: Optional[str] = Field(None, description="Persönlichkeit und Eigenschaften")
+    appearance: Optional[str] = Field(None, description="Aussehen und Attribute")
+    powers: Optional[str] = Field(None, description="Kräfte und Fähigkeiten")
+    background_story: Optional[str] = Field(None, description="Hintergrundgeschichte")
 
     class Config:
         json_schema_extra = {

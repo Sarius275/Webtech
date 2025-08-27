@@ -120,6 +120,7 @@ def show_god_edit_form(token: str, god: Dict) -> None:
                     if edit_name.strip() and edit_domain.strip():
                         god_payload = {
                             "name": edit_name.strip(),
+                            "mythology": god['mythology'],
                             "domain": edit_domain.strip(),
                             "description": edit_description.strip() or None,
                             "personality": edit_personality.strip() or None,
@@ -183,10 +184,14 @@ def show_god_display(token: str, god: Dict) -> None:
                     if delete_god(token, UUID(god_id_str)):
                         basic_concept = god.get('description', f"Ein Gott des Bereichs {god['domain']}")[:200]
                         god_payload = {
+                            "name": god['name'],
+                            "personality": god.get('personality'),
+                            "appearance": god.get('appearance'),
+                            "powers": god.get('powers'),
+                            "background_story": god.get('background_story'),
                             "domain": god['domain'],
                             "mythology": god['mythology'],
                             "description": basic_concept,
-                            "name": god['name']
                         }
                         result = create_god_with_llm(token, god_payload)
                         if result:
@@ -247,9 +252,9 @@ def show_llm_god_creation() -> None:
         with col2:
             if st.form_submit_button("🤖 KI-Gott erstellen", type="primary"):
                 god_payload = {
-                    "name": god_name.strip() or None,
-                    "mythology": mythology.strip() or None,
-                    "domain": domain.strip() or None,
+                    "name": god_name.strip(),
+                    "mythology": mythology.strip(),
+                    "domain": domain.strip(),
                     "description": basic_concept.strip() or None,
                     "personality": personality.strip() or None,
                     "appearance": appearance.strip() or None,

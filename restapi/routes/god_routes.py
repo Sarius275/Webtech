@@ -37,8 +37,8 @@ async def create_god(
     Returns:
         GodResponseModel: Erstellter Gott
     """
+    logger.info(f"Neuer Gott wird erstellt: {god_data} für Benutzer {current_user.username}")
     try:
-        logger.info(f"Neuer Gott wird erstellt: {god_data} für Benutzer {current_user.username}")
         god_response = god_service.create_god(god_data, current_user.id)
         logger.info(f"Gott erstellt: {god_data.name} für Benutzer {current_user.username}")
         return created_response(god_response, "Gott", god_data.name)
