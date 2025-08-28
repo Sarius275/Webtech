@@ -4,12 +4,13 @@ Dependency-Funktionen für Repositories und Services.
 Warum/Wofür: Kapselt Objekt-Erstellung und teilt eine DB-Verbindung,
 um Wiederholungen in Routen zu vermeiden und Testbarkeit zu erhöhen.
 """
-
+from fastapi import Depends
 from restapi.repositories.database_connector import DatabaseConnector
 from restapi.services.user_service import UserService
 from restapi.services.god_service import GodService
 from restapi.services.chat_service import ChatService
 from restapi.services.llm_service import LlmService
+from restapi.routes.auth import get_raw_token
 
 # Leichtgewichtiger Connector als Singleton-ähnliche Instanz
 # Warum: Vermeidet wiederholte Initialisierung in jeder Route
@@ -36,9 +37,9 @@ def get_chat_service() -> ChatService:
     """
     return ChatService()
 
-def get_llm_service() -> LlmService:
+def get_llm_service(raw_token: str = Depends(get_raw_token)) -> LlmService:
     """Gibt einen LlmService zurück.
 
     Warum: Ermöglicht Routen den Zugriff auf LLM-spezifische Logik.
     """
-    return LlmService()
+    return LlmService(user_token=raw_token)

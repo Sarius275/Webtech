@@ -1,7 +1,3 @@
-"""
-MCP Client für die REST API zur Kommunikation mit dem FastMCP Server über SSE.
-Fügt automatisch den user_token in jedem Request hinzu.
-"""
 import json
 import aiohttp
 from typing import Dict, Any, Optional
@@ -9,66 +5,48 @@ from loguru import logger
 from uuid import uuid4
 from restapi.settings import settings
 
-
 class MCPClient:
-    """Client für die Kommunikation mit dem FastMCP Server über Server-Sent Events."""
+    """Client für die Kommunikation mit dem FastMCP Server über SSE. Nutzt automatisch user_token aus Instanz."""
 
-    def __init__(self):
+    def __init__(self, user_token: Optional[str] = None):
         self.mcp_base_url = settings.MCP_BASE_URL
+        self.user_token: Optional[str] = user_token
         self.session: Optional[aiohttp.ClientSession] = None
 
     async def __aenter__(self):
-        """Async context manager entry."""
         self.session = aiohttp.ClientSession()
         return self
 
     async def __aexit__(self, exc_type, exc_val, exc_tb):
-        """Async context manager exit."""
         if self.session:
             await self.session.close()
 
     async def _ensure_session(self):
-        """Stellt sicher, dass eine Session vorhanden ist."""
         if not self.session:
             self.session = aiohttp.ClientSession()
 
-    async def call_tool(self, tool_name: str, arguments: Dict[str, Any], user_token: str) -> Dict[str, Any]:
-        """
-        Ruft ein MCP-Tool über JSON-RPC auf und schickt den user_token mit.
+    async def call_tool(self, tool_name: str, arguments: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """Ruft ein MCP-Tool über JSON-RPC auf. Nutzt den user_token der Instanz."""
+        if not self.user_token:
+            logger.error("Kein user_token gesetzt, Tool-Aufruf nicht möglich")
+            return {"error": "user_token nicht gesetzt"}
 
-        Args:
-            tool_name: Name des MCP-Tools
-            arguments: Argumente für das Tool
-            user_token: JWT des Benutzers für Authentifizierung
-
-        Returns:
-            Antwort des MCP-Tools als Dict
-
-        Raises:
-            Exception: Bei Kommunikationsfehlern oder MCP-Fehlern
-        """
         await self._ensure_session()
-
         request_id = str(uuid4())
         jsonrpc_request = {
             "jsonrpc": "2.0",
             "id": request_id,
             "method": "tools/call",
-            "params": {
-                "name": tool_name,
-                "arguments": arguments
-            }
+            "params": {"name": tool_name, "arguments": arguments}
+        }
+
+        headers = {
+            "Accept": "text/event-stream, application/json",
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.user_token}"
         }
 
         try:
-            logger.info(f"Rufe MCP-Tool auf: {tool_name} mit Argumenten: {arguments}")
-
-            headers = {
-                "Accept": "text/event-stream, application/json",
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {user_token}"
-            }
-
             async with self.session.post(self.mcp_base_url, json=jsonrpc_request, headers=headers) as response:
                 if response.status != 200:
                     error_text = await response.text()
@@ -79,49 +57,27 @@ class MCPClient:
                     line = line.decode('utf-8').strip()
                     if not line:
                         continue
-
                     if line.startswith('data: '):
                         data = line[6:]
                         if data == '[DONE]':
-                            logger.debug("SSE-Stream beendet mit [DONE]")
                             break
                         try:
                             response_data = json.loads(data)
                             if 'error' in response_data:
-                                error = response_data['error']
-                                logger.error(f"MCP-Tool Fehler: {error}")
-                                raise Exception(f"MCP-Tool Fehler: {error.get('message', 'Unbekannter Fehler')}")
+                                raise Exception(f"MCP-Tool Fehler: {response_data['error'].get('message','Unbekannter Fehler')}")
                             if 'result' in response_data:
-                                logger.info(f"MCP-Tool {tool_name} erfolgreich ausgeführt")
                                 return response_data['result']
-                        except json.JSONDecodeError as json_error:
-                            logger.warning(f"Konnte JSON nicht parsen: {data} - {json_error}")
-                            continue
-
-                    elif line.startswith('event: '):
-                        event_type = line[7:]
-                        logger.debug(f"SSE Event empfangen: {event_type}")
-                        continue
-
-                raise Exception("Keine gültige Antwort vom MCP-Server erhalten")
-
-        except aiohttp.ClientError as network_error:
-            logger.error(f"Netzwerkfehler bei MCP-Aufruf: {network_error}")
-            raise Exception(f"Netzwerkfehler: {str(network_error)}")
-        except Exception as general_error:
-            logger.error(f"Fehler bei MCP-Tool-Aufruf {tool_name}: {general_error}")
+                        except json.JSONDecodeError as e:
+                            logger.warning(f"Konnte JSON nicht parsen: {data} - {e}")
+        except Exception as e:
+            logger.error(f"Fehler bei MCP-Tool-Aufruf {tool_name}: {e}")
             raise
 
-    async def get_available_tools(self, user_token: str) -> Dict[str, Any]:
-        """
-        Holt die Liste der verfügbaren MCP-Tools und schickt den user_token mit.
-
-        Args:
-            user_token: JWT des Benutzers
-
-        Returns:
-            Dictionary mit verfügbaren Tools
-        """
+    async def get_available_tools(self) -> Optional[Dict[str, Any]]:
+        """Holt verfügbare Tools vom MCP-Server, nutzt user_token der Instanz."""
+        if not self.user_token:
+            logger.warning("Kein user_token gesetzt, Tools können nicht abgerufen werden")
+            return {}
         await self._ensure_session()
 
         request_id = str(uuid4())
@@ -129,20 +85,16 @@ class MCPClient:
             "jsonrpc": "2.0",
             "id": request_id,
             "method": "resources/call",
-            "params": {
-                "name": "resource://theogony-info",
-                "arguments": {}
-            }
+            "params": {"name": "resource://theogony-info", "arguments": {}}
         }
 
         headers = {
             "Accept": "text/event-stream, application/json",
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {user_token}"
+            "Authorization": f"Bearer {self.user_token}"
         }
 
         try:
-            logger.info("Rufe MCP-Resource 'theogony-info' ab")
             async with self.session.post(self.mcp_base_url, json=jsonrpc_request, headers=headers) as response:
                 if response.status != 200:
                     error_text = await response.text()
@@ -151,49 +103,30 @@ class MCPClient:
 
                 async for line in response.content:
                     line = line.decode('utf-8').strip()
-                    if not line:
-                        continue
                     if line.startswith("data: "):
                         data = line[6:]
                         if data == "[DONE]":
                             break
                         try:
-                            response_data = json.loads(data)
-                            if "error" in response_data:
-                                logger.error(f"MCP-Resource Fehler: {response_data['error']}")
-                                return {}
-                            if "result" in response_data:
-                                logger.info("MCP-Resource 'theogony-info' erfolgreich abgerufen")
-                                return response_data["result"]
-                        except json.JSONDecodeError as json_error:
-                            logger.warning(f"Konnte JSON nicht parsen: {data} - {json_error}")
+                            resp_json = json.loads(data)
+                            if "result" in resp_json:
+                                return resp_json["result"]
+                        except json.JSONDecodeError:
                             continue
-        except Exception as error:
-            logger.error(f"Fehler beim Abrufen der MCP-Resource: {error}")
+        except Exception as e:
+            logger.error(f"Fehler beim Abrufen der MCP-Resource: {e}")
             return {}
 
     async def health_check(self) -> bool:
-        """Prüft, ob der MCP-Server erreichbar ist."""
         await self._ensure_session()
         try:
             health_url = f"{self.mcp_base_url}/health"
             async with self.session.get(health_url) as response:
-                is_healthy = response.status == 200
-                if is_healthy:
-                    logger.info("MCP-Server Health Check erfolgreich")
-                else:
-                    logger.warning(f"MCP-Server Health Check fehlgeschlagen: {response.status}")
-                return is_healthy
-        except Exception as error:
-            logger.error(f"MCP-Server Health Check fehlgeschlagen: {error}")
+                return response.status == 200
+        except Exception as e:
+            logger.error(f"MCP-Server Health Check fehlgeschlagen: {e}")
             return False
 
     async def close(self):
-        """Schließt die HTTP-Session explizit."""
         if self.session and not self.session.closed:
             await self.session.close()
-            logger.debug("MCP-Client Session geschlossen")
-
-
-# Globale MCP-Client Instanz
-mcp_client = MCPClient()
