@@ -7,12 +7,19 @@ from restapi.settings import settings
 
 
 class MCPClient:
-    """Client für die Kommunikation mit dem FastMCP Server über SSE. Nutzt automatisch user_token aus Instanz."""
+    """
+    Client für die Kommunikation mit dem FastMCP Server über SSE.
+
+    - Nutzt automatisch user_token für Authentifizierung.
+    - Verwaltet zusätzlich eine session_id, die bei jedem Request mitgeschickt wird.
+    """
 
     def __init__(self, user_token: Optional[str] = None):
         self.mcp_base_url = settings.MCP_BASE_URL
         self.user_token: Optional[str] = user_token
         self.session: Optional[aiohttp.ClientSession] = None
+        self.session_id: str = str(uuid4())
+        logger.info(f"MCPClient initialisiert mit session_id={self.session_id}")
 
     async def __aenter__(self):
         self.session = aiohttp.ClientSession()
@@ -23,11 +30,15 @@ class MCPClient:
             await self.session.close()
 
     async def _ensure_session(self):
+        """Sorgt dafür, dass eine aiohttp Session existiert."""
         if not self.session:
             self.session = aiohttp.ClientSession()
 
     async def call_tool(self, tool_name: str, arguments: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-        """Ruft ein MCP-Tool über JSON-RPC auf. Nutzt automatisch den user_token der Instanz."""
+        """
+        Ruft ein MCP-Tool über JSON-RPC auf.
+        Nutzt automatisch den user_token und die session_id der Instanz.
+        """
 
         if not self.user_token:
             logger.error("Kein user_token gesetzt, Tool-Aufruf nicht möglich")
@@ -39,7 +50,11 @@ class MCPClient:
             "jsonrpc": "2.0",
             "id": request_id,
             "method": "tools/call",
-            "params": {"name": tool_name, "arguments": arguments}
+            "params": {
+                "name": tool_name,
+                "arguments": arguments,
+                "session_id": self.session_id  # Session-ID mitgeben
+            }
         }
 
         headers = {
@@ -56,20 +71,21 @@ class MCPClient:
                     raise Exception(f"MCP-Server Fehler: {response.status} - {error_text}")
 
                 async for line in response.content:
-                    line = line.decode('utf-8').strip()
+                    line = line.decode("utf-8").strip()
                     if not line:
                         continue
-                    if line.startswith('data: '):
+                    if line.startswith("data: "):
                         data = line[6:]
-                        if data == '[DONE]':
+                        if data == "[DONE]":
                             break
                         try:
                             response_data = json.loads(data)
-                            if 'error' in response_data:
+                            if "error" in response_data:
                                 raise Exception(
-                                    f"MCP-Tool Fehler: {response_data['error'].get('message', 'Unbekannter Fehler')}")
-                            if 'result' in response_data:
-                                return response_data['result']
+                                    f"MCP-Tool Fehler: {response_data['error'].get('message', 'Unbekannter Fehler')}"
+                                )
+                            if "result" in response_data:
+                                return response_data["result"]
                         except json.JSONDecodeError as e:
                             logger.warning(f"Konnte JSON nicht parsen: {data} - {e}")
         except Exception as e:
@@ -77,7 +93,10 @@ class MCPClient:
             raise
 
     async def get_available_tools(self) -> Optional[Dict[str, Any]]:
-        """Holt verfügbare Tools vom MCP-Server, nutzt user_token der Instanz."""
+        """
+        Holt verfügbare Tools vom MCP-Server.
+        Nutzt automatisch user_token und session_id der Instanz.
+        """
         if not self.user_token:
             logger.warning("Kein user_token gesetzt, Tools können nicht abgerufen werden")
             return {}
@@ -88,13 +107,17 @@ class MCPClient:
             "jsonrpc": "2.0",
             "id": request_id,
             "method": "resources/call",
-            "params": {"name": "resource://theogony-info", "arguments": {}}
+            "params": {
+                "name": "resource://theogony-info",
+                "arguments": {},
+                "session_id": self.session_id
+            }
         }
 
         headers = {
             "Accept": "text/event-stream, application/json",
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {self.user_token}"  # Automatisch in Context beim Server verfügbar
+            "Authorization": f"Bearer {self.user_token}"
         }
 
         try:
@@ -105,7 +128,7 @@ class MCPClient:
                     return {}
 
                 async for line in response.content:
-                    line = line.decode('utf-8').strip()
+                    line = line.decode("utf-8").strip()
                     if line.startswith("data: "):
                         data = line[6:]
                         if data == "[DONE]":
@@ -114,13 +137,15 @@ class MCPClient:
                             resp_json = json.loads(data)
                             if "result" in resp_json:
                                 return resp_json["result"]
-                        except json.JSONDecodeError:
+                        except json.JSONDecodeError as e:
+                            logger.warning(f"Fehler beim JSON-Parsing: {e}")
                             continue
         except Exception as e:
             logger.error(f"Fehler beim Abrufen der MCP-Resource: {e}")
             return {}
 
     async def health_check(self) -> bool:
+        """Führt einen Health Check gegen den MCP-Server durch."""
         await self._ensure_session()
         try:
             health_url = f"{self.mcp_base_url}/health"
@@ -131,5 +156,6 @@ class MCPClient:
             return False
 
     async def close(self):
+        """Schließt die HTTP Session falls offen."""
         if self.session and not self.session.closed:
             await self.session.close()
