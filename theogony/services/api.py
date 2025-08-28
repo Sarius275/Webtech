@@ -38,6 +38,7 @@ def _post_json(url: str, payload: dict, headers: dict, timeout: int = 30) -> req
     Returns:
         requests.Response: Response-Objekt.
     """
+    logger.info(f"data: {json.dumps(payload, cls=UUIDEncoder)}")
     return requests.post(
         url,
         data=json.dumps(payload, cls=UUIDEncoder),
@@ -494,6 +495,7 @@ def create_god_with_llm(token: str, god_data: dict) -> Optional[Dict[str, Any]]:
             god_data,
             headers={"Authorization": f"Bearer {token}"},
         )
+        logger.info(f"LLM-Gott-Daten Antwort: {response.text}")
         if response.status_code == 201:
             logger.info(f"Neuer LLM-Gott für Benutzer {token} erfolgreich erstellt")
             return response.json()
