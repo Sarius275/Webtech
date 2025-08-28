@@ -124,26 +124,63 @@ class MCPClient:
 
     async def get_available_tools(self) -> Dict[str, Any]:
         """
-        Holt die Liste der verfügbaren MCP-Tools.
+        Holt die Liste der verfügbaren MCP-Tools über die Resource 'theogony-info'.
 
         Returns:
             Dictionary mit verfügbaren Tools und deren Beschreibungen
         """
         await self._ensure_session()
 
+        # JSON-RPC Request für die Resource 'theogony-info'
+        request_id = str(uuid4())
+        jsonrpc_request = {
+            "jsonrpc": "2.0",
+            "id": request_id,
+            "method": "resources/call",
+            "params": {
+                "name": "resource://theogony-info",
+                "arguments": {}
+            }
+        }
+
         try:
-            # Info-Endpunkt ohne zusätzlichen Pfad, da Base URL bereits /mcp enthält
-            info_url = f"{self.mcp_base_url}/api/info"
-            async with self.session.get(info_url) as response:
-                if response.status == 200:
-                    tool_info = await response.json()
-                    logger.info("MCP-Tool-Liste erfolgreich abgerufen")
-                    return tool_info
-                else:
-                    logger.error(f"Fehler beim Abrufen der Tool-Liste: {response.status}")
+            logger.info("Rufe MCP-Resource 'theogony-info' ab")
+
+            async with self.session.post(
+                    self.mcp_base_url,
+                    json=jsonrpc_request,
+                    headers={
+                        "Accept": "text/event-stream",
+                        "Content-Type": "application/json"
+                    }
+            ) as response:
+
+                if response.status != 200:
+                    error_text = await response.text()
+                    logger.error(f"MCP-Server Fehler {response.status}: {error_text}")
                     return {}
+
+                async for line in response.content:
+                    line = line.decode('utf-8').strip()
+                    if not line:
+                        continue
+                    if line.startswith("data: "):
+                        data = line[6:]
+                        if data == "[DONE]":
+                            break
+                        try:
+                            response_data = json.loads(data)
+                            if "error" in response_data:
+                                logger.error(f"MCP-Resource Fehler: {response_data['error']}")
+                                return {}
+                            if "result" in response_data:
+                                logger.info("MCP-Resource 'theogony-info' erfolgreich abgerufen")
+                                return response_data["result"]
+                        except json.JSONDecodeError as json_error:
+                            logger.warning(f"Konnte JSON nicht parsen: {data} - {json_error}")
+                            continue
         except Exception as error:
-            logger.error(f"Fehler beim Abrufen der verfügbaren Tools: {error}")
+            logger.error(f"Fehler beim Abrufen der MCP-Resource: {error}")
             return {}
 
     async def health_check(self) -> bool:
