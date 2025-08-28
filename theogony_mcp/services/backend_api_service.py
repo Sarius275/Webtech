@@ -41,7 +41,7 @@ class BackendApiService:
         Raises:
             Exception: Bei HTTP-Fehlern oder Backend-Problemen
         """
-        url = f"{self.base_url}{endpoint}"
+        url = f"{self.base_url}/api/v1/{endpoint}"
         headers = {"Authorization": f"Bearer {token}"}
 
         async with httpx.AsyncClient(timeout=self.timeout) as client:
