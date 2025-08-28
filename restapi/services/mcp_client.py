@@ -26,7 +26,8 @@ class MCPClient:
             self.session = aiohttp.ClientSession()
 
     async def call_tool(self, tool_name: str, arguments: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-        """Ruft ein MCP-Tool über JSON-RPC auf. Nutzt den user_token der Instanz."""
+        """Ruft ein MCP-Tool über JSON-RPC auf. Nutzt automatisch den user_token der Instanz."""
+
         if not self.user_token:
             logger.error("Kein user_token gesetzt, Tool-Aufruf nicht möglich")
             return {"error": "user_token nicht gesetzt"}
@@ -43,7 +44,7 @@ class MCPClient:
         headers = {
             "Accept": "text/event-stream, application/json",
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {self.user_token}"
+            "Authorization": f"Bearer {self.user_token}"  # Automatisch in Context beim Server verfügbar
         }
 
         try:
@@ -78,8 +79,8 @@ class MCPClient:
         if not self.user_token:
             logger.warning("Kein user_token gesetzt, Tools können nicht abgerufen werden")
             return {}
-        await self._ensure_session()
 
+        await self._ensure_session()
         request_id = str(uuid4())
         jsonrpc_request = {
             "jsonrpc": "2.0",
@@ -91,7 +92,7 @@ class MCPClient:
         headers = {
             "Accept": "text/event-stream, application/json",
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {self.user_token}"
+            "Authorization": f"Bearer {self.user_token}"  # Automatisch in Context beim Server verfügbar
         }
 
         try:
