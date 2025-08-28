@@ -10,7 +10,7 @@ from restapi.routes.dependencies import get_chat_service, get_god_service, get_l
 from restapi.models import User
 from restapi.models.chat import ChatMessageCreateRequestModel
 from restapi.models.god import GodResponseModel
-from restapi.routes.auth import get_current_user, get_raw_token
+from restapi.routes.auth import get_current_user
 from restapi.routes.exceptions import EntityNotFoundError
 
 llm_router = get_llm_router()
@@ -20,7 +20,6 @@ async def generate_god_chat_response(
     chat_message: ChatMessageCreateRequestModel,
     chat_id: UUID,
     current_user: User = Depends(get_current_user),
-    raw_token: str = Depends(get_raw_token),
     chat_service = Depends(get_chat_service),
     god_service = Depends(get_god_service),
     llm_service = Depends(get_llm_service)
@@ -49,8 +48,7 @@ async def generate_god_chat_response(
             async for token in llm_service.generate_god_chat_response(
                 god_data=god.to_dict(),
                 chat_messages=[msg.to_dict() for msg in chat_messages],
-                user_message=chat_message.content,
-                user_token=raw_token
+                user_message=chat_message.content
             ):
                 buffer.append(token)
                 yield token
@@ -77,7 +75,6 @@ async def generate_god_chat_response(
 @llm_router.post("/gods/create", response_model=GodResponseModel, status_code=201)
 async def create_god_with_llm(
     god_data: GodCreateWithLLMRequestModel,
-    raw_token: str = Depends(get_raw_token),
     llm_service = Depends(get_llm_service)
 ):
     """
@@ -86,7 +83,6 @@ async def create_god_with_llm(
     """
     try:
         god_data_dict = await llm_service.create_god_with_llm(
-            user_token=raw_token,
             basic_concept=god_data.basic_concept,
             mythology=god_data.mythology,
             domain=god_data.domain
@@ -109,7 +105,6 @@ async def enhance_god_with_llm(
     god_id: UUID,
     enhancement_request: str,
     current_user: User = Depends(get_current_user),
-    raw_token: str = Depends(get_raw_token),
     god_service = Depends(get_god_service),
     llm_service = Depends(get_llm_service)
 ):
@@ -126,7 +121,6 @@ async def enhance_god_with_llm(
             raise HTTPException(status_code=404, detail="Gott nicht gefunden oder keine Berechtigung")
 
         enhanced_result = await llm_service.enhance_god_with_llm(
-            user_token=raw_token,
             god_data=god.to_dict(),
             enhancement_request=enhancement_request
         )
