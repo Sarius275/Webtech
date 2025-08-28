@@ -205,35 +205,3 @@ class GodManagementTools:
                 "error": f"Fehler bei der Gott-Aktualisierung: {god_update_error}",
                 "request_id": str(context.request_id)
             }
-
-    async def delete_god(
-        self,
-        user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
-        god_id: Annotated[str, Field(description="ID des zu löschenden Gottes")],
-        context: Context
-    ) -> Dict[str, Any]:
-        """
-        Löscht einen Gott des authentifizierten Benutzers.
-
-        Tool für LLM um Götter zu entfernen (nur nach expliziter Benutzer-Bestätigung).
-        """
-        try:
-            await context.info(f"Lösche Gott {god_id}, request_id: {context.request_id}")
-
-            await self.backend_service.delete_god(user_token, god_id)
-
-            await context.info(f"Gott {god_id} erfolgreich gelöscht, request_id: {context.request_id}")
-
-            return {
-                "success": True,
-                "message": f"Gott wurde erfolgreich gelöscht",
-                "request_id": str(context.request_id)
-            }
-
-        except Exception as god_deletion_error:
-            await context.error(f"Fehler beim Löschen von Gott {god_id}: {god_deletion_error}, request_id: {context.request_id}")
-            return {
-                "success": False,
-                "error": f"Fehler beim Löschen des Gottes: {god_deletion_error}",
-                "request_id": str(context.request_id)
-            }

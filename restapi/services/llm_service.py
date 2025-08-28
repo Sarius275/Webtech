@@ -157,110 +157,64 @@ class LlmService:
                                   mythology: str,
                                   domain: str) -> Optional[Dict[str, Any]]:
         """
-        Erstellt einen neuen Gott mit LLM-Unterstützung und Wikipedia-Recherche.
-
-        Worum/Wofür:
-        - Nutzt spezialisierte Prompts für Götter-Erstellung
-        - Integriert Wikipedia-Recherche für authentische mythologische Details
-        - Generiert vollständige Gott-Eigenschaften automatisch
-
-        :param user_token: JWT-Token für MCP-Tool-Aufrufe
-        :param basic_concept: Grundkonzept des Gottes (vom Benutzer)
-        :param mythology: Gewählte Mythologie
-        :param domain: Zuständigkeitsbereich
-        :return: Dict mit Gott-Eigenschaften oder None bei Fehler
+        Erstellt einen neuen Gott mit LLM-Unterstützung.
+        Das LLM ruft dabei das MCP-Tool `create_god_with_context` auf,
+        welches den Gott bereits im Backend persistiert.
         """
         try:
             if self.tools is None:
                 self.tools = await self.fetch_mcp_tools()
 
-            # Spezialisierter System-Prompt für Götter-Erstellung
             system_prompt = f"""Du bist ein Experte für Mythologie und Götter-Erschaffung.
 
             AUFGABE: Erstelle einen detaillierten, authentischen Gott für die {mythology} Mythologie.
 
             RICHTLINIEN:
-            1. Nutze Wikipedia-Recherche um authentische mythologische Details zu finden
+            1. Nutze Wikipedia/DBpedia-Recherche (über MCP-Tools) für authentische mythologische Details
             2. Der Gott soll zum Zuständigkeitsbereich "{domain}" passen
             3. Erstelle eine konsistente, glaubwürdige Persönlichkeit
             4. Integriere kulturell passende Elemente der {mythology} Mythologie
             5. Erfinde einen Namen, der zur Mythologie passt
 
-            AUSGABEFORMAT (JSON):
-            {{
-                "name": "Name des Gottes",
-                "description": "Kurze, prägnante Beschreibung",
-                "personality": "Detaillierte Persönlichkeitsbeschreibung",
-                "appearance": "Physisches Aussehen und Attribute",
-                "powers": "Spezifische Kräfte und Fähigkeiten",
-                "background_story": "Hintergrundgeschichte und Ursprung",
-                "mythology_context": "Wie der Gott in die {mythology} Mythologie passt"
-            }}
-
-            Verwende Tools für Recherche, aber antworte NUR mit dem JSON-Format."""
+            WICHTIG: Rufe das MCP-Tool `create_god_with_context` auf, um den Gott zu persistieren.
+            Antworte NICHT direkt mit JSON, sondern nutze ausschließlich das Tool.
+            """
 
             messages = [
                 {"role": "system", "content": system_prompt},
                 {"role": "user",
-                 "content": f"Erstelle einen Gott für die {mythology} Mythologie mit dem Konzept: {basic_concept}. Zuständigkeitsbereich: {domain}"}
+                 "content": f"Erstelle einen Gott für die {mythology} Mythologie mit dem Konzept: {basic_concept}. "
+                            f"Zuständigkeitsbereich: {domain}"}
             ]
 
             response = await self.client.chat.completions.create(
                 model=self.model,
                 messages=messages,
                 max_tokens=8000,
-                temperature=0.8,  # Höhere Kreativität für Erstellung
+                temperature=0.8,
                 tools=self.tools,
                 tool_choice="auto",
             )
 
             message = response.choices[0].message
 
-            # Tool-Aufrufe verarbeiten
+            # Tool-Aufruf verarbeiten
             if message.tool_calls:
                 for tool_call in message.tool_calls:
                     tool_name = tool_call.function.name
                     import json
                     args = json.loads(tool_call.function.arguments) if tool_call.function.arguments else {}
 
-                    # User-Token zu args hinzufügen für MCP-Tools
                     if "user_token" not in args:
                         args["user_token"] = user_token
 
+                    # MCP-Tool aufrufen → Gott wird persistiert
                     result = await self.call_mcp_tool(tool_name, args)
 
-                    # Follow-up mit Tool-Ergebnis
-                    followup_response = await self.client.chat.completions.create(
-                        model=self.model,
-                        messages=[
-                            *messages,
-                            message,
-                            {
-                                "role": "function",
-                                "tool_call_id": tool_call.id,
-                                "content": str(result),
-                            },
-                        ],
-                        max_tokens=8000,
-                        temperature=0.8,
-                    )
+                    # Erwartetes Format: {"success": True, "god": {...}, ...}
+                    if isinstance(result, dict) and result.get("success") and "god" in result:
+                        return result  # direkt das persistierte God-Objekt zurückgeben
 
-                    content = followup_response.choices[0].message.content
-                    if content:
-                        import json
-                        try:
-                            return json.loads(content.strip())
-                        except json.JSONDecodeError:
-                            logger.warning("LLM-Antwort war kein gültiges JSON")
-                            return None
-
-            # Direkte Antwort ohne Tools
-            if message.content:
-                import json
-                try:
-                    return json.loads(message.content.strip())
-                except json.JSONDecodeError:
-                    logger.warning("LLM-Antwort war kein gültiges JSON")
                     return None
 
             return None
@@ -275,16 +229,7 @@ class LlmService:
                                    enhancement_request: str) -> Optional[Dict[str, Any]]:
         """
         Verbessert einen bestehenden Gott mit LLM-Unterstützung.
-
-        Worum/Wofür:
-        - Nutzt spezialisierte Prompts für Götter-Verbesserung
-        - Berücksichtigt bestehende Eigenschaften
-        - Fügt gezielt neue Details hinzu
-
-        :param user_token: JWT-Token für MCP-Tool-Aufrufe
-        :param god_data: Bestehende Gott-Daten
-        :param enhancement_request: Spezifische Verbesserungsanfrage
-        :return: Aktualisierte Gott-Eigenschaften oder None bei Fehler
+        Das LLM ruft dabei `update_god_with_context` auf, welches direkt persistiert.
         """
         try:
             if self.tools is None:
@@ -292,33 +237,18 @@ class LlmService:
 
             system_prompt = f"""Du bist ein Experte für Mythologie und Götter-Entwicklung.
 
-            AUFGABE: Verbessere und erweitere einen bestehenden Gott basierend auf einer spezifischen Anfrage.
+            AUFGABE: Verbessere einen bestehenden Gott basierend auf der Anfrage.
 
             BESTEHENDER GOTT:
-            Name: {god_data.get('name', 'Unbekannt')}
-            Mythologie: {god_data.get('mythology', 'Unbekannt')}
-            Domain: {god_data.get('domain', 'Unbekannt')}
-            Beschreibung: {god_data.get('description', 'Keine')}
-            Persönlichkeit: {god_data.get('personality', 'Keine')}
-            Aussehen: {god_data.get('appearance', 'Keine')}
-            Kräfte: {god_data.get('powers', 'Keine')}
-            Hintergrund: {god_data.get('background_story', 'Keine')}
+            {god_data}
 
             RICHTLINIEN:
             1. Behalte die Kern-Identität des Gottes bei
             2. Verbessere nur die angeforderten Aspekte
             3. Stelle mythologische Konsistenz sicher
-            4. Nutze Wikipedia-Recherche für authentische Details
-
-            AUSGABEFORMAT (JSON mit ALLEN Feldern):
-            {{
-                "name": "Aktueller oder verbesserter Name",
-                "description": "Aktuelle oder verbesserte Beschreibung",
-                "personality": "Aktuelle oder verbesserte Persönlichkeit",
-                "appearance": "Aktuelles oder verbessertes Aussehen",
-                "powers": "Aktuelle oder verbesserte Kräfte",
-                "background_story": "Aktuelle oder verbesserte Hintergrundgeschichte"
-            }}"""
+            4. Nutze wenn sinnvoll Wikipedia-Recherche
+            5. Rufe IMMER das Tool `update_god_with_context` auf
+            """
 
             messages = [
                 {"role": "system", "content": system_prompt},
@@ -336,7 +266,6 @@ class LlmService:
 
             message = response.choices[0].message
 
-            # Tool-Aufrufe verarbeiten
             if message.tool_calls:
                 for tool_call in message.tool_calls:
                     tool_name = tool_call.function.name
@@ -345,45 +274,19 @@ class LlmService:
 
                     if "user_token" not in args:
                         args["user_token"] = user_token
+                    if "god_id" not in args:
+                        args["god_id"] = str(god_data["id"])
 
+                    # MCP-Update aufrufen → Gott wird persistiert
                     result = await self.call_mcp_tool(tool_name, args)
 
-                    followup_response = await self.client.chat.completions.create(
-                        model=self.model,
-                        messages=[
-                            *messages,
-                            message,
-                            {
-                                "role": "function",
-                                "tool_call_id": tool_call.id,
-                                "content": str(result),
-                            },
-                        ],
-                        max_tokens=6000,
-                        temperature=0.7,
-                    )
-
-                    content = followup_response.choices[0].message.content
-                    if content:
-                        import json
-                        try:
-                            return json.loads(content.strip())
-                        except json.JSONDecodeError:
-                            logger.warning("LLM-Antwort war kein gültiges JSON")
-                            return None
-
-            if message.content:
-                import json
-                try:
-                    return json.loads(message.content.strip())
-                except json.JSONDecodeError:
-                    logger.warning("LLM-Antwort war kein gültiges JSON")
-                    return None
+                    if isinstance(result, dict) and result.get("success") and "god" in result:
+                        return result  # direkt persistierten Gott zurückgeben
 
             return None
 
-        except Exception as exception:
-            logger.error(f"Fehler bei Gott-Verbesserung: {exception}")
+        except Exception as exc:
+            logger.error(f"Fehler bei Gott-Verbesserung: {exc}")
             return None
 
     async def generate_god_chat_response(self,

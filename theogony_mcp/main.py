@@ -196,24 +196,6 @@ async def update_god_with_context_tool(
     return await god_tools.update_god_with_context(context, user_token, god_id, updated_fields, research_updates)
 
 
-@mcp_server.tool(
-    name="delete_god",
-    description="Löscht einen Gott des authentifizierten Benutzers",
-    tags={"gods", "deletion"},
-    annotations={
-        "title": "Gott löschen",
-        "readOnlyHint": False,
-        "openWorldHint": False
-    }
-)
-async def delete_god_tool(
-    user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
-    god_id: Annotated[str, Field(description="ID des zu löschenden Gottes")],
-    context: Context
-) -> Dict[str, Any]:
-    """Löscht einen Gott."""
-    return await god_tools.delete_god(user_token, god_id, context)
-
 
 # ==================== CHAT MANAGEMENT TOOLS ====================
 
@@ -275,45 +257,6 @@ async def get_god_context_for_chat_tool(
 ) -> Dict[str, Any]:
     """Holt Gott-Kontext für Chat."""
     return await chat_tools.get_god_context_for_chat(context, user_token, god_id, include_mythology_research)
-
-
-@mcp_server.tool(
-    name="create_new_chat",
-    description="Erstellt einen neuen Chat zwischen Benutzer und Gott",
-    tags={"chat", "creation"},
-    annotations={
-        "title": "Neuen Chat erstellen",
-        "readOnlyHint": False,
-        "openWorldHint": True
-    }
-)
-async def create_new_chat_tool(
-    user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
-    god_id: Annotated[str, Field(description="ID des Gottes für den Chat")],
-    chat_title: Annotated[str, Field(description="Titel des neuen Chats")],
-    context: Context
-) -> Dict[str, Any]:
-    """Erstellt neuen Chat."""
-    return await chat_tools.create_new_chat(user_token, god_id, chat_title, context)
-
-
-@mcp_server.tool(
-    name="list_user_chats",
-    description="Listet alle Chats des Benutzers auf",
-    tags={"chat", "list"},
-    annotations={
-        "title": "Benutzer-Chats auflisten",
-        "readOnlyHint": True,
-        "openWorldHint": False
-    }
-)
-async def list_user_chats_tool(
-    user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
-    context: Context
-) -> Dict[str, Any]:
-    """Listet Benutzer-Chats auf."""
-    return await chat_tools.list_user_chats(user_token, context)
-
 
 # ==================== RESEARCH TOOLS ====================
 

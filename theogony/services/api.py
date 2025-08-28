@@ -421,26 +421,15 @@ def get_chat_messages(token: str, chat_id: UUID) -> Optional[List[Dict[str, Any]
 
 
 def send_user_message(token: str, chat_id: UUID, message: str) -> bool:
-    """
-    Sendet eine Nachricht des Benutzers an einen Chat.
-
-    Args:
-        token (str): JWT-Token.
-        chat_id (UUID): ID des Chats.
-        message (str): Textnachricht.
-
-    Returns:
-        bool: True bei Erfolg, sonst False.
-    """
+    """Sendet eine Nachricht des Benutzers an einen Chat."""
     try:
-        logger.info(f"Sende Nachricht an Chat {chat_id} für Benutzer {token}")
+        logger.info(f"Sende Nachricht an Chat {chat_id}")
         payload = {"content": message}
         response = _post_json(
             f"{cfg.API_BASE_URL}/api/v1/chats/{chat_id}/messages",
             payload,
             headers={"Authorization": f"Bearer {token}"},
         )
-        logger.info(f"Nachricht an Chat {chat_id} für Benutzer {token} erfolgreich gesendet")
         return response.status_code == 201
     except Exception as exc:
         logger.exception(f"Fehler beim Senden der Nachricht: {exc}")
@@ -449,7 +438,7 @@ def send_user_message(token: str, chat_id: UUID, message: str) -> bool:
 
 def generate_llm_response(token: str, chat_id: UUID, user_message: str) -> Optional[str]:
     """
-    Generiert eine Antwort der KI für einen Chat.
+    Generiert eine Antwort der KI für einen Chat (Streaming-Variante).
 
     Args:
         token (str): JWT-Token.
@@ -460,20 +449,27 @@ def generate_llm_response(token: str, chat_id: UUID, user_message: str) -> Optio
         Optional[str]: KI-Antwort oder None bei Fehler.
     """
     try:
-        logger.info(f"Generiere LLM-Antwort für Chat {chat_id}")
+        logger.info(f"Starte LLM-Streaming-Antwort für Chat {chat_id}")
         payload = {"content": user_message}
-        response = _post_json(
-            f"{cfg.API_BASE_URL}/api/v1/llm/chats/{chat_id}/generate",
-            payload,
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        if response.status_code == 200:
+        with requests.post(
+            f"{cfg.API_BASE_URL}/api/v1/llm/chats/{chat_id}/generate/stream",
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            data=json.dumps(payload, cls=UUIDEncoder),
+            timeout=60,
+            stream=True
+        ) as response:
+            response.raise_for_status()
+            full_response = ""
+            for line in response.iter_lines(decode_unicode=True):
+                if line:
+                    # Zeilenweise von Server empfangen, können direkt genutzt werden
+                    full_response += line
             logger.info(f"LLM-Antwort für Chat {chat_id} erfolgreich generiert")
-            return response.json().get("content")
-        return None
+            return full_response
     except Exception as exc:
         logger.exception(f"Fehler beim Generieren der LLM-Antwort: {exc}")
         return None
+
 
 
 def create_god_with_llm(token: str, god_data: dict) -> Optional[Dict[str, Any]]:
@@ -505,27 +501,36 @@ def create_god_with_llm(token: str, god_data: dict) -> Optional[Dict[str, Any]]:
         return None
 
 
-def enhance_god_with_llm(token: str, god_id: UUID, enhancement_data: dict) -> bool:
+def enhance_god_with_llm(token: str, god_id: UUID, enhancement_request: str) -> Optional[Dict[str, Any]]:
     """
     Verbessert einen bestehenden Gott durch LLM-Generierung.
 
     Args:
         token (str): JWT-Token.
         god_id (UUID): ID des Gottes.
-        enhancement_data (dict): Daten für die Verbesserung.
+        enhancement_request (str): Verbesserungsanfrage.
 
     Returns:
-        bool: True bei Erfolg, sonst False.
+        Optional[Dict[str, Any]]: Aktualisierte Gott-Daten oder None bei Fehler.
     """
     try:
+        payload = {
+            "god_id": god_id,
+            "enhancement_request": enhancement_request
+        }
+
         logger.info(f"Enhance Gott {god_id} für Benutzer {token} mit LLM")
         response = _post_json(
             f"{cfg.API_BASE_URL}/api/v1/llm/gods/enhance",
-            enhancement_data,
+            payload,
             headers={"Authorization": f"Bearer {token}"},
         )
-        logger.info(f"Gott {god_id} für Benutzer {token} erfolgreich mit LLM verbessert")
-        return response.status_code == 200
+        logger.info(f"LLM-Enhance Antwort: {response.text}")
+
+        if response.status_code == 200:
+            logger.info(f"Gott {god_id} für Benutzer {token} erfolgreich verbessert")
+            return response.json()
+        return None
     except Exception as exc:
         logger.exception(f"Fehler beim LLM-Enhancement des Gottes: {exc}")
-        return False
+        return None

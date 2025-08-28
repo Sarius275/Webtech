@@ -61,45 +61,6 @@ class ChatManagementTools:
                 "request_id": str(context.request_id)
             }
 
-    async def send_god_response(
-        self,
-        user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
-        chat_id: Annotated[str, Field(description="ID des Chats")],
-        god_response: Annotated[str, Field(description="Antwort des Gottes")],
-        context: Context
-    ) -> Dict[str, Any]:
-        """
-        Sendet eine Gott-Antwort in den Chat.
-
-        Tool für LLM um als Gott zu antworten und die Nachricht zu speichern.
-        """
-        try:
-            await context.info(f"Sende Gott-Antwort in Chat {chat_id}, request_id: {context.request_id}")
-
-            message_data = {
-                "content": god_response,
-                "sender_type": "god"
-            }
-
-            sent_message = await self.backend_service.send_chat_message(user_token, chat_id, message_data)
-
-            await context.debug(f"Gott-Antwort erfolgreich gesendet, Nachrichten-ID: {sent_message.get('id')}, request_id: {context.request_id}")
-
-            return {
-                "success": True,
-                "message": sent_message,
-                "response_preview": god_response[:100] + "..." if len(god_response) > 100 else god_response,
-                "request_id": str(context.request_id)
-            }
-
-        except Exception as send_response_error:
-            await context.error(f"Fehler beim Senden der Gott-Antwort in Chat {chat_id}: {send_response_error}, request_id: {context.request_id}")
-            return {
-                "success": False,
-                "error": f"Fehler beim Senden der Gott-Antwort: {send_response_error}",
-                "request_id": str(context.request_id)
-            }
-
     async def get_god_context_for_chat(
         self,
         context: Context,
@@ -157,77 +118,6 @@ class ChatManagementTools:
             return {
                 "success": False,
                 "error": f"Fehler beim Laden des Gott-Kontexts: {god_context_error}",
-                "request_id": str(context.request_id)
-            }
-
-    async def create_new_chat(
-        self,
-        user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
-        god_id: Annotated[str, Field(description="ID des Gottes für den Chat")],
-        chat_title: Annotated[str, Field(description="Titel des neuen Chats")],
-        context: Context
-    ) -> Dict[str, Any]:
-        """
-        Erstellt einen neuen Chat zwischen Benutzer und Gott.
-
-        Tool für LLM um neue Chat-Sitzungen zu initialisieren.
-        """
-        try:
-            await context.info(f"Erstelle neuen Chat mit Gott {god_id}, Titel: '{chat_title}', request_id: {context.request_id}")
-
-            chat_data = {
-                "god_id": god_id,
-                "title": chat_title
-            }
-
-            created_chat = await self.backend_service.create_chat(user_token, chat_data)
-
-            await context.info(f"Neuer Chat erstellt mit ID: {created_chat.get('id')}, request_id: {context.request_id}")
-
-            return {
-                "success": True,
-                "chat": created_chat,
-                "message": f"Neuer Chat '{chat_title}' wurde erfolgreich erstellt",
-                "request_id": str(context.request_id)
-            }
-
-        except Exception as chat_creation_error:
-            await context.error(f"Fehler bei der Chat-Erstellung mit Gott {god_id}: {chat_creation_error}, request_id: {context.request_id}")
-            return {
-                "success": False,
-                "error": f"Fehler bei der Chat-Erstellung: {chat_creation_error}",
-                "request_id": str(context.request_id)
-            }
-
-    async def list_user_chats(
-        self,
-        user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
-        context: Context
-    ) -> Dict[str, Any]:
-        """
-        Listet alle Chats des Benutzers auf.
-
-        Tool für LLM um verfügbare Chat-Sitzungen zu überblicken.
-        """
-        try:
-            await context.info(f"Lade Chats-Liste für Benutzer, request_id: {context.request_id}")
-
-            chats = await self.backend_service.get_user_chats(user_token)
-
-            await context.debug(f"Chats-Liste geladen: {len(chats)} Chats gefunden, request_id: {context.request_id}")
-
-            return {
-                "success": True,
-                "chat_count": len(chats),
-                "chats": chats,
-                "request_id": str(context.request_id)
-            }
-
-        except Exception as chats_list_error:
-            await context.error(f"Fehler beim Laden der Chats-Liste: {chats_list_error}, request_id: {context.request_id}")
-            return {
-                "success": False,
-                "error": f"Fehler beim Laden der Chats-Liste: {chats_list_error}",
                 "request_id": str(context.request_id)
             }
 
