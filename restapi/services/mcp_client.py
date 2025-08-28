@@ -5,6 +5,7 @@ from loguru import logger
 from uuid import uuid4
 from restapi.settings import settings
 
+
 class MCPClient:
     """Client für die Kommunikation mit dem FastMCP Server über SSE. Nutzt automatisch user_token aus Instanz."""
 
@@ -65,7 +66,8 @@ class MCPClient:
                         try:
                             response_data = json.loads(data)
                             if 'error' in response_data:
-                                raise Exception(f"MCP-Tool Fehler: {response_data['error'].get('message','Unbekannter Fehler')}")
+                                raise Exception(
+                                    f"MCP-Tool Fehler: {response_data['error'].get('message', 'Unbekannter Fehler')}")
                             if 'result' in response_data:
                                 return response_data['result']
                         except json.JSONDecodeError as e:
