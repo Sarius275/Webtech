@@ -137,7 +137,7 @@ async def enhance_god_with_llm(
         if not enhanced_result or "god" not in enhanced_result:
             raise HTTPException(status_code=500, detail="LLM konnte den Gott nicht verbessern")
 
-        return GodResponseModel.convert(enhanced_result["god"])
+        return GodResponseModel.convert(enhanced_result.get("god"))
 
     except HTTPException as http_exc:
         raise http_exc
