@@ -1,5 +1,6 @@
 """
 MCP Client für die REST API zur Kommunikation mit dem FastMCP Server über SSE.
+Fügt automatisch den user_token in jedem Request hinzu.
 """
 import json
 import aiohttp
@@ -31,23 +32,23 @@ class MCPClient:
         if not self.session:
             self.session = aiohttp.ClientSession()
 
-    async def call_tool(self, tool_name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    async def call_tool(self, tool_name: str, arguments: Dict[str, Any], user_token: str) -> Dict[str, Any]:
         """
-        Ruft ein MCP-Tool über JSON-RPC auf.
+        Ruft ein MCP-Tool über JSON-RPC auf und schickt den user_token mit.
 
         Args:
             tool_name: Name des MCP-Tools
             arguments: Argumente für das Tool
+            user_token: JWT des Benutzers für Authentifizierung
 
         Returns:
-            Antwort des MCP-Tools
+            Antwort des MCP-Tools als Dict
 
         Raises:
             Exception: Bei Kommunikationsfehlern oder MCP-Fehlern
         """
         await self._ensure_session()
 
-        # JSON-RPC Request erstellen
         request_id = str(uuid4())
         jsonrpc_request = {
             "jsonrpc": "2.0",
@@ -62,48 +63,37 @@ class MCPClient:
         try:
             logger.info(f"Rufe MCP-Tool auf: {tool_name} mit Argumenten: {arguments}")
 
-            # SSE-Verbindung zum MCP-Server aufbauen
-            async with self.session.post(
-                self.mcp_base_url,
-                json=jsonrpc_request,
-                headers={
-                    "Accept": "text/event-stream, application/json",
-                    "Content-Type": "application/json"
-                }
-            ) as response:
+            headers = {
+                "Accept": "text/event-stream, application/json",
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {user_token}"
+            }
 
+            async with self.session.post(self.mcp_base_url, json=jsonrpc_request, headers=headers) as response:
                 if response.status != 200:
                     error_text = await response.text()
                     logger.error(f"MCP-Server Fehler {response.status}: {error_text}")
                     raise Exception(f"MCP-Server Fehler: {response.status} - {error_text}")
 
-                # SSE-Stream lesen
                 async for line in response.content:
                     line = line.decode('utf-8').strip()
-
                     if not line:
                         continue
 
                     if line.startswith('data: '):
-                        data = line[6:]  # "data: " entfernen
-
+                        data = line[6:]
                         if data == '[DONE]':
                             logger.debug("SSE-Stream beendet mit [DONE]")
                             break
-
                         try:
                             response_data = json.loads(data)
-
-                            # JSON-RPC Response verarbeiten
                             if 'error' in response_data:
                                 error = response_data['error']
                                 logger.error(f"MCP-Tool Fehler: {error}")
                                 raise Exception(f"MCP-Tool Fehler: {error.get('message', 'Unbekannter Fehler')}")
-
                             if 'result' in response_data:
                                 logger.info(f"MCP-Tool {tool_name} erfolgreich ausgeführt")
                                 return response_data['result']
-
                         except json.JSONDecodeError as json_error:
                             logger.warning(f"Konnte JSON nicht parsen: {data} - {json_error}")
                             continue
@@ -122,16 +112,18 @@ class MCPClient:
             logger.error(f"Fehler bei MCP-Tool-Aufruf {tool_name}: {general_error}")
             raise
 
-    async def get_available_tools(self) -> Dict[str, Any]:
+    async def get_available_tools(self, user_token: str) -> Dict[str, Any]:
         """
-        Holt die Liste der verfügbaren MCP-Tools über die Resource 'theogony-info'.
+        Holt die Liste der verfügbaren MCP-Tools und schickt den user_token mit.
+
+        Args:
+            user_token: JWT des Benutzers
 
         Returns:
-            Dictionary mit verfügbaren Tools und deren Beschreibungen
+            Dictionary mit verfügbaren Tools
         """
         await self._ensure_session()
 
-        # JSON-RPC Request für die Resource 'theogony-info'
         request_id = str(uuid4())
         jsonrpc_request = {
             "jsonrpc": "2.0",
@@ -143,18 +135,15 @@ class MCPClient:
             }
         }
 
+        headers = {
+            "Accept": "text/event-stream, application/json",
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {user_token}"
+        }
+
         try:
             logger.info("Rufe MCP-Resource 'theogony-info' ab")
-
-            async with self.session.post(
-                    self.mcp_base_url,
-                    json=jsonrpc_request,
-                    headers={
-                        "Accept": "text/event-stream, application/json",
-                        "Content-Type": "application/json"
-                    }
-            ) as response:
-
+            async with self.session.post(self.mcp_base_url, json=jsonrpc_request, headers=headers) as response:
                 if response.status != 200:
                     error_text = await response.text()
                     logger.error(f"MCP-Server Fehler {response.status}: {error_text}")
@@ -184,16 +173,9 @@ class MCPClient:
             return {}
 
     async def health_check(self) -> bool:
-        """
-        Prüft, ob der MCP-Server erreichbar ist.
-
-        Returns:
-            True wenn der Server erreichbar ist, False sonst
-        """
+        """Prüft, ob der MCP-Server erreichbar ist."""
         await self._ensure_session()
-
         try:
-            # Health-Endpunkt ohne zusätzlichen Pfad
             health_url = f"{self.mcp_base_url}/health"
             async with self.session.get(health_url) as response:
                 is_healthy = response.status == 200

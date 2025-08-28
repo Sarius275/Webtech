@@ -20,6 +20,7 @@ async def generate_god_chat_response(
     chat_message: ChatMessageCreateRequestModel,
     chat_id: UUID,
     current_user: User = Depends(get_current_user),
+    raw_token: str = Depends(get_raw_token),
     chat_service = Depends(get_chat_service),
     god_service = Depends(get_god_service),
     llm_service = Depends(get_llm_service)
@@ -48,7 +49,8 @@ async def generate_god_chat_response(
             async for token in llm_service.generate_god_chat_response(
                 god_data=god.to_dict(),
                 chat_messages=[msg.to_dict() for msg in chat_messages],
-                user_message=chat_message.content
+                user_message=chat_message.content,
+                user_token=raw_token
             ):
                 buffer.append(token)
                 yield token
@@ -80,10 +82,9 @@ async def create_god_with_llm(
 ):
     """
     Erstellt einen neuen Gott über den LLM-Service.
-    Nutzt die Standard-GodCreateRequestModel-Struktur.
+    JWT wird an das MCP-Tool weitergegeben.
     """
     try:
-        # LLM erzeugt die Daten
         god_data_dict = await llm_service.create_god_with_llm(
             user_token=raw_token,
             basic_concept=god_data.basic_concept,
@@ -91,15 +92,10 @@ async def create_god_with_llm(
             domain=god_data.domain
         )
 
-        if not god_data_dict:
+        if not god_data_dict or "god" not in god_data_dict:
             raise HTTPException(status_code=500, detail="LLM konnte keinen Gott erstellen")
 
-        generated_god = god_data_dict.get("god")
-
-        if not generated_god:
-            raise HTTPException(status_code=500, detail="Fehler beim Speichern des erstellten Gottes")
-
-        return GodResponseModel.convert(generated_god)
+        return GodResponseModel.convert(god_data_dict["god"])
 
     except HTTPException as http_exc:
         raise http_exc
@@ -120,6 +116,7 @@ async def enhance_god_with_llm(
     """
     Verbessert einen bestehenden Gott über den LLM-Service.
     Persistenz erfolgt über MCP-Tool `update_god_with_context`.
+    JWT wird an MCP-Tool weitergegeben.
     """
     try:
         # Sicherstellen, dass der Gott existiert (Autorisierung)
@@ -137,7 +134,7 @@ async def enhance_god_with_llm(
         if not enhanced_result or "god" not in enhanced_result:
             raise HTTPException(status_code=500, detail="LLM konnte den Gott nicht verbessern")
 
-        return GodResponseModel.convert(enhanced_result.get("god"))
+        return GodResponseModel.convert(enhanced_result["god"])
 
     except HTTPException as http_exc:
         raise http_exc
