@@ -245,6 +245,7 @@ def create_god(token: str, god_data: dict) -> Optional[Dict[str, Any]]:
     """
     try:
         logger.info(f"Erstelle neuen Gott für Benutzer {token}")
+        logger.info(f"Gott-Daten: {god_data}")
         response = _post_json(
             f"{cfg.API_BASE_URL}/api/v1/gods",
             god_data,
@@ -487,6 +488,7 @@ def create_god_with_llm(token: str, god_data: dict) -> Optional[Dict[str, Any]]:
     """
     try:
         logger.info(f"Erstelle neuen LLM-Gott für Benutzer {token}")
+        logger.info(f"LLM-Gott-Daten: {god_data}")
         response = _post_json(
             f"{cfg.API_BASE_URL}/api/v1/llm/gods/create",
             god_data,
