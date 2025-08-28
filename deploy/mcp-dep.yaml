@@ -42,10 +42,10 @@ spec:
               value: "{{ WIKIPEDIA_SENTENCES }}"
           resources:
             requests:
-              memory: "100Mi"
+              memory: "125Mi"
               cpu: "100m"
             limits:
-              memory: "256Mi"
+              memory: "250Mi"
               cpu: "200m"
           readinessProbe:
             httpGet:
