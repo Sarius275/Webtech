@@ -221,7 +221,6 @@ def show_llm_god_creation() -> None:
     )
 
     with st.form("llm_god_creation"):
-        god_name = st.text_input("Name Ihres Gottes")
         domain = st.text_input("Zuständigkeitsbereich")
         basic_concept = st.text_area("Grundkonzept/Idee", placeholder="z.B. 'Ein Gott des Sturms'")
 
@@ -232,14 +231,13 @@ def show_llm_god_creation() -> None:
                 st.rerun()
         with col2:
             if st.form_submit_button("🤖 KI-Gott erstellen", type="primary"):
-                if not god_name.strip() or not mythology.strip() or not domain.strip() or not basic_concept.strip():
+                if not mythology.strip() or not domain.strip() or not basic_concept.strip():
                     st.warning("Bitte füllen Sie alle Pflichtfelder aus (Name, Mythologie, Domain, Grundkonzept).")
                 else:
                     god_payload = {
-                        "name": god_name.strip(),
                         "mythology": mythology.strip(),
                         "domain": domain.strip(),
-                        "description": basic_concept.strip()
+                        "basic_concept": basic_concept.strip()
                     }
                     token = st.session_state.get(KEY_USER_TOKEN)
                     result = create_god_with_llm(token, god_payload)

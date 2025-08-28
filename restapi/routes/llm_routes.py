@@ -75,9 +75,7 @@ async def generate_god_chat_response(
 @llm_router.post("/gods/create", response_model=GodResponseModel, status_code=201)
 async def create_god_with_llm(
     god_data: GodCreateWithLLMRequestModel,
-    current_user: User = Depends(get_current_user),
     raw_token: str = Depends(get_raw_token),
-    god_service = Depends(get_god_service),
     llm_service = Depends(get_llm_service)
 ):
     """
