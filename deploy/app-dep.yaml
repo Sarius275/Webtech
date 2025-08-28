@@ -32,10 +32,10 @@ spec:
           value: "https://theogony.edu.k8s.th-luebeck.dev/restapi"
         resources:
           requests:
-            memory: "150Mi"
+            memory: "200Mi"
             cpu: "150m"
           limits:
-            memory: "300Mi"
+            memory: "350Mi"
             cpu: "300m"
         livenessProbe:
           httpGet:
