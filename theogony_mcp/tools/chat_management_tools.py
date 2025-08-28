@@ -5,6 +5,7 @@ Ermöglicht LLM die Verwaltung von Chats und das Rollenspiel als Götter.
 from typing import Dict, List, Optional, Any, Annotated
 from fastmcp import Context
 from pydantic import Field
+from loguru import logger
 
 from theogony_mcp.services.backend_api_service import BackendApiService
 from theogony_mcp.services.wikipedia_service import WikipediaService
@@ -20,6 +21,7 @@ class ChatManagementTools:
         self.backend_service = backend_service
         self.wikipedia_service = wikipedia_service
         self.dbpedia_service = dbpedia_service
+        logger.info("ChatManagementTools initialisiert.")
 
     async def get_chat_history(
         self,
@@ -34,15 +36,18 @@ class ChatManagementTools:
         Tool für LLM um vorherige Gespräche zu verstehen und konsistent zu antworten.
         """
         try:
+            logger.info(f"Starte das Laden der Chat-Historie für Chat {chat_id}, request_id: {context.request_id}")
             await context.info(f"Lade Chat-Historie für Chat {chat_id}, request_id: {context.request_id}")
 
             messages = await self.backend_service.get_chat_messages(user_token, chat_id)
+            logger.debug(f"Gesamtanzahl Nachrichten erhalten: {len(messages)} für Chat {chat_id}")
 
-            # Limitiere Nachrichten falls gewünscht
             if message_limit and len(messages) > message_limit:
                 messages = messages[-message_limit:]
+                logger.debug(f"Nachrichten auf die letzten {message_limit} begrenzt")
 
             await context.debug(f"Chat-Historie geladen: {len(messages)} Nachrichten, request_id: {context.request_id}")
+            logger.info(f"Chat-Historie erfolgreich geladen für Chat {chat_id}")
 
             return {
                 "success": True,
@@ -55,6 +60,7 @@ class ChatManagementTools:
 
         except Exception as chat_history_error:
             await context.error(f"Fehler beim Laden der Chat-Historie für {chat_id}: {chat_history_error}, request_id: {context.request_id}")
+            logger.exception(f"Fehler beim Laden der Chat-Historie für Chat {chat_id}")
             return {
                 "success": False,
                 "error": f"Fehler beim Laden der Chat-Historie: {chat_history_error}",
@@ -74,35 +80,38 @@ class ChatManagementTools:
         Tool für LLM um sich in die Rolle des Gottes zu versetzen und fundiert zu antworten.
         """
         try:
+            logger.info(f"Starte das Laden des Gott-Kontexts für God {god_id}, Recherche: {include_mythology_research}, request_id: {context.request_id}")
             await context.info(f"Lade Gott-Kontext für God {god_id} mit Recherche: {include_mythology_research}, request_id: {context.request_id}")
 
-            # Gott-Details vom Backend
             god = await self.backend_service.get_god_by_id(user_token, god_id)
+            logger.debug(f"Gott-Daten abgerufen: {god}")
 
             research_context = {}
 
             if include_mythology_research:
-                # Wikipedia-Informationen zum Gott
                 god_info = await self.wikipedia_service.get_god_information(
                     god.get("name", ""),
                     god.get("mythology", "")
                 )
                 research_context["wikipedia"] = god_info
+                logger.debug(f"Wikipedia-Informationen abgerufen: {god_info.get('summary', 'Keine Zusammenfassung')}")
 
-                # DBpedia-Beziehungen und Fakten
                 deity_relations = await self.dbpedia_service.get_deity_relations(god.get("name", ""))
                 research_context["dbpedia_relations"] = deity_relations
+                logger.debug(f"DBpedia-Beziehungen abgerufen: {deity_relations}")
 
-                # Mythologie-Kontext
                 mythology_context = await self.wikipedia_service.get_mythology_context(f"{god.get('mythology', '')} Mythologie")
                 research_context["mythology_context"] = mythology_context
+                logger.debug(f"Mythologie-Kontext abgerufen: {mythology_context}")
 
                 await context.debug(f"Mythologie-Recherche für '{god.get('name')}' abgeschlossen, request_id: {context.request_id}")
+                logger.info(f"Mythologie-Recherche abgeschlossen für '{god.get('name')}'")
 
-            # Charakterisierungs-Prompt für LLM erstellen
             character_prompt = self._build_character_prompt(god, research_context)
+            logger.debug(f"Character-Prompt erstellt: {character_prompt[:100]}...")  # nur die ersten 100 Zeichen loggen
 
             await context.info(f"Gott-Kontext für '{god.get('name')}' vollständig geladen, request_id: {context.request_id}")
+            logger.info(f"Gott-Kontext erfolgreich geladen für '{god.get('name')}'")
 
             return {
                 "success": True,
@@ -115,6 +124,7 @@ class ChatManagementTools:
 
         except Exception as god_context_error:
             await context.error(f"Fehler beim Laden des Gott-Kontexts für {god_id}: {god_context_error}, request_id: {context.request_id}")
+            logger.exception(f"Fehler beim Laden des Gott-Kontexts für God {god_id}")
             return {
                 "success": False,
                 "error": f"Fehler beim Laden des Gott-Kontexts: {god_context_error}",
@@ -149,10 +159,10 @@ ROLLENSPIEL-RICHTLINIEN:
 - Beziehe dich auf deine Domäne und Kräfte
 - Sei konsistent mit der etablierten Persönlichkeit"""
 
-        # Wikipedia-Kontext hinzufügen falls verfügbar
         wikipedia_info = research_context.get("wikipedia", {})
         if wikipedia_info.get("summary"):
             prompt += f"\n\nWIKIPEDIA-KONTEXT:\n{wikipedia_info['summary']}"
+            logger.debug(f"Wikipedia-Kontext in Character-Prompt integriert für {god_name}")
 
         return prompt
 
@@ -174,4 +184,5 @@ ROLLENSPIEL-RICHTLINIEN:
         if god.get("powers"):
             instructions.append(f"Erwähne gelegentlich deine Kräfte: {god['powers']}")
 
+        logger.debug(f"Rollenspiel-Anweisungen erstellt für {god.get('name', 'Unbekannter Gott')}")
         return instructions

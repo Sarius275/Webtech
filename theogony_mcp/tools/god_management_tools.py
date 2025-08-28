@@ -5,6 +5,7 @@ Ermöglicht LLM die Erstellung, Bearbeitung und Verwaltung von Göttern.
 from typing import Dict, Optional, Any, Annotated
 from fastmcp import Context
 from pydantic import Field
+from loguru import logger
 
 from theogony_mcp.services.backend_api_service import BackendApiService
 from theogony_mcp.services.wikipedia_service import WikipediaService
@@ -20,6 +21,7 @@ class GodManagementTools:
         self.backend_service = backend_service
         self.wikipedia_service = wikipedia_service
         self.dbpedia_service = dbpedia_service
+        logger.info("GodManagementTools initialisiert.")
 
     async def create_god_with_context(
         self,
@@ -41,26 +43,26 @@ class GodManagementTools:
         Tool für LLM um Götter basierend auf existierenden mythologischen Kontexten zu erstellen.
         """
         try:
+            logger.info(f"Starte Erstellung von Gott '{god_name}' ({mythology}) mit Kontext-Recherche: {include_research}, request_id: {context.request_id}")
             await context.info(f"Erstelle Gott '{god_name}' ({mythology}) mit Kontext-Recherche: {include_research}, request_id: {context.request_id}")
 
             research_context = {}
 
             if include_research:
-                # Wikipedia-Kontext zur Mythologie
                 mythology_context = await self.wikipedia_service.get_mythology_context(f"{mythology} Mythologie")
                 research_context["mythology_context"] = mythology_context
+                logger.debug(f"Mythologie-Kontext für '{god_name}' abgerufen")
 
-                # Suche nach ähnlichen Göttern
                 god_info = await self.wikipedia_service.get_god_information(god_name, mythology)
                 research_context["god_research"] = god_info
+                logger.debug(f"Wikipedia-Informationen zu '{god_name}' abgerufen")
 
-                # DBpedia-Fakten zur Mythologie
                 dbpedia_overview = await self.dbpedia_service.get_mythology_overview(mythology)
                 research_context["dbpedia_facts"] = dbpedia_overview
+                logger.debug(f"DBpedia-Fakten für '{mythology}' abgerufen")
 
                 await context.debug(f"Kontext-Recherche für '{god_name}' abgeschlossen, request_id: {context.request_id}")
 
-            # Gott-Daten zusammenstellen
             god_data = {
                 "name": god_name,
                 "mythology": mythology,
@@ -72,8 +74,8 @@ class GodManagementTools:
                 "description": description
             }
 
-            # Gott erstellen
             created_god = await self.backend_service.create_god(user_token, god_data)
+            logger.info(f"Gott '{god_name}' erfolgreich erstellt mit ID: {created_god.get('id')}")
 
             await context.info(f"Gott '{god_name}' erfolgreich erstellt mit ID: {created_god.get('id')}, request_id: {context.request_id}")
 
@@ -87,6 +89,7 @@ class GodManagementTools:
 
         except Exception as god_creation_error:
             await context.error(f"Fehler bei der Gott-Erstellung für '{god_name}': {god_creation_error}, request_id: {context.request_id}")
+            logger.exception(f"Fehler bei der Erstellung von Gott '{god_name}'")
             return {
                 "success": False,
                 "error": f"Fehler bei der Gott-Erstellung: {god_creation_error}",
@@ -107,6 +110,7 @@ class GodManagementTools:
         Tool für LLM um Götter basierend auf neuen Informationen zu erweitern oder zu korrigieren.
         """
         try:
+            logger.info(f"Starte Aktualisierung von Gott {god_id} mit {len(updated_fields)} Feldern, request_id: {context.request_id}")
             await context.info(f"Aktualisiere Gott {god_id} mit {len(updated_fields)} Feldern, request_id: {context.request_id}")
 
             research_context = {}
@@ -118,10 +122,12 @@ class GodManagementTools:
                 if mythology:
                     god_info = await self.wikipedia_service.get_god_information(new_name, mythology)
                     research_context["updated_research"] = god_info
+                    logger.debug(f"Aktualisierte Recherche für '{new_name}' durchgeführt")
 
                     await context.debug(f"Aktualisierte Recherche für '{new_name}' durchgeführt, request_id: {context.request_id}")
 
             updated_god = await self.backend_service.update_god(user_token, god_id, updated_fields)
+            logger.info(f"Gott {god_id} erfolgreich aktualisiert")
 
             await context.info(f"Gott {god_id} erfolgreich aktualisiert, request_id: {context.request_id}")
 
@@ -136,6 +142,7 @@ class GodManagementTools:
 
         except Exception as god_update_error:
             await context.error(f"Fehler bei der Gott-Aktualisierung für {god_id}: {god_update_error}, request_id: {context.request_id}")
+            logger.exception(f"Fehler bei der Aktualisierung von Gott {god_id}")
             return {
                 "success": False,
                 "error": f"Fehler bei der Gott-Aktualisierung: {god_update_error}",
