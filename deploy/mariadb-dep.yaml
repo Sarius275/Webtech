@@ -46,10 +46,10 @@ spec:
           mountPath: /var/lib/mysql
         resources:
           requests:
-            memory: "250Mi"
+            memory: "200Mi"
             cpu: "200m"
           limits:
-            memory: "500Mi"
+            memory: "400Mi"
             cpu: "400m"
       volumes:
       - name: mariadb-storage
