@@ -24,19 +24,14 @@ def show_how_to_use() -> None:
         st.markdown(
             """
             1. **Mythologie wählen**  
-               - Wählen Sie eine aus 6 verschiedenen Mythologien  
-               - Jede Mythologie hat eigene Charakteristika und Beispiele  
+               - Wählen Sie eine aus verschiedenen Mythologien  
+               - Jede Mythologie hat eigene Charakteristika  
             2. **Grundinformationen eingeben**  
-               - **Name**: Einprägsamer Name  
-               - **Domäne**: Wofür ist Ihr Gott zuständig?  
-               - **Beschreibung**: Optional, aber empfohlen  
-            3. **Detaillierte Eigenschaften**  
-               - **Persönlichkeit**: Verhalten und Charakter  
-               - **Aussehen**: Besondere Merkmale  
-               - **Kräfte**: Besondere Fähigkeiten  
-               - **Hintergrundgeschichte**: Herkunft Ihres Gottes  
+               - **Domain**: Wofür ist Ihr Gott zuständig?  
+               - **Grundkonzept/Idee**: Kurze Beschreibung
             """
         )
+        st.info("💡 Hinweis: Der Name Ihres Gottes wird automatisch vom LLM erstellt. Nachträglich können Sie ihn auf der Götter-Seite mit den anderen Eigenschaften bearbeiten.")
         with st.expander("💡 Kreativitäts-Tipps"):
             st.write("- Einzigartige Domänen wählen")
             st.write("- Komplexe Persönlichkeiten mit Widersprüchen")
@@ -48,9 +43,10 @@ def show_how_to_use() -> None:
         st.subheader("💬 Chat mit Göttern")
         st.markdown(
             """
-            1. **Gott auswählen**: Sehen Sie Eigenschaften in der Seitenleiste  
+            1. **Gott auswählen**: In der Seitenleiste  
             2. **Chat erstellen oder auswählen**: Eigene Historie pro Chat  
-            3. **Unterhaltung führen**: KI antwortet basierend auf Persönlichkeit  
+            3. **Nachrichten schreiben**: KI antwortet basierend auf Persönlichkeit  
+            4. **Streaming**: Antworten erscheinen in Echtzeit  
             """
         )
         with st.expander("🗣️ Chat-Tipps"):
@@ -81,18 +77,16 @@ def show_how_to_use() -> None:
         st.subheader("🔧 Verfügbare Funktionen")
         st.write("### Navigation:")
         st.write("- 🏠 Startseite: Überblick und Schnellzugriff")
-        st.write("- ⚡ Meine Götter: Götter erstellen und verwalten")
-        st.write("- 💬 Chat: Kommunikation mit Göttern")
+        st.write("- ⚡ Meine Götter: Götter erstellen, bearbeiten, löschen, KI-Verbesserung")
+        st.write("- 💬 Chat: Kommunikation mit Göttern, Streaming-Antworten")
         st.write("- ❓ How-to-Use: Diese Anleitung")
-        st.write("- 👤 Account: Kontoverwaltung")
-        st.write("### Götter-Management:")
-        st.write("- Erstellen, Anzeigen, Bearbeiten, Löschen")
-        st.write("- KI-Verbesserung möglich")
+        st.write("- 👤 Account: Passwort ändern, Profil bearbeiten, Account löschen")
         st.write("### Chat-Features:")
         st.write("- Multiple Chats pro Gott")
         st.write("- Historie wird gespeichert")
         st.write("- KI-generierte Antworten in Echtzeit")
 
+    # ---------- Mythologien ----------
     with tab_mythologies:
         st.subheader("🌍 Verfügbare Mythologien")
         st.write("Jede Mythologie bietet einzigartige Götter und Charakteristika:")
