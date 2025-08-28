@@ -41,11 +41,11 @@ spec:
           httpGet:
             path: /_stcore/health
             port: 8501
-          initialDelaySeconds: 60
+          initialDelaySeconds: 120
           periodSeconds: 15
         readinessProbe:
           httpGet:
             path: /_stcore/health
             port: 8501
-          initialDelaySeconds: 60
+          initialDelaySeconds: 120
           periodSeconds: 10

@@ -51,11 +51,11 @@ spec:
             httpGet:
               path: /health
               port: 4200
-            initialDelaySeconds: 60
+            initialDelaySeconds: 80
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /health
               port: 4200
-            initialDelaySeconds: 60
+            initialDelaySeconds: 80
             periodSeconds: 10
