@@ -66,10 +66,10 @@ spec:
             path: /health
             port: 8000
           initialDelaySeconds: 80
-          periodSeconds: 10
+          periodSeconds: 80
         readinessProbe:
           httpGet:
             path: /health
             port: 8000
           initialDelaySeconds: 80
-          periodSeconds: 15
+          periodSeconds: 80
