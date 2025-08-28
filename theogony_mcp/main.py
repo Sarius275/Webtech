@@ -80,18 +80,12 @@ async def get_theogony_info(context: Context) -> Dict[str, Any]:
         "description": APP_DESCRIPTION,
         "available_tools": {
             "god_management": [
-                "list_user_gods",
-                "get_god_details",
                 "create_god_with_context",
-                "update_god_with_context",
-                "delete_god"
+                "update_god_with_context"
             ],
             "chat_management": [
                 "get_chat_history",
-                "send_god_response",
                 "get_god_context_for_chat",
-                "create_new_chat",
-                "list_user_chats"
             ],
             "research": [
                 "search_wikipedia",
@@ -107,43 +101,6 @@ async def get_theogony_info(context: Context) -> Dict[str, Any]:
 
 
 # ==================== GOD MANAGEMENT TOOLS ====================
-
-@mcp_server.tool(
-    name="list_user_gods",
-    description="Listet alle Götter des authentifizierten Benutzers auf",
-    tags={"gods", "management", "list"},
-    annotations={
-        "title": "Benutzer-Götter auflisten",
-        "readOnlyHint": True,
-        "openWorldHint": False
-    }
-)
-async def list_user_gods_tool(
-    user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
-    context: Context
-) -> Dict[str, Any]:
-    """Listet alle Götter des Benutzers auf."""
-    return await god_tools.list_user_gods(user_token, context)
-
-
-@mcp_server.tool(
-    name="get_god_details",
-    description="Holt detaillierte Informationen zu einem spezifischen Gott",
-    tags={"gods", "details", "info"},
-    annotations={
-        "title": "Gott-Details abrufen",
-        "readOnlyHint": True,
-        "openWorldHint": False
-    }
-)
-async def get_god_details_tool(
-    user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
-    god_id: Annotated[str, Field(description="ID des Gottes")],
-    context: Context
-) -> Dict[str, Any]:
-    """Holt Details zu einem spezifischen Gott."""
-    return await god_tools.get_god_details(user_token, god_id, context)
-
 
 @mcp_server.tool(
     name="create_god_with_context",
@@ -217,27 +174,6 @@ async def get_chat_history_tool(
 ) -> Dict[str, Any]:
     """Holt Chat-Historie."""
     return await chat_tools.get_chat_history(context, user_token, chat_id, message_limit)
-
-
-@mcp_server.tool(
-    name="send_god_response",
-    description="Sendet eine Gott-Antwort in den Chat",
-    tags={"chat", "response", "gods"},
-    annotations={
-        "title": "Gott-Antwort senden",
-        "readOnlyHint": False,
-        "openWorldHint": False
-    }
-)
-async def send_god_response_tool(
-    user_token: Annotated[str, Field(description="JWT-Token des authentifizierten Benutzers")],
-    chat_id: Annotated[str, Field(description="ID des Chats")],
-    god_response: Annotated[str, Field(description="Antwort des Gottes")],
-    context: Context
-) -> Dict[str, Any]:
-    """Sendet Gott-Antwort."""
-    return await chat_tools.send_god_response(user_token, chat_id, god_response, context)
-
 
 @mcp_server.tool(
     name="get_god_context_for_chat",

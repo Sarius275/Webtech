@@ -18,6 +18,7 @@ class BackendApiService:
     def __init__(self):
         self.base_url = API_BASE_URL
         self.timeout = HTTP_TIMEOUT
+        logger.info(f"BackendApiService initialisiert mit Base-URL: {self.base_url}")
 
     async def _make_request(
         self,
@@ -44,6 +45,8 @@ class BackendApiService:
         url = f"{self.base_url}/api/v1/{endpoint}"
         headers = {"Authorization": f"Bearer {token}"}
 
+        logger.info(f"HTTP-Request vorbereiten: {method} {url} mit Payload: {json_data}")
+
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             try:
                 if method.upper() == "GET":
@@ -58,6 +61,7 @@ class BackendApiService:
                     raise ValueError(f"Unsupported HTTP method: {method}")
 
                 response.raise_for_status()
+                logger.info(f"HTTP-Request erfolgreich: {method} {url} -> Status {response.status_code}")
 
                 if response.status_code == 204:
                     return {"success": True}
@@ -71,60 +75,35 @@ class BackendApiService:
                 logger.error(f"Request-Fehler beim {method} {url}: {request_error}")
                 raise Exception("Backend nicht erreichbar")
             except Exception as general_error:
-                logger.error(f"Unerwarteter Fehler beim {method} {url}: {general_error}")
+                logger.exception(f"Unerwarteter Fehler beim {method} {url}: {general_error}")
                 raise Exception(f"Fehler bei Backend-Kommunikation: {general_error}")
 
     async def get_current_user(self, token: str) -> Dict[str, Any]:
         """Holt aktuelle Benutzerinformationen."""
+        logger.info("Rufe aktuelle Benutzerinformationen ab.")
         return await self._make_request("GET", "/users/me", token)
-
-    async def get_user_gods(self, token: str) -> List[Dict[str, Any]]:
-        """Holt alle Götter des authentifizierten Benutzers."""
-        return await self._make_request("GET", "/gods", token)
 
     async def get_god_by_id(self, token: str, god_id: str) -> Dict[str, Any]:
         """Holt spezifischen Gott anhand ID."""
+        logger.info(f"Rufe Gott mit ID {god_id} ab.")
         return await self._make_request("GET", f"/gods/{god_id}", token)
 
     async def create_god(self, token: str, god_data: Dict[str, Any]) -> Dict[str, Any]:
         """Erstellt neuen Gott."""
+        logger.info(f"Erstelle neuen Gott mit Daten: {god_data}")
         return await self._make_request("POST", "/gods", token, god_data)
 
     async def update_god(self, token: str, god_id: str, god_data: Dict[str, Any]) -> Dict[str, Any]:
         """Aktualisiert bestehenden Gott."""
+        logger.info(f"Aktualisiere Gott {god_id} mit Daten: {god_data}")
         return await self._make_request("PUT", f"/gods/{god_id}", token, god_data)
-
-    async def delete_god(self, token: str, god_id: str) -> Dict[str, Any]:
-        """Löscht Gott."""
-        return await self._make_request("DELETE", f"/gods/{god_id}", token)
-
-    async def get_user_chats(self, token: str) -> List[Dict[str, Any]]:
-        """Holt alle Chats des Benutzers."""
-        return await self._make_request("GET", "/chats", token)
-
-    async def get_chat_by_id(self, token: str, chat_id: str) -> Dict[str, Any]:
-        """Holt spezifischen Chat mit Nachrichten."""
-        return await self._make_request("GET", f"/chats/{chat_id}", token)
 
     async def create_chat(self, token: str, chat_data: Dict[str, Any]) -> Dict[str, Any]:
         """Erstellt neuen Chat."""
+        logger.info(f"Erstelle neuen Chat mit Daten: {chat_data}")
         return await self._make_request("POST", "/chats", token, chat_data)
 
     async def get_chat_messages(self, token: str, chat_id: str) -> List[Dict[str, Any]]:
         """Holt alle Nachrichten eines Chats."""
+        logger.info(f"Rufe Nachrichten für Chat {chat_id} ab.")
         return await self._make_request("GET", f"/chats/{chat_id}/messages", token)
-
-    async def send_chat_message(self, token: str, chat_id: str, message_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Sendet neue Nachricht in Chat.
-
-        Erwartet message_data als Dict mit Schlüsseln wie 'message' und optional 'sender_type'.
-        """
-        return await self._make_request("POST", f"/chats/{chat_id}/messages", token, message_data)
-
-    async def delete_chat(self, token: str, chat_id: str) -> Dict[str, Any]:
-        """Löscht Chat."""
-        return await self._make_request("DELETE", f"/chats/{chat_id}", token)
-
-    async def get_chats_with_god(self, token: str, god_id: str) -> List[Dict[str, Any]]:
-        """Holt alle Chats mit einem spezifischen Gott."""
-        return await self._make_request("GET", f"/gods/{god_id}/chats", token)
