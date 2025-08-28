@@ -53,7 +53,6 @@ logger.info(f"🏛️ {APP_NAME} v{APP_VERSION} wird initialisiert...")
 mcp_server = FastMCP(name=APP_NAME)
 
 # Middleware zum Extrahieren des Tokens
-@mcp_server.middleware
 async def inject_user_token(context: Context, headers: dict):
     """
     Extrahiert den JWT-Token aus dem Authorization-Header und speichert ihn im Context.
@@ -64,6 +63,7 @@ async def inject_user_token(context: Context, headers: dict):
     else:
         context.user_token = None
 
+mcp_server.add_middleware(inject_user_token)
 logger.info("FastMCP Server initialisiert")
 
 # Services initialisieren
