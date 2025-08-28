@@ -67,7 +67,7 @@ class MCPClient:
                 self.mcp_base_url,
                 json=jsonrpc_request,
                 headers={
-                    "Accept": "text/event-stream",
+                    "Accept": "text/event-stream, application/json",
                     "Content-Type": "application/json"
                 }
             ) as response:
@@ -150,7 +150,7 @@ class MCPClient:
                     self.mcp_base_url,
                     json=jsonrpc_request,
                     headers={
-                        "Accept": "text/event-stream",
+                        "Accept": "text/event-stream, apllication/json",
                         "Content-Type": "application/json"
                     }
             ) as response:
