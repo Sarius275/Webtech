@@ -86,15 +86,15 @@ async def create_god_with_llm(
         # LLM erzeugt die Daten
         god_data_dict = await llm_service.create_god_with_llm(
             user_token=raw_token,
-            basic_concept=god_data["basic_concept"],
-            mythology=god_data["mythology"],
-            domain=god_data["domain"]
+            basic_concept=god_data.basic_concept,
+            mythology=god_data.mythology,
+            domain=god_data.domain
         )
 
         if not god_data_dict:
             raise HTTPException(status_code=500, detail="LLM konnte keinen Gott erstellen")
 
-        generated_god = god_data_dict["god"]
+        generated_god = god_data_dict.get("god")
 
         if not generated_god:
             raise HTTPException(status_code=500, detail="Fehler beim Speichern des erstellten Gottes")
